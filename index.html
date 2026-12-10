@@ -186,6 +186,10 @@
       backdrop-filter:blur(17px) saturate(112%) contrast(94%);
     }
     .signup-fact span{color:#d2e1ff}
+    .signup-coach-fact{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+    .signup-coach-fact>span,.signup-coach-fact>.signup-coach-person{grid-column:1;min-width:0}
+    .signup-coach-fact>.signup-coach-person>span:last-child{overflow-wrap:anywhere}
+    .signup-coach-fact>.detail-edit{grid-column:2;grid-row:1 / 3;justify-self:end;margin-inline-start:8px}
     .signup-fact .trainer-avatar{background:rgba(222,235,255,.13);border-color:rgba(255,255,255,.26)}
     .signup-fact .copy-address{background:rgba(221,235,255,.14);border:1px solid rgba(255,255,255,.08)}
     .choice .secondary{
@@ -424,7 +428,7 @@
       </section>
 
       <section class="screen" id="screen-signup">
-        <div class="signup-hero"><div class="signup-hero-head"><span class="pill" style="background:rgba(255,255,255,.15);color:#fff" data-i18n="practiceDetails">Nächstes Training</span></div><h2 id="signupDate">Mi, 30. September</h2><p id="signupMeta">16:30–18:00 · CeC 3</p><div class="signup-facts"><div class="signup-fact"><span data-i18n="coach">Trainer</span><div class="signup-coach-person" id="signupCoach">–</div><button class="secondary hidden" id="signupCoachAssignment" type="button" style="margin-top:8px">Trainerin ändern</button></div><div class="signup-fact"><span data-i18n="location">Ort</span><b id="signupLocation">–</b><div id="signupAddress"></div></div></div><div class="choice"><button class="yes" id="yesBtn">✓ Ich bin dabei</button><button class="secondary" id="signupRoute" data-i18n="route">Google Maps</button><button class="secondary coach-only hidden" id="signupEdit" data-i18n="edit">Bearbeiten</button></div><div id="signupAutoTrainingBadge"></div></div>
+        <div class="signup-hero"><div class="signup-hero-head"><span class="pill" style="background:rgba(255,255,255,.15);color:#fff" data-i18n="practiceDetails">Nächstes Training</span></div><h2 id="signupDate">Mi, 30. September</h2><p id="signupMeta">16:30–18:00 · CeC 3</p><div class="signup-facts"><div class="signup-fact signup-coach-fact"><span data-i18n="coach">Trainer</span><div class="signup-coach-person" id="signupCoach">–</div><button class="detail-edit hidden" id="signupCoachAssignment" type="button" aria-label="Trainerin ändern" title="Trainerin ändern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-1 5 5-1L19 9l-4-4zM13 7l4 4"/></svg></button></div><div class="signup-fact"><span data-i18n="location">Ort</span><b id="signupLocation">–</b><div id="signupAddress"></div></div></div><div class="choice"><button class="yes" id="yesBtn">✓ Ich bin dabei</button><button class="secondary" id="signupRoute" data-i18n="route">Google Maps</button><button class="secondary coach-only hidden" id="signupEdit" data-i18n="edit">Bearbeiten</button></div><div id="signupAutoTrainingBadge"></div></div>
         <div class="section-head"><h2 data-i18n="attendances">Teilnahmen</h2><span class="attend" id="attendanceCount">8 Zusagen</span></div>
         <div class="signup-list" id="peopleList"></div>
       </section>
@@ -771,7 +775,9 @@
       const edit=$('#signupEdit'),nearest=nearestConfirmedTraining(),canEdit=coach&&confirmed&&nearest&&String(nearest.id)===String(s.id);edit.classList.toggle('hidden',!canEdit);edit.onclick=()=>openSingleTrainingEditor(s.id);
       const assignment=$('#signupCoachAssignment');
       assignment.classList.toggle('hidden',!coach||!db);
-      assignment.textContent=APP_STATE.language==='en'?'Change coach':'Trainerin ändern';
+      const assignmentLabel=APP_STATE.language==='en'?'Change coach':'Trainerin ändern';
+      assignment.setAttribute('aria-label',assignmentLabel);
+      assignment.title=assignmentLabel;
       assignment.onclick=()=>openTrainingCoachAssignments(s.id);
       $('#peopleList').innerHTML=attendees.map(row=>{const avatar=attendeeAvatar(row),idArg=JSON.stringify(String(row.player_id));return `<div class="person"><button type="button" class="avatar avatar-button" onclick='openPlayerCard(${idArg})' aria-label="${escapeHtml(row.first_name||'Spielerprofil')}">${avatar?`<img alt="${escapeHtml(row.first_name||'')}" src="${safeImageUrl(avatar)}">`:escapeHtml(attendeeInitials(row))}</button><div class="person-info"><div class="person-name">${escapeHtml(row.first_name||(APP_STATE.language==='en'?'Team member':'Teammitglied'))}</div><div class="person-sub">U10-3</div></div><span class="pill ok"><span class="dot"></span>${t('yes')}</span></div>`}).join('')||`<div class="empty">${APP_STATE.language==='en'?'No confirmed players yet.':'Noch keine echten Zusagen.'}</div>`;$('#attendanceCount').textContent=attendanceCountLabel(attendees.length);
     }
@@ -1207,8 +1213,8 @@
         db.from('profiles').select('id,display_name').eq('role','trainer').eq('approval_status','approved').order('display_name'),
         db.from('hoopslot_training_weekly_coaches').select('weekday,trainer_id'),
         (trainingId
-          ? db.from('trainings').select('id,starts_at,trainer_id,trainer_override_id').eq('team','U10-3').eq('id',trainingId)
-          : db.from('trainings').select('id,starts_at,trainer_id,trainer_override_id').eq('team','U10-3').gt('starts_at',new Date().toISOString()).order('starts_at'))
+          ? db.from('trainings').select('id,starts_at,status,trainer_id,trainer_override_id').eq('team','U10-3').eq('id',trainingId)
+          : db.from('trainings').select('id,starts_at,status,trainer_id,trainer_override_id').eq('team','U10-3').gt('starts_at',new Date().toISOString()).order('starts_at'))
       ]);
       if(user!==APP_STATE.userId||$('#modalOverlay').dataset.trainingAutoToken!==token||$('#modalOverlay').classList.contains('hidden'))return;
       if([coaches,defaults,upcoming].some(r=>r.error)){toast(en?'Coaches could not be loaded.':'Die Zuordnung konnte nicht geladen werden.');if(trainingId)closeModal();else openTrainingManagement();return}
@@ -1217,7 +1223,7 @@
       const weeklyFor=s=>s&&new Date(s.starts_at)>new Date()
         ? assigned(calendarDate(berlinDateKey(new Date(s.starts_at))).getUTCDay()||7) : null;
       const dates=upcoming.data.map(s=>`<option value="${escapeHtml(s.id)}">${escapeHtml(shortDate(berlinDateKey(new Date(s.starts_at))))} · ${escapeHtml(berlinTime(new Date(s.starts_at)))}</option>`).join('');
-      showModal(`<h2>${en?'Assign coaches':'Trainerinnen zuordnen'}</h2>${trainingId?'':`<p>${en?'Weekly assignments apply to future practices without a substitute. Editing a practice does not change its assigned coach.':'Die Wochenzuordnung gilt für zukünftige Trainings ohne Vertretung. Normale Bearbeitungen ändern die zuständige Trainerin nicht.'}</p><div class="formgrid"><div class="field"><label for="weeklyCoachWed">${en?'Wednesday':'Mittwoch'}</label><select id="weeklyCoachWed">${options(assigned(3),'–')}</select></div><div class="field"><label for="weeklyCoachFri">${en?'Friday':'Freitag'}</label><select id="weeklyCoachFri">${options(assigned(5),'–')}</select></div></div><button class="primary full" id="saveWeeklyCoaches" type="button">${en?'Save weekly assignment':'Wochenzuordnung speichern'}</button>`}${dates?`${trainingId?'':'<hr>'}<div class="field"><label for="substituteSession">${en?'Practice':'Trainingstermin'}</label><select id="substituteSession">${dates}</select></div><div class="field"><label for="substituteCoach">${en?'Assigned coach':'Zuständige Trainerin'}</label><select id="substituteCoach">${options(null,en?'Select a coach':'Trainerin auswählen')}<option value="@weekly">${en?'Use weekly assignment':'Wochenzuordnung verwenden'}</option></select></div><button class="secondary full" id="saveSubstitute" type="button">${en?'Save this session only':'Nur diesen Termin speichern'}</button>`:`<p>${en?'No practice available.':'Kein Training verfügbar.'}</p>`}<button class="ghost full" style="margin-top:12px" type="button" onclick="${back}">${en?'Back':'Zurück'}</button>`);
+      showModal(`<h2>${en?'Assign coaches':'Trainerinnen zuordnen'}</h2>${trainingId?'':`<p>${en?'Weekly assignments apply to future practices without a substitute. Editing a practice does not change its assigned coach.':'Die Wochenzuordnung gilt für zukünftige Trainings ohne Vertretung. Normale Bearbeitungen ändern die zuständige Trainerin nicht.'}</p><div class="formgrid"><div class="field"><label for="weeklyCoachWed">${en?'Wednesday':'Mittwoch'}</label><select id="weeklyCoachWed">${options(assigned(3),'–')}</select></div><div class="field"><label for="weeklyCoachFri">${en?'Friday':'Freitag'}</label><select id="weeklyCoachFri">${options(assigned(5),'–')}</select></div></div><button class="primary full" id="saveWeeklyCoaches" type="button">${en?'Save weekly assignment':'Wochenzuordnung speichern'}</button>`}${dates?`${trainingId?'':'<hr>'}<div class="field"><label for="substituteSession">${en?'Practice':'Trainingstermin'}</label><select id="substituteSession">${dates}</select></div><div class="field"><label for="substituteCoach">${en?'Assigned coach':'Zuständige Trainerin'}</label><select id="substituteCoach">${options(null,en?'Select a coach':'Trainerin auswählen')}<option value="@weekly">${en?'Use weekly assignment':'Wochenzuordnung verwenden'}</option></select></div><button class="secondary full" id="saveSubstitute" type="button">${en?'Save this session only':'Nur diesen Termin speichern'}</button><div id="saveWeekdaySelection" class="hidden"><p>${en?'Applies to all future sessions on this weekday, including existing one-off assignments.':'Gilt für alle künftigen Trainings an diesem Wochentag und ersetzt auch bereits festgelegte Einzelzuordnungen.'}</p><button class="secondary full" id="saveSelectedWeekday" type="button"></button></div>`:`<p>${en?'No practice available.':'Kein Training verfügbar.'}</p>`}<button class="ghost full" style="margin-top:12px" type="button" onclick="${back}">${en?'Back':'Zurück'}</button>`);
       async function save(button,query){
         button.disabled=true;const {error}=await query;button.disabled=false;
         if(user!==APP_STATE.userId)return false;
@@ -1230,21 +1236,49 @@
         void save(event.currentTarget,db.from('hoopslot_training_weekly_coaches').upsert(rows,{onConflict:'weekday'}));
       };
       if(dates){
-        const select=$('#substituteSession'),coach=$('#substituteCoach'),refresh=()=>{
+        let busy=false;
+        const select=$('#substituteSession'),coach=$('#substituteCoach'),one=$('#saveSubstitute'),all=$('#saveSelectedWeekday');
+        const chosen=()=>upcoming.data.find(x=>x.id===select.value);
+        const future=s=>s&&s.status!=='cancelled'&&new Date(s.starts_at)>new Date();
+        const syncButtons=()=>{
+          const s=chosen(),recurring=future(s);
+          $('#saveWeekdaySelection').classList.toggle('hidden',!recurring);
+          if(recurring){
+            const weekday=new Intl.DateTimeFormat(en?'en-GB':'de-DE',{weekday:'long',timeZone:'Europe/Berlin'}).format(new Date(s.starts_at));
+            all.textContent=en?`Save all future ${weekday}s`:`Alle künftigen Trainings am ${weekday} speichern`;
+          }
+          one.disabled=busy||!coach.value;
+          all.disabled=busy||!coach.value||coach.value==='@weekly';
+          select.disabled=coach.disabled=busy;
+        };
+        const refresh=()=>{
           const s=upcoming.data.find(x=>x.id===select.value);
           const weekly=coach.querySelector('option[value="@weekly"]');
           weekly.disabled=!weeklyFor(s);
           coach.value=coaches.data.some(c=>c.id===s?.trainer_id)?s.trainer_id:'';
           if(!s?.trainer_override_id&&weeklyFor(s)&&weeklyFor(s)===s.trainer_id)coach.value='@weekly';
-        };select.onchange=refresh;refresh();
-        $('#saveSubstitute').onclick=async event=>{
-          const s=upcoming.data.find(x=>x.id===select.value);if(!s)return;
+          syncButtons();
+        };select.onchange=refresh;coach.onchange=syncButtons;refresh();
+        one.onclick=async event=>{
+          const s=chosen();if(!s||busy)return;
           if(!coach.value){toast(en?'Select a coach first.':'Bitte wähle eine Trainerin aus.');return}
           const button=event.currentTarget;
+          const trainer=coach.value==='@weekly'?null:coach.value;
+          busy=true;syncButtons();
           const saved=await save(button,db.from('trainings')
-            .update({trainer_override_id:coach.value==='@weekly'?null:coach.value,updated_at:new Date().toISOString()})
+            .update({trainer_override_id:trainer,updated_at:new Date().toISOString()})
             .eq('team','U10-3').eq('id',s.id).select('id').single());
+          busy=false;syncButtons();
           if(!saved||!button.isConnected||$('#modalOverlay').classList.contains('hidden'))return;
+          if(trainingId)closeModal();else await openTrainingCoachAssignments();
+        };
+        all.onclick=async()=>{
+          const s=chosen(),trainer=coach.value;
+          if(busy||!future(s)||!trainer||trainer==='@weekly')return;
+          busy=true;syncButtons();
+          const saved=await save(all,db.rpc('hoopslot_assign_training_weekday',{p_training_id:s.id,p_trainer_id:trainer}));
+          busy=false;syncButtons();
+          if(!saved||!all.isConnected||$('#modalOverlay').classList.contains('hidden'))return;
           if(trainingId)closeModal();else await openTrainingCoachAssignments();
         };
       }
