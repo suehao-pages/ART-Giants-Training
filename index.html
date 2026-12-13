@@ -134,8 +134,8 @@
     /* v58: two-line game date, optically inset game days and winner-only score colour. */
     .match-kicker{white-space:pre-line;text-transform:none;line-height:1.25}
     .day.game-day:not(.active),.month-day.game-day:not(.active){position:relative;background:transparent;color:#fff;isolation:isolate}
-    .day.game-day:not(.active):before,.month-day.game-day:not(.active):before{content:"";position:absolute;inset:4px;border-radius:9px;background:var(--game-orange);z-index:-1}
-    .day.game-day:not(.active):before{inset:3px;border-radius:10px}
+    .day.game-day:before,.month-day.game-day:before{content:"";position:absolute;inset:4px;border-radius:9px;background:var(--game-orange);z-index:-1}
+    .day.game-day:before{inset:3px;border-radius:10px}
     .result-row-score .score-home,.result-row-score .score-away,.result-row-score .score-separator{color:var(--ink)}
     .result-row-score .score-winner{color:var(--game-orange)}
     .required-mark{margin-left:3px;color:#e5252a;font-size:11px;font-weight:900;line-height:1;vertical-align:top}
@@ -269,6 +269,7 @@
     .datebar .day.break:not(.training):not(.game-day),.datebar .month-day.break:not(.training):not(.game-day){background:transparent;color:#8c95a3;box-shadow:none!important}.day.break:not(.training):not(.game-day):before,.month-day.break:not(.training):not(.game-day):before{content:"";position:absolute;z-index:-1;background:repeating-linear-gradient(135deg,#edf0f4 0,#edf0f4 2px,#f8f9fb 2px,#f8f9fb 7px);border:1px solid #edf0f4}.day.break:not(.training):not(.game-day):before{inset:3px;border-radius:10px}.month-day.break:not(.training):not(.game-day):before{inset:4px;border-radius:9px}
     .day.training-pending:not(.game-day)::before,.month-day.training-pending:not(.game-day)::before{background:#dbe7ff}
     .datebar .day.training-pending:not(.game-day),.datebar .day.training-pending:not(.game-day) span,.datebar .day.training-pending:not(.game-day) b,.datebar .month-day.training-pending:not(.game-day){color:#1741aa}
+    .datebar :is(.day,.month-day).game-day.active{color:#fff}
     .meeting-picker{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px;margin:6px 0}
     .meeting-picker input{display:block;width:100%;min-width:0;min-height:46px;font-size:16px}
     .clickable-game-card .match-teams{grid-template-columns:minmax(0,1fr) clamp(76px,28%,118px) minmax(0,1fr);column-gap:5px}
