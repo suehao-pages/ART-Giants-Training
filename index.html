@@ -353,6 +353,36 @@
     .home-weather-range{color:#f0f5fc;font-size:clamp(10px,2.55vw,12px);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
     .home-weather-place{position:relative;max-inline-size:100%;color:#f6f9ff;font-size:clamp(10px,2.55vw,12px);font-weight:730}
     .home-weather-pin{position:absolute;inset-inline-end:calc(100% + 3px);inset-block-start:50%;transform:translateY(-50%);width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hsTabs{display:grid;grid-template-columns:42fr 58fr;background:#edf1f8;padding:4px;border-radius:14px;margin:18px 0 8px}
+.hsTabs button,.hsLink,.hsFaces,.hsMini{border:0;background:transparent;color:#1744cb;font-size:12px;font-weight:700;cursor:pointer;padding:9px 5px}
+.hsTabs button{color:#53627b;border-radius:11px;min-height:38px}
+.hsTabs button[aria-selected=true]{background:white;color:#101a31;box-shadow:0 2px 6px #10244714}
+.hsTrack{display:flex;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;outline-offset:-2px}
+.hsTrack::-webkit-scrollbar{display:none}
+.hsTrack>section{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;overflow-wrap:anywhere}
+.hsTrack>section[inert]{height:0;overflow:hidden}
+body:has(#modalOverlay:not(.hidden) .hsTrack),#modalOverlay:has(.hsTrack),#modal:has(.hsTrack),.hsTrack{touch-action:pan-x pan-y pinch-zoom}
+.hsTrack{min-height:110px}
+.hsLink,.hsRow,.hsLine{display:flex;align-items:center;width:100%;gap:8px;justify-content:space-between;border-top:1px solid #e6eaf1;text-align:left;padding:12px 0}
+.hsLink{margin-top:8px;overflow-wrap:anywhere}
+.hsRow{padding:5px 0;font-size:13px;font-weight:650}
+.hsRow>span:first-child,.hsLine>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.hsFaces{display:flex;align-items:center;gap:4px;min-height:44px;padding:4px;color:#51617b}
+.hsFaces i{display:grid;place-items:center;width:26px;height:26px;border:2px solid white;margin-left:-10px;border-radius:50%;background:#dfE7f5;font:700 10px system-ui;overflow:hidden}
+.hsFaces i:first-child{margin-left:0}.hsFaces img{width:100%;height:100%;object-fit:cover}
+.hsCheck{border:none;background:none;display:grid;place-items:center;min-width:44px;height:44px;padding:0;cursor:pointer}
+.hsCheck i{width:24px;height:24px;border-radius:50%;border:2px solid #abb5c4;display:grid;place-items:center}
+.hsCheck[aria-checked=true] i{background:#1dbc69;border-color:#1dbc69}
+.hsCheck[aria-checked=true] i:after{content:"";width:6px;height:12px;border:solid white;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.hsRow:has([aria-checked=true]){color:#097744}
+.hsSmall{font-size:12px;color:#64738b;font-weight:500;display:block;margin:4px 0;overflow-wrap:anywhere}
+.hsBalance{background:linear-gradient(125deg,#0e2143,#1748bf);border-radius:20px;padding:20px;color:white;margin:15px 0;font-size:13px}
+.hsBalance strong{display:block;font-size:32px;letter-spacing:-1px;margin:4px 0 16px}
+.hsLine{font-size:13px}.hsLine strong{white-space:nowrap}.hsLine button{padding:6px 2px}
+.hsForm input,.hsForm select{width:100%;min-width:0;padding:11px;border:1px solid #dfe4ee;border-radius:11px;background:white;color:#14213a;font-size:16px}
+.hsForm label{display:block;margin:12px 0;font-size:13px;font-weight:650}
+.hsForm label>*{margin-top:5px}
+.hsError{color:#b42318;font-size:13px}
   </style>
 </head>
 <body>
@@ -451,6 +481,7 @@
           <button class="setting full" id="changePassword"><span class="setting-icon"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9m-3 0v3m-3-3v3"/></svg></span><span class="setting-main"><span class="setting-title" data-i18n="passwordChange">Passwort ändern</span><span class="setting-sub" data-i18n="passwordSub">Aktuelles Passwort sicher aktualisieren</span></span><svg class="chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
           <button class="setting full" id="pushSettings" type="button"><span class="setting-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg></span><span class="setting-main"><span class="setting-title" id="pushSettingsTitle">Benachrichtigungen</span><span class="setting-sub" id="pushSettingsSub">Anmeldungen, Änderungen und Erinnerungen</span></span><span class="setting-badge push-profile-dot hidden" id="pushProfileDot" aria-hidden="true"></span><svg class="chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
           <button class="setting full hidden" id="trainingSettings" type="button"><span class="setting-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 3v6m8-6v6M4 10h16m-11 5 2 2 4-4"/></svg></span><span class="setting-main"><span class="setting-title">Training</span><span class="setting-sub" id="trainingSettingsSub"></span></span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+          <button class="setting full hidden" id="teamCash" type="button"><span class="setting-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M4 7l13-4v3m4 5h-6v4h6"/></svg></span><span class="setting-main"><span class="setting-title">Mannschaftskasse</span><span class="setting-sub" id="teamCashSub"></span></span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
           <button class="setting full" id="languageSetting"><span class="setting-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></span><span class="setting-main"><span class="setting-title" data-i18n="language">Sprache</span><span class="setting-sub" data-i18n="languageSub">App-Sprache auswählen</span></span><span class="language-value" id="languageValue">Deutsch</span><svg class="chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
           <button class="setting full coach-only" id="approvalQueue"><span class="setting-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0m1-9 2 2 4-5"/></svg></span><span class="setting-main"><span class="setting-title" data-i18n="approvals">Freigaben</span><span class="setting-sub" data-i18n="approvalsSub">Neue Registrierungen prüfen</span></span><span class="setting-badge hidden" id="approvalBadge">0</span><svg class="chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
           <button class="setting full coach-only" id="teamPlayers"><span class="setting-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0m0-5a5 5 0 0 1 6 5"/></svg></span><span class="setting-main"><span class="setting-title" data-i18n="teamPlayers">Team & Spieler</span><span class="setting-sub" data-i18n="teamPlayersSub">Sensible Daten nur für Trainer</span></span><svg class="chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
@@ -911,7 +942,7 @@
       const keys=['status','registration_open','starts_at','meeting_date','meeting_time','venue_name','venue_address','home_team','away_team'];
       if(previous&&keys.every(key=>game[key]===previous[key]))return;
       const modal=$('#modal'),scroll=modal.scrollTop;
-      openGameDetails(game.id);
+      openGameDetails(game.id,!!$('.hsTabs button:last-child[aria-selected="true"]'));
       modal.scrollTop=scroll;
     }
     async function loadGames(force=false,{quiet=false}={}){
@@ -973,14 +1004,15 @@
           const people=confirmedPeople.filter(row=>row.player_id),faces=people.length?`<div class="match-faces">${people.slice(0,3).map(attendeeFace).join('')}${people.length>3?`<span class="face">+${people.length-3}</span>`:''}</div>`:'';
           const homeLabel=APP_STATE.language==='en'?'Home':'Heim',awayLabel=APP_STATE.language==='en'?'Away':'Gast';
           const countdownTarget=gameCountdownTarget(game);
-          return `<article class="match-card clickable-game-card" role="button" tabindex="0" onclick="openGameDetails('${game.id}')" onkeydown="${keyHandler}"><div class="match-top"><div class="match-kicker">${escapeHtml(gameListDate(game.starts_at))}</div>${status}</div><em class="match-countdown-top" data-game-countdown="${countdownTarget}" aria-label="${escapeHtml(gameCountdownText(countdownTarget))}">${gameCountdownMarkup(countdownTarget)}</em><div class="match-teams"><div class="match-team ${game.home_team===OUR_GAME_TEAM?'ours':''}"><span>${homeLabel}</span>${teamLogoMarkup(game.home_team)}<b>${escapeHtml(game.home_team)}</b></div><div class="match-vs"><strong>${escapeHtml(gameClock(game.starts_at))}</strong><span class="match-vs-label">VS</span>${matchMeetingMarkup(game)}</div><div class="match-team ${game.away_team===OUR_GAME_TEAM?'ours':''}"><span>${awayLabel}</span>${teamLogoMarkup(game.away_team)}<b>${escapeHtml(game.away_team)}</b></div></div><div class="match-foot"><div class="attendance-inline">${faces}<span class="rsvp-summary">${escapeHtml(attendanceCountLabel(confirmedCount))}</span></div><div class="match-actions">${action}</div></div></article>`;
+          return `<article class="match-card clickable-game-card" role="button" tabindex="0" onclick="openGameDetails('${game.id}')" onkeydown="${keyHandler}"><div class="match-top"><div class="match-kicker">${escapeHtml(gameListDate(game.starts_at))}</div>${status}</div><em class="match-countdown-top" data-game-countdown="${countdownTarget}" aria-label="${escapeHtml(gameCountdownText(countdownTarget))}">${gameCountdownMarkup(countdownTarget)}</em><div class="match-teams"><div class="match-team ${game.home_team===OUR_GAME_TEAM?'ours':''}"><span>${homeLabel}</span>${teamLogoMarkup(game.home_team)}<b>${escapeHtml(game.home_team)}</b></div><div class="match-vs"><strong>${escapeHtml(gameClock(game.starts_at))}</strong><span class="match-vs-label">VS</span>${matchMeetingMarkup(game)}</div><div class="match-team ${game.away_team===OUR_GAME_TEAM?'ours':''}"><span>${awayLabel}</span>${teamLogoMarkup(game.away_team)}<b>${escapeHtml(game.away_team)}</b></div></div><div class="match-foot"><div class="attendance-inline">${faces}<span class="rsvp-summary">${escapeHtml(attendanceCountLabel(confirmedCount))}</span></div><div class="match-actions">${action}</div></div>${hsCard(game)}</article>`;
         }).join('');
       }
+      void hsSummaries();
       const latest=APP_STATE.games.map(x=>x.synced_at).filter(Boolean).sort().at(-1);
       $('#gamesSyncNote').innerHTML=latest?`${t('lastUpdated')}: ${escapeHtml(new Intl.DateTimeFormat(locale(),{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(latest)))} · <a href="${KORBFIEBER_TEAM_URL}" target="_blank" rel="noopener">${t('source')}</a>`:`${t('previewSource')} <a href="${KORBFIEBER_TEAM_URL}" target="_blank" rel="noopener">Korbfieber</a>`;
       refreshGameCountdowns();
     }
-    async function openGameDetails(gameId){
+    async function openGameDetails(gameId,second=false){
       const game=APP_STATE.games.find(x=>x.id===gameId);if(!game)return;let attendees='';
       const venueAddress=game.venue_address||'',venueName=game.venue_name||(APP_STATE.language==='en'?'Not provided yet':'Noch nicht hinterlegt');
       const people=gameAttendeesFor(gameId);attendees=people.map(row=>{const avatar=row.avatar_url,playerId=row.player_id?JSON.stringify(String(row.player_id)):null,initials=attendeeInitials(row),avatarMarkup=avatar?`<img alt="${escapeHtml(row.first_name||'')}" src="${safeImageUrl(avatar)}">`:escapeHtml(initials),avatarNode=playerId?`<button type="button" class="avatar avatar-button" onclick='openPlayerCard(${playerId})' aria-label="${escapeHtml(row.first_name||'Spielerprofil')}">${avatarMarkup}</button>`:`<div class="avatar">${avatarMarkup}</div>`,reason=['trainer','admin'].includes(APP_STATE.role)&&row.status==='no'&&row.absence_reason?`<span class="absence-reason">${APP_STATE.language==='en'?'Reason':'Grund'}: ${escapeHtml(row.absence_reason)}</span>`:'';return `<div class="person">${avatarNode}<div class="person-info"><div class="person-name">${escapeHtml(row.first_name||(APP_STATE.language==='en'?'Team member':'Teammitglied'))}</div><div class="person-sub">U10-3${reason}</div></div><span class="pill ${row.status==='yes'?'ok':row.status==='no'?'off':'wait'}">${escapeHtml(row.status==='yes'?t('yes'):row.status==='no'?t('no'):t('noResponse'))}</span></div>`}).join('');
@@ -989,8 +1021,8 @@
       const mine=rsvpFor(game.id),registrationOpen=game.registration_open===true,isUpcoming=game.status==='upcoming',coachAction=isUpcoming?`<button class="${registrationOpen?'danger':'primary'}" onclick="requestToggleGameRegistration('${game.id}')">${registrationOpen?t('cancelPractice'):t('confirmPractice')}</button>`:'',parentAction=isUpcoming?`<button class="${mine?.status==='yes'?'danger':'primary'}" ${registrationOpen?'':'disabled'} onclick="openGameRsvp('${game.id}')">${registrationOpen?(mine?.status==='yes'?t('cancelAttendance'):t('participate')):t('confirmationOpen')}</button>`:'',detailAction=coach?coachAction:parentAction,primaryActions=[detailAction,route].filter(Boolean).join(''),primaryActionsClass=detailAction&&route?'detail-primary-actions':'detail-primary-actions single';
       const meetingAction=coach?`<button class="detail-edit" type="button" onclick="openMeetingTimeEditor('${game.id}')" aria-label="${en?'Edit meeting time':'Treffzeit bearbeiten'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-1 5 5-1L19 9l-4-4zM13 7l4 4"/></svg></button>`:'<span class="detail-edit-spacer" aria-hidden="true"></span>';
       const calendarAction=game.status==='upcoming'?`<button class="secondary" type="button" onclick="addGameToCalendar('${game.id}')" aria-label="${en?'Add to calendar':'Zum Kalender hinzufügen'}">${en?'Calendar':'Kalender'}</button>`:'';
-      showModal(`<div class="game-detail-head"><h2>${en?'Game overview':'Spielübersicht'}</h2><div class="game-detail-matchup"><div class="game-detail-team ${game.home_team===OUR_GAME_TEAM?'ours':''}"><span>${homeLabel}</span>${teamLogoMarkup(game.home_team)}<b>${escapeHtml(game.home_team)}</b></div><div class="game-detail-vs">VS</div><div class="game-detail-team ${game.away_team===OUR_GAME_TEAM?'ours':''}"><span>${awayLabel}</span>${teamLogoMarkup(game.away_team)}<b>${escapeHtml(game.away_team)}</b></div></div></div><div class="detail-list"><div class="detail-row"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div class="detail-copy"><div class="detail-label">${en?'Game time':'Spielzeit'}</div><div class="detail-value">${escapeHtml(gameDate(game.starts_at))}</div></div></div><div class="detail-row meeting-row"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 2M4.5 5.5 7 3M19.5 5.5 17 3"/></svg><div class="detail-copy"><div class="detail-label">${en?'Meeting time':'Treffzeit'}</div><div class="detail-value">${escapeHtml(meeting|| (en?'Not set yet':'Noch nicht festgelegt'))}</div></div>${meetingAction}</div><div class="detail-row"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg><div class="detail-copy"><div class="detail-label">${t('location')}</div><div class="detail-value">${escapeHtml(venueName)}</div><div class="venue-address address-line"><span>${escapeHtml(venueAddress)}</span>${copyAddressMarkup(venueAddress)}</div></div></div></div>${primaryActions?`<div class="${primaryActionsClass}">${primaryActions}</div>`:''}<div class="section-head"><h2>${t('attendances')}</h2></div>${attendees||`<div class="empty">${t('noResponse')}</div>`}<div class="modal-actions">${calendarAction}<button class="ghost" onclick="closeModal()">${t('close')}</button></div>`,false,gameId);
-      decoratePushGame(game);
+      showModal(`<div class="game-detail-head"><h2>${en?'Game overview':'Spielübersicht'}</h2><div class="game-detail-matchup"><div class="game-detail-team ${game.home_team===OUR_GAME_TEAM?'ours':''}"><span>${homeLabel}</span>${teamLogoMarkup(game.home_team)}<b>${escapeHtml(game.home_team)}</b></div><div class="game-detail-vs">VS</div><div class="game-detail-team ${game.away_team===OUR_GAME_TEAM?'ours':''}"><span>${awayLabel}</span>${teamLogoMarkup(game.away_team)}<b>${escapeHtml(game.away_team)}</b></div></div></div><div class="detail-list"><div class="detail-row"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div class="detail-copy"><div class="detail-label">${en?'Game time':'Spielzeit'}</div><div class="detail-value">${escapeHtml(gameDate(game.starts_at))}</div></div></div><div class="detail-row meeting-row"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 2M4.5 5.5 7 3M19.5 5.5 17 3"/></svg><div class="detail-copy"><div class="detail-label">${en?'Meeting time':'Treffzeit'}</div><div class="detail-value">${escapeHtml(meeting|| (en?'Not set yet':'Noch nicht festgelegt'))}</div></div>${meetingAction}</div><div class="detail-row"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg><div class="detail-copy"><div class="detail-label">${t('location')}</div><div class="detail-value">${escapeHtml(venueName)}</div><div class="venue-address address-line"><span>${escapeHtml(venueAddress)}</span>${copyAddressMarkup(venueAddress)}</div></div></div></div>${primaryActions?`<div class="${primaryActionsClass}">${primaryActions}</div>`:''}${hsTabs(game,attendees||`<div class="empty">${t('noResponse')}</div>`)}<div class="modal-actions">${calendarAction}<button class="ghost" onclick="closeModal()">${t('close')}</button></div>`,false,gameId);
+      hsMount(game,second);decoratePushGame(game);
     }
     function icsEscape(value){return String(value||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;')}
     function icsLocalStamp(value){const match=String(value||'').match(/(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);return match?`${match[1]}${match[2]}${match[3]}T${match[4]}${match[5]}00`:''}
@@ -1069,7 +1101,7 @@
       if(!APP_STATE.userId){toast('Bitte zuerst anmelden');return}
       const note=status==='no'?reason:'';const {error}=await db.from('game_rsvps').upsert({game_id:gameId,user_id:APP_STATE.userId,status,note,updated_at:new Date().toISOString()},{onConflict:'game_id,user_id'});
       if(error){toast('Teilnahme konnte nicht gespeichert werden');return}
-      const existing=rsvpFor(gameId);if(existing){existing.status=status;existing.note=note}else APP_STATE.gameRsvps.push({game_id:gameId,user_id:APP_STATE.userId,status,note});await loadGames(true);closeModal();renderGames();toast(APP_STATE.language==='en'?'Updated':'Aktualisiert');
+      const existing=rsvpFor(gameId);if(existing){existing.status=status;existing.note=note}else APP_STATE.gameRsvps.push({game_id:gameId,user_id:APP_STATE.userId,status,note});await loadGames(true);closeModal();renderGames();toast(APP_STATE.language==='en'?'Updated':'Aktualisiert');void hsAfter(APP_STATE.games.find(g=>g.id===gameId),status);
     }
     async function loadStatistics(force=false){
       if(APP_STATE.statisticsLoaded&&!force){renderStatistics();return}if(!APP_STATE.gamesLoaded)await loadGames();
@@ -1145,7 +1177,172 @@
     const trainingAutoLabel=()=>APP_STATE.language==='en'?'Automatic practice attendance':'Automatische Zusage fürs Training';
     const trainingAutoBadge=id=>APP_STATE.role==='parent'&&APP_STATE.autoTrainingIds?.has(String(id))
       ? `<span class="training-auto-badge">${APP_STATE.language==='en'?'Automatically confirmed':'Automatisch zugesagt'}</span>` : '';
+const hs=(de,en)=>APP_STATE.language==='en'?en:de;
+const hsHome=g=>g?.home_team===OUR_GAME_TEAM&&APP_STATE.role!=='player';
+const hsLabel=()=>hs('Wer bringt was mit?','Who brings what?');
+const hsClose=()=>'<button class="ghost full" onclick="closeModal()">'+t('close')+'</button>';
+async function hsCall(op,p={}){
+ const user=APP_STATE.userId;
+ if(!db||!user)throw Error('offline');
+ const {data,error}=await db.rpc('hoop_team_action',{op,p});
+ if(error||user!==APP_STATE.userId)throw Error(error?.message||'session');
+ return data;
+}
+function hsError(e){return hs('Aktion fehlgeschlagen. Bitte neu öffnen und prüfen.','Action failed. Reopen and check.')+(e.message==='closed'?hs(' Liste geschlossen.',' List closed.'):'')}
+function hsCard(g){
+ return hsHome(g)?`<button class="hsLink" data-supplies="${g.id}" onclick="event.stopPropagation();openGameDetails('${g.id}',true)"><span>${hsLabel()}</span>›</button>`:'';
+}
+let hsVersion=0;
+async function hsSummaries(){
+ const n=++hsVersion;
+ if(!db||!document.querySelector('[data-supplies]'))return;
+ try{const data=await hsCall('summary');if(n!==hsVersion)return;
+ $$('[data-supplies]').forEach(b=>{const mine=data[b.dataset.supplies];b.firstElementChild.textContent=mine?.length?hs('Du bringst mit: ','You’re bringing: ')+mine.join(', '):hsLabel()})}catch{}
+}
+function hsTabs(g,people){
+ if(!hsHome(g))return '<div class="section-head"><h2>'+t('attendances')+'</h2></div>'+people;
+ return `<div class="hsTabs" role="tablist"><button role="tab" aria-selected="true" aria-controls="hsPeople">${hs('Teilnahmen','Attendance')}</button><button role="tab" aria-selected="false" aria-controls="hsPoll">${hsLabel()}</button></div>
+ <div class="hsTrack"><section id="hsPeople" role="tabpanel">${people}</section><section id="hsPoll" role="tabpanel" inert></section></div>`;
+}
+function hsMount(g,second){
+ const track=$('.hsTrack');if(!track)return;
+ const tabs=$$('.hsTabs button'),poll=$('#hsPoll');
+ let loaded=false;
+ function select(i){
+ tabs.forEach((b,j)=>{b.setAttribute('aria-selected',String(i===j));track.children[j].inert=i!==j});
+ if(i===1&&!loaded){loaded=true;hsPollLoad(g,poll)}
+ }
+ tabs.forEach((b,i)=>b.onclick=()=>{select(i);track.scrollTo({left:i*track.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})});
+ track.onscroll=()=>select(track.scrollLeft>track.clientWidth/2?1:0);
+ if(second){select(1);track.scrollLeft=track.clientWidth;requestAnimationFrame(()=>{if(track.isConnected)track.scrollIntoView({block:'nearest'})})}
+}
+async function hsPollLoad(g,box){
+ box.textContent=hs('Wird geladen …','Loading …');
+ let state,editing=false,busy=false;
+ const active=()=>box.isConnected&&!$('#modalOverlay').classList.contains('hidden');
+ async function send(op,p={}){
+ if(busy)return;busy=true;box.setAttribute('aria-busy','true');
+ box.querySelectorAll?.('button').forEach(b=>b.disabled=true);
+ try{state=await hsCall(op,{...p,game:g.id});if(active())draw();if(op!=='poll')hsSummaries()}
+ catch(e){if(active()){box.innerHTML='<div class="hsError">'+hsError(e)+'</div><button class="hsMini">'+hs('Neu laden','Reload')+'</button>';box.querySelector('button').onclick=()=>send('poll')}}
+ finally{busy=false;box.removeAttribute('aria-busy')}
+ }
+ function draw(){
+ const {items,manager,writable}=state;
+ box.innerHTML=`<div class="hsSmall">${writable?hs('Mehrfachauswahl · Änderungen werden sofort gespeichert.','Select several · Changes save immediately.'):hs('Liste geschlossen','List closed')}</div>
+ ${items.map(({label,votes},i)=>{
+ const mine=votes.find(v=>v.mine),name=escapeHtml(label);
+ return `<div class="hsRow"><span>${name}${mine&&writable?`<br><button class="hsMini" data-note="${i}">${escapeHtml(mine.note||hs('+ Notiz','+ Note'))}</button>`:''}</span>
+ ${editing&&!votes.length&&writable?`<button class="hsMini" data-edit="${i}">${hs('Ändern','Edit')}</button><button class="hsMini" data-remove="${i}">✕</button>`:''}
+ <button class="hsFaces" data-faces="${i}" aria-label="${name}: ${votes.length}" ${votes.length?'':'disabled'}>${votes.slice(0,3).map(v=>{const url=v.avatar&&safeImageUrl(v.avatar);return '<i>'+(url?'<img alt="" src="'+escapeHtml(url)+'">':escapeHtml((v.name||'?').slice(0,2)))+'</i>'}).join('')} ${votes.length}</button>
+ <button role="checkbox" class="hsCheck" data-vote="${i}" aria-label="${name}" aria-checked="${!!mine}" ${writable?'':'disabled'}><i></i></button></div>
+ <div hidden class="hsSmall">${votes.map(v=>escapeHtml((v.name||'–')+(v.note?' · '+v.note:''))).join('<br>')}</div>`;
+ }).join('')}
+ ${manager&&writable?`<button class="hsMini" data-manage>${editing?hs('Fertig','Done'):hs('Liste bearbeiten','Edit list')}</button>${editing?'<button class="hsMini" data-add>＋ '+hs('Eintrag','Item')+'</button>':''}`:''}
+ ${manager&&g.status==='finished'?'<button class="primary full" data-income>+ '+hs('Einnahme erfassen','Record income')+'</button>':''}`;
+ }
+ box.onclick=e=>{
+ const b=e.target.closest('button');if(!b||busy)return;
+ const a=b.dataset;
+ if('faces'in a){const info=b.parentElement.nextElementSibling;info.hidden=!info.hidden;return}
+ if('manage'in a){editing=!editing;draw();return}
+ if('income'in a){hsForm(1,g.id);return}
+ const item=state?.items[a.vote??a.note??a.edit??a.remove];
+ if('vote'in a){b.setAttribute('aria-checked',String(!item.votes.some(x=>x.mine)));send('vote',{id:item.id,on:!item.votes.some(x=>x.mine)})}
+ if('note'in a){const note=prompt(hs('Notiz (für das Team sichtbar)','Note (visible to team)'),item.votes.find(v=>v.mine).note);if(note!=null)send('vote',{id:item.id,on:true,note:note.slice(0,100)})}
+ if('edit'in a||'add'in a){const label=prompt(hs('Was wird benötigt?','What is needed?'),item?.label||'')?.trim();if(label)send(item?'edit':'add',{id:item?.id,label})}
+ if('remove'in a&&confirm(item.label+' – '+hs('Entfernen?','Remove?')))send('remove',{id:item.id});
+ };
+ await send('poll');
+}
+async function hsAfter(g,status){
+ if(!hsHome(g))return;
+ if(status==='yes'){if(confirm(hs('Danke für deine Zusage! Möchtest du etwas für die Mannschaftskasse mitbringen?','Thanks! Would you like to bring something?')))openGameDetails(g.id,true);return}
+ try{const mine=(await hsCall('summary'))[g.id];
+ if(mine?.length&&confirm(hs('Du bringst mit: ','You’re bringing: ')+mine.join(', ')+hs('. Jetzt ändern? Sonst bleibt deine Auswahl bestehen.','. Change now? Otherwise your selection stays.')))openGameDetails(g.id,true)}
+ catch{toast(hs('Bitte Mitbringliste prüfen.','Please check your items.'))}
+}
+async function hsRoles(){
+ const cards=[...document.querySelectorAll('[data-cash-user]')];
+ if(!cards.length)return;
+ try{const roles=await hsCall('roles');
+ for(const card of cards){
+ const id=card.dataset.cashUser;
+ let on=roles.includes(id);
+ const draw=()=>{card.innerHTML='<span>'+hs('Kassenverwaltung','Team treasurer')+'</span>'+statusSwitchMarkup(on,'void 0',hs('Kassenverwaltung','Team treasurer'));card.querySelector('button').setAttribute('aria-pressed',String(on))};
+ draw();
+ card.onclick=async e=>{
+ const b=e.target.closest('button');if(!b||b.disabled||!confirm(on?hs('Kassenrechte entziehen?','Revoke treasury access?'):hs('Kassenverwaltung erlauben?','Grant treasury access?')))return;
+ b.disabled=true;
+ try{await hsCall('grant',{id,on:!on});on=!on;draw()}catch(e){b.disabled=false;toast(hsError(e))}
+ };
+ }}catch(e){toast(hsError(e))}
+}
+const euro=n=>new Intl.NumberFormat(locale(),{currency:'EUR',style:'currency'}).format(n/100);
+async function hsBook(){
+ showModal('<h2>'+hs('Mannschaftskasse','Team fund')+'</h2><div id="hsBook">…</div>'+hsClose());
+ const box=$('#hsBook');
+ try{
+ const {manager,balance,entries}=await hsCall('book');
+ if(!box.isConnected)return;
+ const total=sign=>entries.filter(e=>!e.reversed&&!e.reversal&&e.cents*sign>0).reduce((a,e)=>a+e.cents,0);
+ box.innerHTML=`<div class="hsBalance">U10-3 · ${hs('Kontostand','Balance')}<strong>${euro(balance)}</strong>${hs('Einnahmen','Income')} ${euro(total(1))} · ${hs('Ausgaben','Expenses')} ${euro(-total(-1))}</div>
+ ${manager?`<div class="detail-primary-actions"><button class="primary" onclick="hsForm(1)">＋ ${hs('Einnahme','Income')}</button><button class="secondary" onclick="hsForm(-1)">− ${hs('Ausgabe','Expense')}</button></div>`:''}
+ <h3>${hs('Buchungen','Transactions')}</h3>
+ ${entries.map((x,i)=>`<div class="hsLine"><div><span class="hsSmall">${escapeHtml(shortDate(x.day))} · ${escapeHtml(x.category)}${x.reversed?' · '+hs('Storniert','Reversed'):''}</span>
+ ${escapeHtml(x.memo)}${x.against?'<span class="hsSmall">vs '+escapeHtml(x.against)+'</span>':''}
+ ${manager?`<span class="hsSmall">${escapeHtml(x.author||'–')}</span>${x.proof?`<button class="hsMini" data-proof="${i}">${hs('Beleg','Receipt')}</button>`:''}
+ ${!x.reversed&&!x.reversal?`<button class="hsMini" data-reverse="${i}">${hs('Stornieren','Reverse')}</button>`:''}`:''}</div>
+ <strong style="color:${x.cents>0?'#08794c':'#bc3140'}">${x.cents>0?'+':''}${euro(x.cents)}</strong></div>`).join('')||'<p>'+hs('Noch keine Buchungen','No entries yet')+'</p>'}`;
+ box.onclick=async e=>{
+ const b=e.target.closest('[data-proof],[data-reverse]');if(!b||b.disabled)return;
+ const x=entries[b.dataset.proof??b.dataset.reverse];b.disabled=true;
+ try{if('proof'in b.dataset){
+ const photo=await hsCall('proof',{id:x.id});if(!box.isConnected||!photo)return;
+ showModal('<img id="hsProof" style="width:100%" alt="Beleg"><button class="ghost full" onclick="hsBook()">'+hs('Zurück','Back')+'</button>');$('#hsProof').src=photo;
+ }else if(confirm(hs('Gegenbuchung erstellen? ','Create reversal? ')+x.memo+' '+euro(x.cents))){await hsCall('reverse',{id:x.id});if(box.isConnected)hsBook()}
+ }catch(e){toast(hsError(e))}finally{b.disabled=false}
+ };
+ }catch(e){box.textContent=hsError(e)}
+}
+async function hsPhoto(file){
+ if(!file?.size)return '';
+ if(file.size>15000000)throw Error('photo');
+ const img=await createImageBitmap(file).catch(()=>{throw Error('photo')}),canvas=document.createElement('canvas'),s=Math.min(1,1500/Math.max(img.width,img.height));
+ canvas.width=img.width*s;canvas.height=img.height*s;
+ canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);img.close();
+ const photo=canvas.toDataURL('image/jpeg',.72);if(photo.length>=1100000)throw Error('photo');return photo;
+}
+function hsForm(sign,game=''){
+ const day=berlinDateKey(),id=crypto.randomUUID();
+ const choices=sign===1?['Heimspiel','Spende','Anfangsbestand','Sonstiges']:['Einkauf','Ausrüstung','Teamaktivität','Sonstiges'];
+ showModal(`<h2>${sign===1?hs('Einnahme','Income'):hs('Ausgabe','Expense')}</h2>
+ <form id="hsForm" class="hsForm">
+ <label>${hs('Betrag','Amount')} (€)<input name="amount" inputmode="decimal" required placeholder="0,00" maxlength="10"></label>
+ <label>${hs('Datum','Date')}<input type="date" name="day" required value="${day}" max="${day}"></label>
+ <label>${hs('Kategorie','Category')}<select name="category">${choices.map(c=>'<option>'+c+'</option>').join('')}</select></label>
+ <label>${hs('Beschreibung · für alle Eltern sichtbar','Description · visible to all parents')}<input name="memo" required maxlength="160"></label>
+ <label>${hs('Heimspiel','Home game')}<select name="game"><option value="">–</option>${APP_STATE.games.filter(hsHome).map(g=>`<option value="${g.id}" ${g.id===game?'selected':''}>${escapeHtml(shortDate(gameDayKey(g.starts_at))+' · '+g.away_team)}</option>`).join('')}</select></label>
+ <label>${hs('Beleg · nur für Verwaltung','Receipt · managers only')}<input type="file" name="proof" accept="image/jpeg,image/png,image/webp"></label>
+ <div class="hsError" role="alert"></div><div class="modal-actions"><button class="ghost" type="button" onclick="hsBook()">${t('cancel')}</button><button class="primary" type="submit">${t('save')}</button></div></form>`);
+ const form=$('#hsForm'),user=APP_STATE.userId;
+ form.onsubmit=async e=>{
+ e.preventDefault();const b=form.querySelector('[type=submit]');if(b.disabled)return;
+ const f=new FormData(form),msg=form.querySelector('.hsError'),v=f.get('amount').trim().replace(',','.');
+ if(!/^\d{1,6}(\.\d{1,2})?$/.test(v)||Number(v)<=0||!f.get('memo').trim()){msg.textContent=hs('Betrag und Beschreibung prüfen.','Check amount and description.');return}
+ b.disabled=true;
+ try{const photo=await hsPhoto(f.get('proof'));if(!form.isConnected||user!==APP_STATE.userId||$('#modalOverlay').classList.contains('hidden'))return;
+ await hsCall('post',{id,photo,day:f.get('day'),category:f.get('category'),game:f.get('game')||null,memo:f.get('memo').trim(),cents:sign*Math.round(Number(v)*100)});
+ if(form.isConnected&&!$('#modalOverlay').classList.contains('hidden'))hsBook()
+ }catch(e){msg.textContent=e.message==='photo'?hs('Bitte ein kleineres Foto wählen.','Choose a smaller photo.'):hsError(e);b.disabled=false}
+ };
+}
+
     function renderTrainingAutomationUi(){
+      $('#teamCash').classList.toggle('hidden',!['admin','trainer','parent'].includes(APP_STATE.role));
+      $('#teamCash .setting-title').textContent=hs('Mannschaftskasse','Team fund');
+      $('#teamCashSub').textContent=hs('Kontostand, Einnahmen und Ausgaben','Balance, income and expenses');
+      $('#teamCash').onclick=hsBook;
       const parent=APP_STATE.role==='parent'&&Boolean(APP_STATE.userId),en=APP_STATE.language==='en';
       $('#trainingSettings').classList.toggle('hidden',!parent);
       $('#trainingSettingsSub').textContent=trainingAutoLabel();
@@ -1525,11 +1722,12 @@
       const rows=(accounts||[]).map(account=>{
         const role=String(account.role||'parent'),pending=account.approval_status==='pending',badgeRole=['admin','trainer','parent','player'].includes(role)?role:'parent',id=escapeHtml(account.user_id),name=escapeHtml(account.display_name||account.email||'—'),email=escapeHtml(account.email||'—');
         const approval=pending&&['parent','player'].includes(role)?`<button class="account-approve" onclick="approveAccount('${id}','team',this)">${en?'Approve account':'Konto freigeben'}</button>`:'';
-        return `<article class="account-card ${pending?'pending':''}"><div class="account-line"><div class="account-avatar">${escapeHtml(accountInitials(account.display_name||account.email))}</div><div class="account-copy"><div class="account-name">${name}</div><div class="account-email">${email}</div></div><div class="account-badges"><span class="account-role ${badgeRole}">${escapeHtml(accountRoleLabel(role))}</span>${pending?`<span class="account-pending">${en?'Pending':'Wartet'}</span>`:''}</div></div>${approval}</article>`;
+        return `<article class="account-card ${pending?'pending':''}"><div class="account-line"><div class="account-avatar">${escapeHtml(accountInitials(account.display_name||account.email))}</div><div class="account-copy"><div class="account-name">${name}</div><div class="account-email">${email}</div></div><div class="account-badges"><span class="account-role ${badgeRole}">${escapeHtml(accountRoleLabel(role))}</span>${pending?`<span class="account-pending">${en?'Pending':'Wartet'}</span>`:''}</div></div>${approval}${role==='parent'&&account.approval_status==='approved'?`<div class="hsLine" data-cash-user="${id}"></div>`:''}</article>`;
       }).join('');
       const scope=APP_STATE.role==='admin'?(en?'All registered accounts':'Alle registrierten Konten'):(en?'Parent/player accounts':'Eltern-/Spielerkonten');
       const pendingCount=(accounts||[]).filter(account=>account.approval_status==='pending').length;
       showModal(`<h2>${title}</h2><div class="account-count">${accounts?.length||0} ${en?'accounts':'Konten'} · ${scope}${pendingCount?` · ${pendingCount} ${en?'pending':'wartend'}`:''}</div><p>${en?'Approve new parent accounts here. The list follows your role permissions.':'Neue Elternkonten kannst du hier freigeben. Die Liste folgt deinen Rollenrechten.'}</p><div class="account-list">${rows||`<div class="empty">${en?'No matching accounts found':'Keine passenden Konten gefunden'}</div>`}</div><button class="ghost full" onclick="closeModal()">${t('close')}</button>`);
+      void hsRoles();
     }
     async function approveAccount(userId,returnView,button){
       if(!db||!['trainer','admin'].includes(APP_STATE.role))return;
