@@ -151,8 +151,12 @@
     .nav-notification-badge{position:absolute;z-index:3;top:2px;right:12px;min-width:18px;height:18px;padding:0 5px;border:2px solid #fff;border-radius:999px;background:#e5252a;color:#fff!important;display:grid;place-items:center;font-size:9px;font-weight:900;line-height:1;box-shadow:0 3px 8px rgba(229,37,42,.32)}
     .setting-badge{background:#e5252a;color:#fff;box-shadow:0 3px 8px rgba(229,37,42,.25)}
     .stats-add-button{width:34px;height:34px;padding:0;border:0;background:transparent;color:var(--blue);display:grid;place-items:center;border-radius:50%}.stats-add-button svg{width:29px;height:29px;display:block;fill:none;stroke:currentColor;stroke-width:1.8}.stats-add-button:active{transform:scale(.92);background:#edf2ff}
-    .stats-data-card{padding:16px 14px 10px}.stats-data-divider{height:1px;background:var(--line);margin:17px -2px 14px}.stats-list-title{font-size:13px;font-weight:750;color:var(--ink);margin:0 0 10px}.stats-table-head,.compact-stat-row{display:grid;grid-template-columns:minmax(65px,1.38fr) repeat(5,minmax(34px,.78fr)) 46px;column-gap:4px;align-items:center}.stats-table-head{padding:0 2px 7px;color:#98a2b3;font-size:7.5px;font-weight:750;text-align:center;text-transform:uppercase;letter-spacing:.015em}.stats-table-head span:first-child{text-align:left}.compact-stat-row{position:relative;padding:11px 2px;border-top:1px solid var(--line);min-height:58px}.compact-stat-row:first-child{border-top:0}.compact-stat-cell{min-width:0;text-align:center}.compact-stat-cell:first-child{text-align:left}.compact-stat-main{display:block;color:var(--ink);font-size:12px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.compact-stat-sub{display:block;margin-top:7px;color:#7c8798;font-size:7.5px;font-weight:650;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.compact-stat-sub.above{color:#07845b}.compact-stat-sub.below{color:#c41f2a}.compact-stat-opponent{font-size:8px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.compact-stat-actions{display:flex;align-items:center;justify-content:flex-end;gap:0}.compact-stat-edit,.compact-stat-delete{width:23px;height:30px;padding:0;border:0;background:transparent;display:grid;place-items:center;border-radius:8px}.compact-stat-edit{color:#1746e0}.compact-stat-delete{color:#d0242f}.compact-stat-edit svg,.compact-stat-delete svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9}.compact-stat-edit:active{background:#edf2ff;transform:scale(.94)}.compact-stat-delete:active{background:#fff0f1;transform:scale(.94)}.stats-data-card .game-stat-empty{margin:5px 0 7px;padding:16px 6px}
-    @media(max-width:350px){.stats-data-card{padding-inline:9px}.stats-table-head,.compact-stat-row{grid-template-columns:minmax(55px,1.25fr) repeat(5,minmax(27px,.7fr)) 42px;column-gap:2px}.stats-table-head{font-size:6.3px}.compact-stat-main{font-size:10.5px}.compact-stat-sub{font-size:6.5px}.compact-stat-edit,.compact-stat-delete{width:21px}}
+    .stats-data-card{padding:16px 14px 10px}.stats-data-divider{height:1px;background:var(--line);margin:17px -2px 14px}.stats-list-title{font-size:13px;font-weight:750;color:var(--ink);margin:0 0 10px}.stats-table-head,.compact-stat-row{display:grid;grid-template-columns:minmax(65px,1.38fr) repeat(5,minmax(34px,.78fr)) 32px;column-gap:4px;align-items:center}.stats-table-head{padding:0 2px 7px;color:#98a2b3;font-size:7.5px;font-weight:750;text-align:center;text-transform:uppercase;letter-spacing:.015em}.stats-table-head span:first-child{text-align:left}.compact-stat-row{position:relative;padding:11px 2px;border-top:1px solid var(--line);min-height:58px}.compact-stat-row:first-child{border-top:0}.compact-stat-cell{min-width:0;text-align:center}.compact-stat-cell:first-child{text-align:left}.compact-stat-main{display:block;color:var(--ink);font-size:12px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.compact-stat-sub{display:block;margin-top:7px;color:#7c8798;font-size:7.5px;font-weight:650;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.compact-stat-sub.above{color:#07845b}.compact-stat-sub.below{color:#c41f2a}.compact-stat-opponent{font-size:8px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.compact-stat-actions{display:flex;align-items:center;justify-content:flex-end;gap:0}.compact-stat-edit,.compact-stat-delete{width:23px;height:30px;padding:0;border:0;background:transparent;display:grid;place-items:center;border-radius:8px}.stats-editor-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+    .stats-editor-head h2{margin:0}
+    .stats-editor-head .compact-stat-delete[hidden]{display:none}
+    .stats-editor-head .compact-stat-delete,.compact-stat-actions .compact-stat-edit{width:32px;height:34px;color:var(--ink)}
+    .stats-editor-head .compact-stat-delete svg{width:18px;height:18px}.compact-stat-edit svg,.compact-stat-delete svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9}.compact-stat-edit:active{background:#eef0f3;transform:scale(.94)}.compact-stat-delete:active{background:#eef0f3;transform:scale(.94)}.stats-data-card .game-stat-empty{margin:5px 0 7px;padding:16px 6px}
+    @media(max-width:350px){.stats-data-card{padding-inline:9px}.stats-table-head,.compact-stat-row{grid-template-columns:minmax(55px,1.25fr) repeat(5,minmax(27px,.7fr)) 28px;column-gap:2px}.stats-table-head{font-size:6.3px}.compact-stat-main{font-size:10.5px}.compact-stat-sub{font-size:6.5px}.compact-stat-edit,.compact-stat-delete{width:21px}}
     @media(prefers-reduced-motion:reduce){.training-shot-overlay{display:none}}
     /* v66: full-width training hero with a soft blue sports surface and glass controls. */
     .signup-hero{
@@ -408,6 +412,13 @@ body:has(#modalOverlay:not(.hidden) .hsTrack),#modalOverlay:has(.hsTrack),#modal
     .directory-list .account-name{white-space:normal;overflow-wrap:anywhere}
     .directory-list .account-line{align-items:center}
   </style>
+<style>
+    #gamesMast{display:flow-root;position:relative;z-index:0}
+    #gamesList,main{position:relative}
+    #appHeader,#gamesMast{will-change:opacity,transform}
+    #appHeader.v99-faded,#gamesMast.v99-faded{pointer-events:none}
+    @media(prefers-reduced-motion:reduce){#appHeader,#gamesMast{will-change:auto}}
+  </style>
 </head>
 <body>
   <div class="app role-parent" id="app">
@@ -463,6 +474,7 @@ body:has(#modalOverlay:not(.hidden) .hsTrack),#modalOverlay:has(.hsTrack),#modal
       </section>
 
       <section class="screen" id="screen-games">
+        <div id="gamesMast">
         <div class="section-head games-head"><h2 data-i18n="games">Spiele</h2><span class="games-league" id="gamesLeagueLabel">U10-3</span></div>
         <div class="games-tabs" role="tablist" aria-label="Spielansicht">
           <button class="games-tab active" data-game-tab="upcoming" role="tab" aria-selected="true" data-i18n="upcoming">Kommende Spiele</button>
@@ -477,6 +489,7 @@ body:has(#modalOverlay:not(.hidden) .hsTrack),#modalOverlay:has(.hsTrack),#modal
         <div class="league-group-tabs" id="leagueGroupTabs" role="tablist" aria-label="Vorrundengruppe">
           <button class="league-group-tab active" data-league-group="A" role="tab" aria-selected="true">Gruppe A</button>
           <button class="league-group-tab" data-league-group="B" role="tab" aria-selected="false">Gruppe B</button>
+        </div>
         </div>
         <div id="gamesList"><div class="games-loading">Spiele werden geladen …</div></div>
         <p class="sync-note" id="gamesSyncNote"></p>
@@ -662,7 +675,8 @@ body:has(#modalOverlay:not(.hidden) .hsTrack),#modalOverlay:has(.hsTrack),#modal
     function bindDateInputs(){$$('[data-date-entry]').forEach(input=>{input.oninput=()=>{const digits=input.value.replace(/\D/g,'').slice(0,8);if(APP_STATE.language==='en')input.value=[digits.slice(0,4),digits.slice(4,6),digits.slice(6,8)].filter(Boolean).join('/');else input.value=[digits.slice(0,2),digits.slice(2,4),digits.slice(4,8)].filter(Boolean).join('.')}})}
     function applyLanguage(){document.documentElement.lang=APP_STATE.language;$$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));$$('[data-i18n-html]').forEach(el=>el.innerHTML=t(el.dataset.i18nHtml));renderWeather();$('#languageValue').textContent=APP_STATE.language==='en'?'English':'Deutsch';$('nav').setAttribute('aria-label',APP_STATE.language==='en'?'Main navigation':'Hauptnavigation');$('#avatarEdit').setAttribute('aria-label',APP_STATE.language==='en'?'Change profile photo':'Profilfoto ändern');}
     function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300)}
-    function nav(name){APP_STATE.currentScreen=name;$$('.screen').forEach(x=>x.classList.toggle('active',x.id===`screen-${name}`));$$('.navitem[data-screen]').forEach(x=>x.classList.toggle('active',x.dataset.screen===name));const training=name==='training';$('#appHeader').classList.toggle('hidden',!training);$('#nextCard').classList.toggle('hidden',!training||!nextSession());if(name==='games')loadGames(true);if(name==='statistics')loadGames(true).then(()=>loadStatistics(true));if(name==='profile')refreshApprovalBadge();(ANDROID_STANDALONE?$('#app'):window).scrollTo({top:0,behavior:'smooth'})}
+    function nav(name){APP_STATE.currentScreen=name;$$('.screen').forEach(x=>x.classList.toggle('active',x.id===`screen-${name}`));$$('.navitem[data-screen]').forEach(x=>x.classList.toggle('active',x.dataset.screen===name));const training=name==='training';$('#appHeader').classList.toggle('hidden',!training);$('#nextCard').classList.toggle('hidden',!training||!nextSession());if(name==='games')loadGames(true);resetStatsMotion(name);
+      if(name==='statistics')loadGames(true).then(()=>loadStatistics(true));if(name==='profile')refreshApprovalBadge();(ANDROID_STANDALONE?$('#app'):window).scrollTo({top:0,behavior:'smooth'})}
     function setRole(role, displayName){APP_STATE.role=role;const app=$("#app");app.className=`app role-${role}`;const labels={player:[displayName||(APP_STATE.language==='en'?"Player":"Spieler/in"),APP_STATE.language==='en'?"Player · U10-3":"Spieler/in · U10-3"],parent:[displayName||(APP_STATE.language==='en'?"Parent account":"Elternkonto"),APP_STATE.language==='en'?"Parent account · U10-3":"Elternkonto · U10-3"],trainer:[displayName||(APP_STATE.language==='en'?"Coach":"Trainer/in"),APP_STATE.language==='en'?"Coach · U10-3":"Trainer/in · U10-3"],admin:[displayName||"Admin",APP_STATE.language==='en'?"Administration":"Administration"]};const label=labels[role]||labels.parent;APP_STATE.accountName=label[0];$("#greetingName").textContent=label[0].split(' ')[0];$("#profileRole").textContent=label[1];updateQuickAction();void quietRefresh();$("#loginOverlay").classList.add('hidden');render();toast(APP_STATE.language==='en'?`Signed in as ${label[1]}`:`Angemeldet als ${label[1]}`)}
     function updateQuickAction(){
       const coach=['trainer','admin'].includes(APP_STATE.role),button=$('#quickAction');
@@ -806,6 +820,30 @@ body:has(#modalOverlay:not(.hidden) .hsTrack),#modalOverlay:has(.hsTrack),#modal
     const profileInitials=()=>String(APP_STATE.profile.name||APP_STATE.accountName||'AG').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
     const avatarImage=()=>APP_STATE.profile.avatar||'';
     const faceMarkup=(initials,useProfile=false)=>`<span class="face">${useProfile&&avatarImage()?`<img alt="${escapeHtml(APP_STATE.profile.name)}" src="${avatarImage()}">`:escapeHtml(initials)}</span>`;
+    // V99: preserve PostgreSQL microseconds (Date.parse alone truncates to ms).
+    function orderTrainingRows(directory,attendance){
+      const key=r=>r.training_id+':'+r.player_id;
+      const times=new Map();
+      for(const row of attendance){
+        const value=row.signed_up_at||row.updated_at;
+        const ms=Date.parse(value);
+        if(Number.isFinite(ms)){
+          const fraction=(String(value).match(/\.(\d+)/)?.[1]||'').padEnd(6,'0');
+          times.set(key(row),ms*1000+Number(fraction.slice(3,6)));
+        }
+      }
+      const names=new Intl.Collator('de',{sensitivity:'base'});
+      const rows=directory.slice();
+      // Keep the RPC's chronological order if the secondary query is incomplete.
+      const missing=new Set(rows.filter(r=>r.status==='yes'&&!times.has(key(r))).map(r=>r.training_id));
+      return rows.sort((a,b)=>{
+        if(a.training_id!==b.training_id)return String(a.training_id).localeCompare(String(b.training_id));
+        if(missing.has(a.training_id))return 0;
+        if(a.status!==b.status)return String(a.status).localeCompare(String(b.status));
+        if(a.status!=='yes')return 0;
+        return times.get(key(a))-times.get(key(b))||names.compare(a.first_name||'',b.first_name||'');
+      });
+    }
     const trainingAttendees=trainingId=>APP_STATE.trainingRsvps.filter(row=>String(row.training_id)===String(trainingId)&&row.status==='yes');
     const hasTrainingRsvp=trainingId=>APP_STATE.currentPlayerId?APP_STATE.trainingRsvps.some(row=>String(row.training_id)===String(trainingId)&&String(row.player_id)===String(APP_STATE.currentPlayerId)&&row.status==='yes'):(!db&&JSON.parse(localStorage.getItem('ag-demo-training-rsvps')||'[]').map(String).includes(String(trainingId)));
     const attendeeInitials=row=>String(row.first_name||'?').split(/\s+/).map(part=>part[0]).join('').slice(0,2).toUpperCase();
@@ -901,7 +939,7 @@ body:has(#modalOverlay:not(.hidden) .hsTrack),#modalOverlay:has(.hsTrack),#modal
         db.from('trainings').select('id,team,starts_at,ends_at,venue_id,trainer_id,status,note,updated_at').eq('team','U10-3').order('starts_at',{ascending:true}),
         db.from('venues').select('id,code,name,address,google_maps_url'),
         db.from('profiles').select('id,display_name,avatar_url'),
-        db.from('attendance').select('training_id,player_id,status,hoopslot_auto_training'),
+        db.from('attendance').select('training_id,player_id,status,hoopslot_auto_training,signed_up_at,updated_at'),
         db.from('players').select('id').eq('owner_id',APP_STATE.userId).limit(1).maybeSingle(),
         db.rpc('list_training_attendees'),
         db.from('training_breaks').select('id,name_de,name_en,starts_on,ends_on,kind,source_url').order('starts_on',{ascending:true})
@@ -912,7 +950,7 @@ body:has(#modalOverlay:not(.hidden) .hsTrack),#modalOverlay:has(.hsTrack),#modal
       if(request!==trainingLoadVersion||user!==APP_STATE.userId)return;
       APP_STATE.currentPlayerId=playerResult.data?.id||null;
       APP_STATE.autoTrainingIds=new Set(attendance.filter(a=>a.player_id===APP_STATE.currentPlayerId&&a.status==='yes'&&a.hoopslot_auto_training===true).map(a=>String(a.training_id)));
-      APP_STATE.trainingRsvps=directoryResult.error?attendance.map(row=>({...row,first_name:String(row.player_id)===String(APP_STATE.currentPlayerId)?APP_STATE.profile.name:'',avatar_url:null})):(directoryResult.data||[]);
+      APP_STATE.trainingRsvps=orderTrainingRows(directoryResult.error?attendance.map(row=>({...row,first_name:String(row.player_id)===String(APP_STATE.currentPlayerId)?APP_STATE.profile.name:'',avatar_url:null})):(directoryResult.data||[]),attendance);
       APP_STATE.trainingBreaks=breakResult.error?[]:(breakResult.data||[]);
       if(venues.length)APP_STATE.venues=venues.map(v=>({id:v.id,code:v.code,name:v.name,address:v.address,google_maps_url:v.google_maps_url}));
       const rows=trainingResult.data||[];
@@ -1144,16 +1182,50 @@ body:has(#modalOverlay:not(.hidden) .hsTrack),#modalOverlay:has(.hsTrack),#modal
     const compactStatDate=value=>new Intl.DateTimeFormat(locale(),{day:'2-digit',month:'2-digit',year:'2-digit'}).format(new Date(value));
     const compactCompare=(value,average,suffix='')=>{const delta=value-average,cls=delta>.05?'above':delta<-.05?'below':'';return `<span class="compact-stat-sub ${cls}">Ø ${average.toFixed(1)}${suffix} · ${delta>=0?'+':''}${delta.toFixed(1)}${suffix}</span>`};
     const compactStatCell=(value,comparison)=>`<div class="compact-stat-cell"><span class="compact-stat-main">${escapeHtml(String(value))}</span>${comparison}</div>`;
+    let statsFrame=0,statsStart=null,statsPending=false;
+    const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+    function resetStatsMotion(screen){
+      cancelAnimationFrame(statsFrame);
+      statsStart=null;
+      statsPending=screen==='statistics'&&!reduceMotion.matches;
+      if(statsPending)drawStatsMotion(true);
+    }
+    function drawStatsMotion(clear=false){
+      if(!statsPending||APP_STATE.currentScreen!=='statistics')return;
+      cancelAnimationFrame(statsFrame);
+      const values=$$('#screen-statistics .metric b,#screen-statistics .ring b,.performance-row b').map(el=>
+        [el,parseInt(el.textContent,10)||0,el.textContent.endsWith('%')?'%':'']);
+      const rings=$$('#screen-statistics .ring').map(el=>[el,Number(el.style.getPropertyValue('--p'))||0]);
+      const bars=$$('#screen-statistics .performance-fill').map(el=>[el,parseFloat(el.style.width)||0]);
+      function paint(p){
+        for(const [el,value,suffix] of values)el.textContent=Math.round(value*p)+suffix;
+        for(const [el,value] of rings)el.style.setProperty('--p',String(value*p));
+        for(const [el,value] of bars)el.style.width=(value*p)+'%';
+      }
+      if(clear){paint(0);return}
+      if(!values.some(([,v])=>v))return;
+      statsStart??=performance.now();
+      function tick(now){
+        const t=reduceMotion.matches?1:Math.max(0,Math.min(1,(now-statsStart)/850));
+        paint(1-(1-t)**3);
+        if(t<1)statsFrame=requestAnimationFrame(tick);
+        else statsPending=false;
+      }
+      tick(performance.now());
+    }
     function renderStatistics(){
       const attended=APP_STATE.trainingAttendance.filter(x=>x.status==='yes'),trainingMinutes=attended.reduce((sum,x)=>sum+(x.trainings?Math.round((new Date(x.trainings.ends_at)-new Date(x.trainings.starts_at))/60000):90),0),pastTrainings=APP_STATE.sessions.filter(x=>startDateTime(x)<=new Date()).length;
       const myRsvps=APP_STATE.gameRsvps.filter(x=>x.user_id===APP_STATE.userId||(!db&&x.user_id==='demo-user')),gameYes=myRsvps.filter(x=>x.status==='yes').length,trainingRate=pastTrainings?Math.min(100,Math.round(attended.length/pastTrainings*100)):0,gameRate=myRsvps.length?Math.round(gameYes/myRsvps.length*100):0;
       $('#trainingCount').textContent=attended.length;$('#trainingMinutes').textContent=trainingMinutes;$('#gamesCount').textContent=gameYes;$('#trainingRate').textContent=`${trainingRate}%`;$('#gamesRate').textContent=`${gameRate}%`;$('#trainingRing').style.setProperty('--p',trainingRate);$('#gamesRing').style.setProperty('--p',gameRate);
       const totals=APP_STATE.playerGameStats.reduce((a,x)=>({points:a.points+(+x.points||0),shots:a.shots+(+x.shot_attempts||0),made:a.made+(+x.shots_made||0),assists:a.assists+(+x.assists||0),blocks:a.blocks+(+x.blocks||0)}),{points:0,shots:0,made:0,assists:0,blocks:0}),rate=totals.shots?Math.round(totals.made/totals.shots*100):0,max=Math.max(1,totals.points,totals.shots,totals.assists,totals.blocks);['points','shots','assists','blocks'].forEach(key=>{$(`#${key}Total`).textContent=totals[key];$(`#${key}Bar`).style.width=`${Math.round(totals[key]/max*100)}%`});$('#fieldGoalPctTotal').textContent=`${rate}%`;$('#fieldGoalPctBar').style.width=`${rate}%`;
+      drawStatsMotion();
       const count=Math.max(1,APP_STATE.playerGameStats.length),averages={points:totals.points/count,shots:totals.shots/count,assists:totals.assists/count,blocks:totals.blocks/count,rate};
       $('#statsListTitle').textContent=APP_STATE.language==='en'?'Game data':'Spieldaten';
       const tableLabels=$$('.stats-table-head span'),labels=APP_STATE.language==='en'?['Game','Points','Shots','FG%','Assists','BLK/STL','']:['Spiel','Punkte','Würfe','Quote','Assists','BLK/STL',''];tableLabels.forEach((node,index)=>node.textContent=labels[index]);
       $('#addGameStats').setAttribute('aria-label',APP_STATE.language==='en'?'Add game statistics':'Spielstatistik eintragen');$('#addGameStats').setAttribute('title',APP_STATE.language==='en'?'Add game statistics':'Spielstatistik eintragen');
-      $('#statsGameList').innerHTML=APP_STATE.playerGameStats.map(row=>{const g=APP_STATE.games.find(x=>x.id===row.game_id),shots=+row.shot_attempts||0,made=+row.shots_made||0,rowRate=shots?Math.round(made/shots*100):0,date=g?compactStatDate(g.starts_at):(APP_STATE.language==='en'?'Game':'Spiel'),opponent=g?gameOpponent(g):(APP_STATE.language==='en'?'Unknown opponent':'Gegner unbekannt'),points=+row.points||0,assists=+row.assists||0,blocks=+row.blocks||0;return `<article class="compact-stat-row">${compactStatCell(date,`<span class="compact-stat-sub compact-stat-opponent">${escapeHtml(opponent)}</span>`)}${compactStatCell(points,compactCompare(points,averages.points))}${compactStatCell(shots,compactCompare(shots,averages.shots))}${compactStatCell(`${rowRate}%`,compactCompare(rowRate,averages.rate,'%'))}${compactStatCell(assists,compactCompare(assists,averages.assists))}${compactStatCell(blocks,compactCompare(blocks,averages.blocks))}<span class="compact-stat-actions member-only"><button class="compact-stat-edit" type="button" onclick="openStatsEditor('${row.game_id}')" aria-label="${escapeHtml(t('edit'))}" title="${escapeHtml(t('edit'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-1 5 5-1L19 9l-4-4zM13 7l4 4"/></svg></button><button class="compact-stat-delete" type="button" onclick="requestDeleteGameStats('${row.game_id}')" aria-label="${APP_STATE.language==='en'?'Delete entry':'Eintrag löschen'}" title="${APP_STATE.language==='en'?'Delete entry':'Eintrag löschen'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5"/></svg></button></span></article>`}).join('')||`<div class="empty game-stat-empty">${APP_STATE.language==='en'?'No game statistics entered yet.':'Noch keine Spielstatistik eingetragen.'}</div>`;
+      const byGame=new Map(APP_STATE.games.map(g=>[String(g.id),g]));
+      const playedAt=row=>Date.parse(byGame.get(String(row.game_id))?.starts_at)||0;
+      $('#statsGameList').innerHTML=APP_STATE.playerGameStats.slice().sort((a,b)=>playedAt(b)-playedAt(a)).map(row=>{const g=byGame.get(String(row.game_id)),shots=+row.shot_attempts||0,made=+row.shots_made||0,rowRate=shots?Math.round(made/shots*100):0,date=g?compactStatDate(g.starts_at):(APP_STATE.language==='en'?'Game':'Spiel'),opponent=g?gameOpponent(g):(APP_STATE.language==='en'?'Unknown opponent':'Gegner unbekannt'),points=+row.points||0,assists=+row.assists||0,blocks=+row.blocks||0;return `<article class="compact-stat-row">${compactStatCell(date,`<span class="compact-stat-sub compact-stat-opponent">${escapeHtml(opponent)}</span>`)}${compactStatCell(points,compactCompare(points,averages.points))}${compactStatCell(shots,compactCompare(shots,averages.shots))}${compactStatCell(`${rowRate}%`,compactCompare(rowRate,averages.rate,'%'))}${compactStatCell(assists,compactCompare(assists,averages.assists))}${compactStatCell(blocks,compactCompare(blocks,averages.blocks))}<span class="compact-stat-actions member-only"><button class="compact-stat-edit" type="button" onclick="openStatsEditor('${row.game_id}')" aria-label="${escapeHtml(t('edit'))}" title="${escapeHtml(t('edit'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-1 5 5-1L19 9l-4-4zM13 7l4 4"/></svg></button></span></article>`}).join('')||`<div class="empty game-stat-empty">${APP_STATE.language==='en'?'No game statistics entered yet.':'Noch keine Spielstatistik eingetragen.'}</div>`;
     }
     let STAT_SHOT_STAGE='idle',STAT_SHOT_HISTORY=[];
     const statNumber=id=>Math.max(0,Number($(`#${id}`).value)||0);
@@ -1170,9 +1242,9 @@ body:has(#modalOverlay:not(.hidden) .hsTrack),#modalOverlay:has(.hsTrack),#modal
     function openStatsEditor(gameId=''){
       const games=availableStatsGames(),selectedId=games.some(g=>String(g.id)===String(gameId))?String(gameId):String(games[0]?.id||'');if(!games.length){toast(APP_STATE.language==='en'?'No game is available yet':'Noch kein Spieltag erreicht');return}
       const options=games.map(g=>`<option value="${escapeHtml(String(g.id))}" ${String(g.id)===selectedId?'selected':''}>${escapeHtml(compactGameDate(g.starts_at))} · VS ${escapeHtml(shortTeamName(gameOpponent(g)))}</option>`).join(''),en=APP_STATE.language==='en';
-      showModal(`<h2>${t('gamePerformance')}</h2><div class="field"><label>${t('matches')}</label><select id="statsGame" onchange="selectStatsGame(this.value)">${options}</select></div><input id="statPoints" type="hidden"><input id="statShotAttempts" type="hidden"><input id="statShotsMade" type="hidden"><input id="statAssists" type="hidden"><input id="statBlocks" type="hidden"><div class="stat-clicker"><div class="stat-click-card"><div class="stat-click-head"><b>${t('shots')} · ${en?'made / attempts':'Treffer / Versuche'}</b><span class="stat-number" id="statShotsValue">0 / 0</span></div><div class="shot-summary"><span>${t('points')}</span><b id="statPointsValue">0</b></div><div id="shotEntryFlow"></div></div><div class="formgrid"><div class="stat-click-card"><div class="stat-click-head"><b>${t('assists')}</b><span class="stat-number" id="statAssistsValue">0</span></div><div class="stat-actions two"><button class="stat-action" onclick="adjustStat('statAssists',-1)">−</button><button class="stat-action primary-click" onclick="adjustStat('statAssists',1)">+</button></div></div><div class="stat-click-card"><div class="stat-click-head"><b>${t('blocks')}</b><span class="stat-number" id="statBlocksValue">0</span></div><div class="stat-actions two"><button class="stat-action" onclick="adjustStat('statBlocks',-1)">−</button><button class="stat-action primary-click" onclick="adjustStat('statBlocks',1)">+</button></div></div></div></div><div class="modal-actions"><button class="ghost" onclick="closeModal()">${t('cancel')}</button><button class="primary" onclick="saveGameStats()">${t('save')}</button></div>`);selectStatsGame(selectedId);
+      showModal(`<div class="stats-editor-head"><h2>${t('gamePerformance')}</h2><button class="compact-stat-delete" id="statsDelete" hidden type="button" onclick="requestDeleteGameStats(document.getElementById('statsGame').value)" aria-label="${APP_STATE.language==='en'?'Delete entry':'Eintrag löschen'}" title="${APP_STATE.language==='en'?'Delete entry':'Eintrag löschen'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5"/></svg></button></div><div class="field"><label>${t('matches')}</label><select id="statsGame" onchange="selectStatsGame(this.value)">${options}</select></div><input id="statPoints" type="hidden"><input id="statShotAttempts" type="hidden"><input id="statShotsMade" type="hidden"><input id="statAssists" type="hidden"><input id="statBlocks" type="hidden"><div class="stat-clicker"><div class="stat-click-card"><div class="stat-click-head"><b>${t('shots')} · ${en?'made / attempts':'Treffer / Versuche'}</b><span class="stat-number" id="statShotsValue">0 / 0</span></div><div class="shot-summary"><span>${t('points')}</span><b id="statPointsValue">0</b></div><div id="shotEntryFlow"></div></div><div class="formgrid"><div class="stat-click-card"><div class="stat-click-head"><b>${t('assists')}</b><span class="stat-number" id="statAssistsValue">0</span></div><div class="stat-actions two"><button class="stat-action" onclick="adjustStat('statAssists',-1)">−</button><button class="stat-action primary-click" onclick="adjustStat('statAssists',1)">+</button></div></div><div class="stat-click-card"><div class="stat-click-head"><b>${t('blocks')}</b><span class="stat-number" id="statBlocksValue">0</span></div><div class="stat-actions two"><button class="stat-action" onclick="adjustStat('statBlocks',-1)">−</button><button class="stat-action primary-click" onclick="adjustStat('statBlocks',1)">+</button></div></div></div></div><div class="modal-actions"><button class="ghost" onclick="closeModal()">${t('cancel')}</button><button class="primary" onclick="saveGameStats()">${t('save')}</button></div>`);selectStatsGame(selectedId);
     }
-    function selectStatsGame(gameId){const current=APP_STATE.playerGameStats.find(x=>String(x.game_id)===String(gameId))||{points:0,shot_attempts:0,shots_made:0,assists:0,blocks:0};$('#statsGame').value=String(gameId);$('#statPoints').value=current.points||0;$('#statShotAttempts').value=current.shot_attempts||0;$('#statShotsMade').value=current.shots_made||0;$('#statAssists').value=current.assists||0;$('#statBlocks').value=current.blocks||0;STAT_SHOT_STAGE='idle';STAT_SHOT_HISTORY=[];refreshStatsEditor()}
+    function selectStatsGame(gameId){$('#statsDelete').hidden=!APP_STATE.playerGameStats.some(x=>String(x.game_id)===String(gameId));const current=APP_STATE.playerGameStats.find(x=>String(x.game_id)===String(gameId))||{points:0,shot_attempts:0,shots_made:0,assists:0,blocks:0};$('#statsGame').value=String(gameId);$('#statPoints').value=current.points||0;$('#statShotAttempts').value=current.shot_attempts||0;$('#statShotsMade').value=current.shots_made||0;$('#statAssists').value=current.assists||0;$('#statBlocks').value=current.blocks||0;STAT_SHOT_STAGE='idle';STAT_SHOT_HISTORY=[];refreshStatsEditor()}
     async function saveGameStats(){const row={game_id:$('#statsGame').value,user_id:APP_STATE.userId||'demo-user',points:statNumber('statPoints'),shot_attempts:statNumber('statShotAttempts'),shots_made:statNumber('statShotsMade'),assists:statNumber('statAssists'),blocks:statNumber('statBlocks'),updated_at:new Date().toISOString()};if(row.shots_made>row.shot_attempts)row.shots_made=row.shot_attempts;if(db){const {error}=await db.from('player_game_stats').upsert(row,{onConflict:'game_id,user_id'});if(error){toast(APP_STATE.language==='en'?'Statistics could not be saved':'Statistik konnte nicht gespeichert werden');return}}APP_STATE.playerGameStats=APP_STATE.playerGameStats.filter(x=>String(x.game_id)!==String(row.game_id));APP_STATE.playerGameStats.push(row);if(!db)localStorage.setItem('ag-demo-player-stats',JSON.stringify(APP_STATE.playerGameStats));closeModal();renderStatistics();toast(APP_STATE.language==='en'?'Saved':'Gespeichert')}
     function requestDeleteGameStats(gameId){
       const row=APP_STATE.playerGameStats.find(item=>String(item.game_id)===String(gameId));if(!row)return;
@@ -1949,6 +2021,67 @@ function hsForm(sign,game=''){
     setInterval(()=>{if(db&&APP_STATE.userId&&['games','statistics'].includes(APP_STATE.currentScreen)){loadGames(true,{quiet:true}).then(()=>{if(APP_STATE.currentScreen==='statistics')loadStatistics(true)})}},300000);
     setInterval(refreshGameCountdowns,1000);
     setInterval(()=>loadWeather(true),15*60*1000);
+    // V99: native scrolling drives the header and a short, bounded card spring.
+    (function installScrollMotion(){
+      const root=ANDROID_STANDALONE?$('#app'):window;
+      const readY=()=>Math.max(0,root===window?window.scrollY:root.scrollTop);
+      const selectors={
+        training:'#nextCard:not(.hidden),#screen-training .section-head,#datebar,#sessionList>.session',
+        games:'#gamesList>.match-card,#gamesList>.upcoming-compact-card,#gamesList>.standings-card,#gamesList .result-row',
+        statistics:'#screen-statistics>.stats-dashboard,#screen-statistics>.section-head,#screen-statistics>.performance-card',
+        profile:'#screen-profile>.profile-card,#screen-profile>.settings',
+        signup:'#screen-signup>.signup-hero,#screen-signup>.section-head,#peopleList>.person'
+      };
+      let previous=readY(),frame=0,last=0,stretch=0,velocity=0,cards=[],screen='',head=null,origin=0;
+      function release(){
+        for(const el of cards)el.style.removeProperty('translate');
+        cards=[];stretch=velocity=0;
+      }
+      function update(now){
+        frame=0;
+        const y=readY(),delta=y-previous,dt=Math.min(2,Math.max(.25,(now-last)/16.67));
+        previous=y;last=now;
+        const current=APP_STATE.currentScreen;
+        const switched=current!==screen;
+        if(switched){
+          release();
+          if(head){head.style.removeProperty('transform');head.style.removeProperty('opacity');head.classList.remove('v99-faded')}
+          screen=current;head=current==='training'?$('#appHeader'):current==='games'?$('#gamesMast'):null;
+        }
+        if(head){
+          const range=Math.max(80,head.offsetHeight-(screen==='training'?34:0));
+          const p=Math.min(1,y/range);
+          head.style.transform=reduceMotion.matches?'none':'translate3d(0,'+Math.min(range,y)+'px,0)';
+          head.style.opacity=String(reduceMotion.matches?1:1-p*p*(3-2*p));
+          head.classList.toggle('v99-faded',!reduceMotion.matches&&p>.88);
+        }
+        if(reduceMotion.matches||switched||Math.abs(delta)>140){release();return}
+        if(delta&&(!cards.length||Math.abs(y-origin)>180||cards.some(el=>!el.isConnected))){
+          const next=$$(selectors[screen]||'.v99-none').filter(el=>{
+            const rect=el.getBoundingClientRect();
+            return rect.height&&rect.bottom>=-220&&rect.top<=innerHeight+220;
+          });
+          for(const el of cards)if(!next.includes(el))el.style.removeProperty('translate');
+          cards=next;origin=y;
+        }
+        if(!cards.length)return;
+        velocity=velocity*Math.pow(.61,dt)-stretch*.14*dt+Math.max(-3,Math.min(3,delta*.17));
+        stretch=Math.max(-13,Math.min(13,stretch+velocity*dt));
+        if(!delta&&Math.abs(stretch)<.08&&Math.abs(velocity)<.08){release();return}
+        cards.forEach((el,i)=>{
+          const distance=stretch>0?i:cards.length-1-i;
+          el.style.translate='0 '+(stretch*(1-Math.exp(-distance*.46))).toFixed(2)+'px';
+        });
+        schedule();
+      }
+      function schedule(){if(!frame)frame=requestAnimationFrame(update)}
+      root.addEventListener('scroll',schedule,{passive:true});
+      window.addEventListener('resize',schedule);
+      reduceMotion.addEventListener?.('change',schedule);
+      const screenChanges=new MutationObserver(schedule);
+      $$('.screen').forEach(el=>screenChanges.observe(el,{attributes:true,attributeFilter:['class']}));
+      schedule();
+    })();
     initPushUi();updateQuickAction();render();loadWeather();if(!db)loadGames(true).then(renderCalendar);restoreSession();
 
     // Keep the app shell installable while all Supabase requests stay online.
