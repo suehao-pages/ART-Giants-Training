@@ -430,8 +430,12 @@
 @media(prefers-reduced-motion:reduce){.hsTabs button{transition:none}}
 .hsTrack{display:flex;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;outline-offset:-2px}
 .hsTrack::-webkit-scrollbar{display:none}
-.hsTrack>section{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;overflow-wrap:anywhere}
-.hsTrack>section[inert]{height:0;overflow:hidden}
+.hsTrack>section{flex:0 0 100%;min-width:0;max-width:100%;margin:0;padding:0;scroll-snap-align:start;scroll-snap-stop:always;overflow-wrap:anywhere}
+.hsTrack>section[inert]{height:1px;overflow:hidden}
+#modal:has(.hsTrack){scrollbar-width:none}
+#modal:has(.hsTrack)::-webkit-scrollbar{display:none}
+#hsPoll>[data-income]{display:block;width:100%;margin:16px 0 0}
+#hsBook+.ghost.full{display:block;margin-top:16px}
 body:has(#modalOverlay:not(.hidden) .hsTrack),#modalOverlay:has(.hsTrack),#modal:has(.hsTrack),.hsTrack{touch-action:pan-x pan-y pinch-zoom}
 .hsTrack{min-height:110px}
 .hsLink,.hsRow,.hsLine{display:flex;align-items:center;width:100%;gap:8px;justify-content:space-between;border-top:1px solid #e6eaf1;text-align:left;padding:12px 0}
@@ -450,7 +454,10 @@ body:has(#modalOverlay:not(.hidden) .hsTrack),#modalOverlay:has(.hsTrack),#modal
 .hsBalance{background:linear-gradient(125deg,#0e2143,#1748bf);border-radius:20px;padding:20px;color:white;margin:15px 0;font-size:13px}
 .hsBalance strong{display:block;font-size:32px;letter-spacing:-1px;margin:4px 0 16px}
 .hsLine{font-size:13px}.hsLine strong{white-space:nowrap}.hsLine button{padding:6px 2px}
-.hsForm input,.hsForm select{width:100%;min-width:0;padding:11px;border:1px solid #dfe4ee;border-radius:11px;background:white;color:#14213a;font-size:16px}
+.hsForm,.hsForm label{min-width:0;max-width:100%}
+.hsForm input,.hsForm select{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin-inline:0;padding:11px;border:1px solid #dfe4ee;border-radius:11px;background:white;color:#14213a;font-size:16px}
+.hsForm input[type=date]{-webkit-appearance:none;appearance:none;min-inline-size:0;inline-size:100%;min-height:44px;text-align:left}
+.hsForm input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0;margin:0}
 .hsForm label{display:block;margin:12px 0;font-size:13px;font-weight:650}
 .hsForm label>*{margin-top:5px}
 .hsError{color:#b42318;font-size:13px}
@@ -1565,7 +1572,21 @@ function hsMount(g,second){
    track.scrollTo({left:i*track.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
    sync();
  });
- track.onscroll=sync;
+ // A modal height change can resize the track during a native smooth scroll.
+ // Snap to its final width only after scrolling and finger movement have stopped.
+ let settling,dragging=false;
+ function alignPanel(){
+   if(dragging||!track.isConnected||!track.clientWidth)return;
+   const left=selected*track.clientWidth;
+   if(Math.abs(track.scrollLeft-left)>1)track.scrollTo({left,behavior:'instant'});
+   sync();
+ }
+ function settleLater(){clearTimeout(settling);settling=setTimeout(alignPanel,160)}
+ track.addEventListener('touchstart',()=>{dragging=true;clearTimeout(settling)},{passive:true});
+ function release(e){dragging=e.touches.length>0;if(!dragging)settleLater()}
+ track.addEventListener('touchend',release,{passive:true});
+ track.addEventListener('touchcancel',release,{passive:true});
+ track.onscroll=()=>{sync();settleLater()};
  if(second){track.scrollLeft=track.clientWidth;sync();requestAnimationFrame(()=>{if(track.isConnected){sync();track.scrollIntoView({block:'nearest'})}})}
 }
 async function hsPollLoad(g,box){
