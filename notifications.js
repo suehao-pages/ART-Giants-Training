@@ -7,7 +7,7 @@ const PUSH_CATEGORY_ROWS = [
   ['change','Zeit-/Ortsänderungen','Time/location changes'],
   ['reminder','Erinnerungen','Reminders'],
 ];
-const PUSH_CATEGORY_KEYS = PUSH_CATEGORY_GROUPS.flatMap(([kind])=>PUSH_CATEGORY_ROWS.map(([suffix])=>kind+'_'+suffix));
+const PUSH_CATEGORY_KEYS = PUSH_CATEGORY_GROUPS.flatMap(([kind])=>PUSH_CATEGORY_ROWS.map(([suffix])=>kind+'_'+suffix)).concat('notice');
 const PUSH_BELL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg>';
 const PUSH_DEVICE_CACHE = 'hoopslot-push-device-v1';
 const PUSH_UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
@@ -193,13 +193,14 @@ function pushCategoryGroup([kind,de,en]) {
 function renderPushSettings() {
   const all = PUSH_CATEGORY_KEYS.every(key=>pushState.categories.includes(key));
   const subtitle = all ? pushText('Alle aktiv','All on') : pushState.categories.length
-    ? pushText(pushState.categories.length+' von 6 aktiv',pushState.categories.length+' of 6 on') : pushText('Alle aus','All off');
+    ? pushText(pushState.categories.length+' von 7 aktiv',pushState.categories.length+' of 7 on') : pushText('Alle aus','All off');
   const connect = pushSupports() && pushState.key && !pushState.subscribed && Notification.permission!=='denied';
   showModal('<div id="pushPrefsDialog"><h2>'+pushTitle()+'</h2>'
     +(connect?'<button class="secondary full push-device-connect" type="button" id="pushConnect">'+pushText('Auf diesem Gerät aktivieren','Enable on this device')+'</button>':'')
     +pushSwitch(pushText('Alle Benachrichtigungen','All notifications'),all,'all')
     +'<div class="push-all-hint">'+escapeHtml(subtitle)+(pushState.categories.length && !all
       ? '<button id="pushAllOff" type="button">'+pushText('Alle ausschalten','Turn all off')+'</button>':'')+'</div>'
+    +'<hr class="push-divider">'+pushSwitch(pushText('Ankündigungen','Announcements'),pushState.categories.includes('notice'),'notice')
     +PUSH_CATEGORY_GROUPS.map(group=>'<hr class="push-divider">'+pushCategoryGroup(group)).join('')
     +'<div class="modal-actions"><button class="ghost" type="button" onclick="closeModal()">'+t('close')+'</button></div></div>');
   function update(next) {
@@ -398,6 +399,14 @@ function openPushReminder(kind,id) {
 }
 async function openPushDestination(kind,id) {
   if (!APP_STATE.userId || !PUSH_UUID.test(id||'')) return;
+  if(kind==='notice'){
+    nav('training');
+    const row=await syncNotice(true);
+    if(APP_STATE.currentScreen!=='training')return;
+    if(row?.mode==='live'&&row.push_token===id)$('#trainingAnnouncement').click();
+    else toast(pushText('Bitte prüfe die aktuelle Ankündigung auf der Startseite.','Check the latest announcement on the home screen.'));
+    return;
+  }
   if (kind==='game') {
     await loadGames(true,{quiet:true});
     if (!APP_STATE.games.some(game=>String(game.id)===id)) return;

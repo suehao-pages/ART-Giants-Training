@@ -1,9 +1,9 @@
-const CACHE_NAME = 'hoopslot-pwa-v97-coach-weekday';
+const CACHE_NAME = 'hoopslot-pwa-v102-notice';
 const PUSH_DEVICE_CACHE = 'hoopslot-push-device-v1';
 const APP_SHELL = [
   './',
   './index.html',
-  './notifications.js?v=84',
+  './notifications.js?v=102',
   './manifest.webmanifest',
   './assets/hoopslot-app-icon-32.png',
   './assets/art-giants-logo.png',
@@ -50,7 +50,7 @@ self.addEventListener('activate', event => {
 });
 
 function eventLink(kind,id) {
-  if (!['training','game'].includes(kind) || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id||'')) return null;
+  if (!['training','game','notice'].includes(kind) || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id||'')) return null;
   const url=new URL('./',self.registration.scope);
   url.searchParams.set('pushEvent',kind);
   url.searchParams.set('pushId',id);
