@@ -413,11 +413,20 @@ body:has(#modalOverlay:not(.hidden) .hsTrack),#modalOverlay:has(.hsTrack),#modal
     .directory-list .account-line{align-items:center}
   </style>
 <style>
-    #gamesMast{display:flow-root;position:relative;z-index:0}
+    /* V100: the scroll container pins each mast; JS only fades it. */
+    #appHeader,#gamesMast{position:sticky;top:0;z-index:0;will-change:opacity}
+    #gamesMast{display:flow-root;top:8px}
     #gamesList,main{position:relative}
-    #appHeader,#gamesMast{will-change:opacity,transform}
-    #appHeader.v99-faded,#gamesMast.v99-faded{pointer-events:none}
-    @media(prefers-reduced-motion:reduce){#appHeader,#gamesMast{will-change:auto}}
+    #appHeader.mast-faded,#gamesMast.mast-faded{pointer-events:none}
+    @media(min-width:700px) and (hover:hover) and (pointer:fine){
+      #appHeader{top:24px}#gamesMast{top:32px}
+    }
+    @media(display-mode:standalone){
+      #appHeader{top:0}#gamesMast{top:calc(max(20px,var(--safe-top)) + 8px)}
+    }
+    @media(display-mode:standalone) and (orientation:landscape){
+      #gamesMast{top:max(8px,var(--safe-top))}
+    }
   </style>
 </head>
 <body>
@@ -2021,13 +2030,11 @@ function hsForm(sign,game=''){
     setInterval(()=>{if(db&&APP_STATE.userId&&['games','statistics'].includes(APP_STATE.currentScreen)){loadGames(true,{quiet:true}).then(()=>{if(APP_STATE.currentScreen==='statistics')loadStatistics(true)})}},300000);
     setInterval(refreshGameCountdowns,1000);
     setInterval(()=>loadWeather(true),15*60*1000);
-    // V99: native scrolling drives the header and a short, bounded card spring.
+    // Keep the existing spring only on screens without pinned headers.
     (function installScrollMotion(){
       const root=ANDROID_STANDALONE?$('#app'):window;
       const readY=()=>Math.max(0,root===window?window.scrollY:root.scrollTop);
       const selectors={
-        training:'#nextCard:not(.hidden),#screen-training .section-head,#datebar,#sessionList>.session',
-        games:'#gamesList>.match-card,#gamesList>.upcoming-compact-card,#gamesList>.standings-card,#gamesList .result-row',
         statistics:'#screen-statistics>.stats-dashboard,#screen-statistics>.section-head,#screen-statistics>.performance-card',
         profile:'#screen-profile>.profile-card,#screen-profile>.settings',
         signup:'#screen-signup>.signup-hero,#screen-signup>.section-head,#peopleList>.person'
@@ -2045,15 +2052,15 @@ function hsForm(sign,game=''){
         const switched=current!==screen;
         if(switched){
           release();
-          if(head){head.style.removeProperty('transform');head.style.removeProperty('opacity');head.classList.remove('v99-faded')}
+          if(head){head.style.removeProperty('opacity');head.classList.remove('mast-faded')}
           screen=current;head=current==='training'?$('#appHeader'):current==='games'?$('#gamesMast'):null;
         }
         if(head){
           const range=Math.max(80,head.offsetHeight-(screen==='training'?34:0));
           const p=Math.min(1,y/range);
-          head.style.transform=reduceMotion.matches?'none':'translate3d(0,'+Math.min(range,y)+'px,0)';
-          head.style.opacity=String(reduceMotion.matches?1:1-p*p*(3-2*p));
-          head.classList.toggle('v99-faded',!reduceMotion.matches&&p>.88);
+          head.style.opacity=String(1-p*p*(3-2*p));
+          head.classList.toggle('mast-faded',p>.88);
+          return; // No per-card offsets or spring on Training and Spiele.
         }
         if(reduceMotion.matches||switched||Math.abs(delta)>140){release();return}
         if(delta&&(!cards.length||Math.abs(y-origin)>180||cards.some(el=>!el.isConnected))){
