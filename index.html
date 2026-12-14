@@ -488,12 +488,17 @@ body:has(#modalOverlay:not(.hidden) .hsTrack),#modalOverlay:has(.hsTrack),#modal
         var(--hall) 70% bottom/cover no-repeat white;
     }
     #sessionList [data-hall]:not([data-hall=""]) .hall-body .venue{margin-bottom:0}
-    #nextCard[data-hall]:not([data-hall=""])::before{
-      content:"";position:absolute;inset:0 0 56px;z-index:-1;pointer-events:none;border-radius:var(--radius) var(--radius) 0 0;
-      background:linear-gradient(90deg,#fff 26%,rgba(255,255,255,.85) 50%,rgba(255,255,255,.13) 94%),
-        var(--hall) 70% bottom/cover no-repeat white;
+    #sessionList [data-hall]:not([data-hall=""]) .hall-body .week-actions{margin:15px 0 0}
+    #sessionList .session[data-hall]:not([data-hall=""]) .hall-body:has(.week-actions){
+      background-image:linear-gradient(90deg,#fff 0%,rgba(255,255,255,.99) 26%,rgba(255,255,255,.84) 48%,rgba(255,255,255,.08) 93%),
+        linear-gradient(180deg,rgba(255,255,255,.3),transparent 36%,rgba(255,255,255,.6) 60%,rgba(255,255,255,.35) 100%),var(--hall);
     }
-    #sessionList [data-hall]:not([data-hall=""]) :is(.session-date,.session-trainer-person),#nextCard[data-hall] .next-title{
+    #screen-training.active{display:flow-root;margin-top:-32px}
+    #screen-training .section-head{margin:22px 2px 16px}
+    #screen-training .session{margin-bottom:16px}
+    .session .week-actions{margin:0 0 15px;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .session .week-actions button{min-width:0;padding-inline:5px;min-height:46px}
+    #sessionList [data-hall]:not([data-hall=""]) :is(.session-date,.session-trainer-person){
       text-shadow:0 0 4px white,0 0 9px white,0 1px 2px white;
     }
     #sessionList [data-hall]:not([data-hall=""]) :is(.session-time,.session-trainer-label,.attend){color:#43516a}
@@ -545,25 +550,11 @@ body:has(#modalOverlay:not(.hidden) .hsTrack),#modalOverlay:has(.hsTrack),#modal
       </div>
     </header>
 
-    <section class="status-card hidden" id="nextCard">
-      <div class="between"><span class="pill wait" id="nextStatus"><span class="dot"></span> Ausstehend</span><span class="pill" style="background:#f2f4f7">U10-3</span></div>
-      <div class="next-title" id="nextTitle"></div>
-      <div class="meta"><span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 2"/></svg><b id="nextTime"></b></span><span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6-5.2 6-11a6 6 0 1 0-12 0c0 5.8 6 11 6 11Z"/><circle cx="12" cy="10" r="2"/></svg><b id="nextVenue"></b></span></div>
-      <div id="nextAutoTrainingBadge"></div>
-      <div class="status-actions member-only">
-        <button class="primary" id="quickSignup">Teilnehmen</button>
-        <button class="secondary" id="nextRoute" data-i18n="route">Google Maps</button>
-      </div>
-      <div class="status-actions coach-only">
-        <button class="primary" id="confirmTraining" data-i18n="confirmPractice">Bestätigen</button>
-        <button class="ghost" id="editTraining" data-i18n="edit">Bearbeiten</button>
-      </div>
-    </section>
 
     <main>
       <section class="screen active" id="screen-training">
-        <div class="section-head"><h2 data-i18n="trainingPlan">Trainingsplan</h2><button class="linkbtn coach-only" id="batchEdit" data-i18n="editSeries">Bearbeiten</button></div>
         <div class="datebar" id="datebar" aria-label="Kalender"></div>
+        <div class="section-head"><h2 data-i18n="trainingPlan">Trainingsplan</h2><button class="linkbtn coach-only" id="batchEdit" data-i18n="editSeries">Bearbeiten</button></div>
         <div id="sessionList"></div>
       </section>
 
@@ -773,7 +764,7 @@ body:has(#modalOverlay:not(.hidden) .hsTrack),#modalOverlay:has(.hsTrack),#modal
     function bindDateInputs(){$$('[data-date-entry]').forEach(input=>{input.oninput=()=>{const digits=input.value.replace(/\D/g,'').slice(0,8);if(APP_STATE.language==='en')input.value=[digits.slice(0,4),digits.slice(4,6),digits.slice(6,8)].filter(Boolean).join('/');else input.value=[digits.slice(0,2),digits.slice(2,4),digits.slice(4,8)].filter(Boolean).join('.')}})}
     function applyLanguage(){document.documentElement.lang=APP_STATE.language;$$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));$$('[data-i18n-html]').forEach(el=>el.innerHTML=t(el.dataset.i18nHtml));renderWeather();$('#languageValue').textContent=APP_STATE.language==='en'?'English':'Deutsch';$('nav').setAttribute('aria-label',APP_STATE.language==='en'?'Main navigation':'Hauptnavigation');$('#avatarEdit').setAttribute('aria-label',APP_STATE.language==='en'?'Change profile photo':'Profilfoto ändern');}
     function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300)}
-    function nav(name){APP_STATE.currentScreen=name;$$('.screen').forEach(x=>x.classList.toggle('active',x.id===`screen-${name}`));$$('.navitem[data-screen]').forEach(x=>x.classList.toggle('active',x.dataset.screen===name));const training=name==='training';$('#appHeader').classList.toggle('hidden',!training);$('#nextCard').classList.toggle('hidden',!training||!nextSession());if(name==='games')loadGames(true);resetStatsMotion(name);if(training)void syncNotice(true);
+    function nav(name){APP_STATE.currentScreen=name;$$('.screen').forEach(x=>x.classList.toggle('active',x.id===`screen-${name}`));$$('.navitem[data-screen]').forEach(x=>x.classList.toggle('active',x.dataset.screen===name));const training=name==='training';$('#appHeader').classList.toggle('hidden',!training);if(name==='games')loadGames(true);resetStatsMotion(name);if(training)void syncNotice(true);
       if(name==='statistics')loadGames(true).then(()=>loadStatistics(true));if(name==='profile')refreshApprovalBadge();(ANDROID_STANDALONE?$('#app'):window).scrollTo({top:0,behavior:'smooth'})}
     function setRole(role, displayName){APP_STATE.role=role;const app=$("#app");app.className=`app role-${role}`;const labels={player:[displayName||(APP_STATE.language==='en'?"Player":"Spieler/in"),APP_STATE.language==='en'?"Player · U10-3":"Spieler/in · U10-3"],parent:[displayName||(APP_STATE.language==='en'?"Parent account":"Elternkonto"),APP_STATE.language==='en'?"Parent account · U10-3":"Elternkonto · U10-3"],trainer:[displayName||(APP_STATE.language==='en'?"Coach":"Trainer/in"),APP_STATE.language==='en'?"Coach · U10-3":"Trainer/in · U10-3"],admin:[displayName||"Admin",APP_STATE.language==='en'?"Administration":"Administration"]};const label=labels[role]||labels.parent;APP_STATE.accountName=label[0];$("#greetingName").textContent=label[0].split(' ')[0];$("#profileRole").textContent=label[1];updateQuickAction();void quietRefresh();$("#loginOverlay").classList.add('hidden');render();toast(APP_STATE.language==='en'?`Signed in as ${label[1]}`:`Angemeldet als ${label[1]}`)}
     function updateQuickAction(){
@@ -835,14 +826,40 @@ body:has(#modalOverlay:not(.hidden) .hsTrack),#modalOverlay:has(.hsTrack),#modal
       if(/^(?:c[123]?|kc|comenius\b)/i.test(key))return 'comenius';
       return '';
     }
+    function weekButtons(s){
+      if(startDateTime(s)<=new Date())return '';
+      const staff=['admin','trainer'].includes(APP_STATE.role),confirmed=s.status==='confirmed';
+      if(!staff&&!confirmed)return '';
+      const joined=!staff&&hasTrainingRsvp(s.id),cancel=staff?confirmed:joined;
+      const button=(action,cls,label)=>'<button type="button" class="'+cls+'" data-week-action="'+action+'">'+escapeHtml(label)+'</button>';
+      return (joined?trainingAutoBadge(s.id):'')+'<div class="status-actions week-actions" onclick="event.stopPropagation();runWeekAction(event)">'+
+        button(staff?(confirmed?'cancel':'confirm'):(joined?'leave':'join'),cancel?'danger':'primary',staff?t(confirmed?'cancelPractice':'confirmPractice'):t(joined?'cancelAttendance':'participate'))+
+        (staff?button('edit','ghost',t('edit')):button('map','secondary','Google Maps'))+'</div>';
+    }
+    function runWeekAction(event){
+      const b=event.target.closest('button[data-week-action]');
+      if(!b||b.disabled)return;
+      const id=b.closest('article').dataset.weekId,s=APP_STATE.sessions.find(x=>String(x.id)===id);
+      if(!s||startDateTime(s)<=new Date())return;
+      const action=b.dataset.weekAction,confirmed=s.status==='confirmed';
+      if(['admin','trainer'].includes(APP_STATE.role)){
+        if(action==='edit')return openSingleTrainingEditor(id);
+        if(action==='cancel'&&confirmed)return requestCancelTraining(id);
+        if(action==='confirm'&&!confirmed)return confirmTrainingById(id);
+      }else if(confirmed){
+        if(action==='map')return openMap(encodeURIComponent(venueFor(s.venue).address));
+        if(action==='leave'&&hasTrainingRsvp(id))return requestCancelAttendance(id);
+        if(action==='join'&&!hasTrainingRsvp(id))return join(id);
+      }
+    }
     function render(){
-      applyLanguage();const s=nextSession();
+      applyLanguage();
       renderTrainingAutomationUi();
       renderCalendar();
-      const weekItems=currentWeekSessions();$("#sessionList").innerHTML=weekItems.map(x=>{const v=venueFor(x.venue),past=startDateTime(x)<=new Date(),isConfirmed=x.status==='confirmed',idArg=JSON.stringify(String(x.id)),attendees=trainingAttendees(x.id),visibleFaces=attendees.slice(0,3).map(attendeeFace).join(''),extra=attendees.length>3?`<span class="face">+${attendees.length-3}</span>`:'',faces=isConfirmed?`<div class="attendance-inline"><div class="faces">${visibleFaces}${extra}</div><span class="attend">${attendanceCountLabel(attendees.length)}</span></div>`:`<span class="attend">${APP_STATE.language==='en'?'Awaiting':'Ausstehend'}</span>`;return `<article class="session ${isConfirmed?'':'locked'}" data-hall="${trainingHall(x.venue)}" role="button" tabindex="0" onclick='selectSession(${idArg})' onkeydown='if(event.target===event.currentTarget&&(event.key==="Enter"||event.key===" ")){event.preventDefault();selectSession(${idArg})}'><div class="hall-body"><div class="session-top"><div><div class="session-date">${deDate(x.date)}</div><div class="session-time">${x.time} · ${Math.round((endDateTime(x)-startDateTime(x))/60000)} ${t('minutes')}</div></div>${past?`<span class="pill off">${APP_STATE.language==='en'?'Closed':'Geschlossen'}</span>`:statusSwitchMarkup(isConfirmed,'',isConfirmed?t('confirmed'):t('confirmationOpen'))}</div><div class="session-trainer"><span class="session-trainer-label">${APP_STATE.language==='en'?'Coach':'Trainer'}</span><div class="session-trainer-person">${trainerAvatarMarkup(x)}</div></div><div class="venue"><div class="venue-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6-5.2 6-11a6 6 0 1 0-12 0c0 5.8 6 11 6 11Z"/><circle cx="12" cy="10" r="2"/></svg></div><div><div class="venue-name">${escapeHtml(x.venue)} · ${escapeHtml(v.name)}</div></div></div></div><div class="session-foot">${faces}</div></article>`}).join('')||`<div class="empty">${APP_STATE.language==='en'?'No practices this week.':'Keine Trainings in dieser Woche.'}</div>`;
-      $('#nextCard').dataset.hall=trainingHall(s?.venue);
-      $('#nextCard').classList.toggle('hidden',APP_STATE.currentScreen!=='training'||!s);
-      if(s){const confirmed=s.status==='confirmed',venue=venueFor(s.venue),joined=hasTrainingRsvp(s.id);$("#nextTitle").textContent=deDate(s.date);$("#nextTime").textContent=s.time;$('#nextAutoTrainingBadge').innerHTML=confirmed&&joined?trainingAutoBadge(s.id):'';$("#nextVenue").textContent=s.venue;const st=$("#nextStatus");st.dataset.session=s.id;st.className=`status-switch ${confirmed?'on':'off'}`;st.setAttribute('aria-label',confirmed?t('trainerConfirmed'):t('confirmationOpen'));st.innerHTML=`<span>${confirmed?'ON':'OFF'}</span><i aria-hidden="true"></i>`;const confirmButton=$("#confirmTraining");confirmButton.textContent=confirmed?t('cancelPractice'):t('confirmPractice');confirmButton.className=confirmed?'danger':'primary';confirmButton.disabled=false;$('#editTraining').disabled=!nearestConfirmedTraining();const quickButton=$("#quickSignup");quickButton.textContent=confirmed?(joined?t('cancelAttendance'):t('participate')):t('confirmationOpen');quickButton.className=joined?'danger':'primary';quickButton.disabled=!confirmed;$('#nextRoute').onclick=()=>openMap(encodeURIComponent(venue.address));if(APP_STATE.currentScreen==='signup')renderTrainingPanel()}else if(APP_STATE.currentScreen==='signup'){nav('training')}
+      const weekItems=currentWeekSessions();$("#sessionList").innerHTML=weekItems.map(x=>{const v=venueFor(x.venue),past=startDateTime(x)<=new Date(),isConfirmed=x.status==='confirmed',idArg=JSON.stringify(String(x.id)),attendees=trainingAttendees(x.id),visibleFaces=attendees.slice(0,3).map(attendeeFace).join(''),extra=attendees.length>3?`<span class="face">+${attendees.length-3}</span>`:'',faces=isConfirmed?`<div class="attendance-inline"><div class="faces">${visibleFaces}${extra}</div><span class="attend">${attendanceCountLabel(attendees.length)}</span></div>`:`<span class="attend">${APP_STATE.language==='en'?'Awaiting':'Ausstehend'}</span>`;return `<article class="session ${isConfirmed?'':'locked'}" data-week-id="${escapeHtml(String(x.id))}" data-hall="${trainingHall(x.venue)}" role="button" tabindex="0" onclick='selectSession(${idArg})' onkeydown='if(event.target===event.currentTarget&&(event.key==="Enter"||event.key===" ")){event.preventDefault();selectSession(${idArg})}'><div class="hall-body"><div class="session-top"><div><div class="session-date">${deDate(x.date)}</div><div class="session-time">${x.time} · ${Math.round((endDateTime(x)-startDateTime(x))/60000)} ${t('minutes')}</div></div>${past?`<span class="pill off">${APP_STATE.language==='en'?'Closed':'Geschlossen'}</span>`:statusSwitchMarkup(isConfirmed,'',isConfirmed?t('confirmed'):t('confirmationOpen'))}</div><div class="session-trainer"><span class="session-trainer-label">${APP_STATE.language==='en'?'Coach':'Trainer'}</span><div class="session-trainer-person">${trainerAvatarMarkup(x)}</div></div><div class="venue"><div class="venue-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6-5.2 6-11a6 6 0 1 0-12 0c0 5.8 6 11 6 11Z"/><circle cx="12" cy="10" r="2"/></svg></div><div><div class="venue-name">${escapeHtml(x.venue)} · ${escapeHtml(v.name)}</div></div></div>${weekButtons(x)}</div><div class="session-foot">${faces}</div></article>`}).join('')||`<div class="empty">${APP_STATE.language==='en'?'No practices this week.':'Keine Trainings in dieser Woche.'}</div>`;
+      if(APP_STATE.currentScreen==='signup'){
+        if(APP_STATE.sessions.some(x=>String(x.id)===String(APP_STATE.selectedSessionId))||nextSession())renderTrainingPanel();else nav('training');
+      }
       $("#profileName").textContent=APP_STATE.profile.name||APP_STATE.accountName||'–';$("#heightValue").textContent=APP_STATE.profile.height??'–';$("#weightValue").textContent=APP_STATE.profile.weight??'–';$("#handValue").textContent=(APP_STATE.language==='en'?({Rechts:'Right',Links:'Left',Beide:'Both'}[APP_STATE.profile.hand]||APP_STATE.profile.hand):APP_STATE.profile.hand)||'–';renderProfileAvatar();
       if(APP_STATE.gamesLoaded)renderGames();if(APP_STATE.statisticsLoaded)renderStatistics();
     }
@@ -975,7 +992,7 @@ body:has(#modalOverlay:not(.hidden) .hsTrack),#modalOverlay:has(.hsTrack),#modal
       decoratePushTraining(s);APP_STATE.selectedSessionId=s.id;$('#signupDate').textContent=shortDate(s.date);$('#signupMeta').textContent=`${s.time} · ${Math.round((endDateTime(s)-startDateTime(s))/60000)} ${t('minutes')}`;$('#signupAutoTrainingBadge').innerHTML=confirmed&&joined?trainingAutoBadge(s.id):'';$('#signupCoach').innerHTML=trainerAvatarMarkup(s);$('#signupLocation').textContent=`${s.venue} · ${v.name}`;$('#signupAddress').innerHTML=`<div class="address-line"><span>${escapeHtml(v.address)}</span>${copyAddressMarkup(v.address)}</div>`;
       const action=$('#yesBtn');action.disabled=!coach&&!confirmed;action.className=(coach?confirmed:joined)?'danger':'yes';action.textContent=coach?(confirmed?t('cancelPractice'):t('confirmPractice')):(confirmed?(joined?t('cancelAttendance'):(APP_STATE.language==='en'?'✓ Confirm':'✓ Zusagen')):t('confirmationOpen'));
       action.onclick=()=>ended?endedTrainingFeedback():coach?(confirmed?requestCancelTraining(s.id):confirmTrainingById(s.id)):(joined?requestCancelAttendance(s.id):join(s.id));$('#signupRoute').onclick=()=>openMap(encodeURIComponent(v.address));
-      const edit=$('#signupEdit'),nearest=nearestConfirmedTraining(),canEdit=coach&&confirmed&&nearest&&String(nearest.id)===String(s.id);edit.classList.toggle('hidden',!canEdit);edit.onclick=()=>openSingleTrainingEditor(s.id);
+      const edit=$('#signupEdit'),canEdit=coach&&startDateTime(s)>new Date();edit.classList.toggle('hidden',!canEdit);edit.onclick=()=>openSingleTrainingEditor(s.id);
       const assignment=$('#signupCoachAssignment');
       assignment.classList.toggle('hidden',!coach||!db);
       const assignmentLabel=APP_STATE.language==='en'?'Change coach':'Trainerin ändern';
@@ -1696,10 +1713,11 @@ function hsBookDetails(x){
  const line=(label,value,cls='hsSmall')=>'<span class="'+cls+'">'+escapeHtml(label+value)+'</span>';
  let html='<b>'+escapeHtml(x.memo)+'</b>';
  if(x.game||x.against||fixture){
-   html+=line(hs('Heimspiel','Home game'),(fixture?' · '+fixture:'')+(x.against?' vs. '+x.against:''),'hsFixture');
+   html+=line('',[fixture,x.against?'vs. '+x.against:''].filter(Boolean).join(' '),'hsFixture');
  }
- if(x.category!=='Heimspiel'||!x.game)html+=line('',x.category);
+ if(x.category!=='Heimspiel')html+=line('',x.category);
  if(valid)html+=line(hs('Eingetragen am ','Entered on '),fmt(stamp,true));
+ if(x.author&&!x.author.includes('@'))html+=line(hs('Eingetragen von: ','Entered by: '),x.author);
  if(x.day&&(!valid||x.day!==berlinDateKey(stamp)))html+=line(hs('Buchungsdatum: ','Transaction date: '),fmt(new Date(x.day+'T12:00:00Z'),false));
  if(x.reversed)html+=line('',hs('Storniert','Reversed'));
  return html;
@@ -1715,7 +1733,7 @@ async function hsBook(){
  ${manager?`<div class="detail-primary-actions"><button class="primary" onclick="hsForm(1)">＋ ${hs('Einnahme','Income')}</button><button class="secondary" onclick="hsForm(-1)">− ${hs('Ausgabe','Expense')}</button></div>`:''}
  <h3>${hs('Buchungen','Transactions')}</h3>
  ${entries.map((x,i)=>`<div class="hsLine"><div>${hsBookDetails(x)}
- ${manager?`<span class="hsSmall">${escapeHtml(x.author||'–')}</span>${x.proof?`<button class="hsMini" data-proof="${i}">${hs('Beleg','Receipt')}</button>`:''}
+ ${manager?`${x.proof?`<button class="hsMini" data-proof="${i}">${hs('Beleg','Receipt')}</button>`:''}
  ${!x.reversed&&!x.reversal?`<button class="hsMini" data-reverse="${i}">${hs('Stornieren','Reverse')}</button>`:''}`:''}</div>
  <strong style="color:${x.cents>0?'#08794c':'#bc3140'}">${x.cents>0?'+':''}${euro(x.cents)}</strong></div>`).join('')||'<div class="empty">'+hs('Noch keine Buchungen','No entries yet')+'</div>'}`;
  box.onclick=async e=>{
@@ -2058,20 +2076,20 @@ function hsForm(sign,game=''){
     let PENDING_SINGLE_TRAINING=null,PENDING_SERIES_CORRECTION=null;
     function openSingleTrainingEditor(id){
       if(!['trainer','admin'].includes(APP_STATE.role))return;
-      const nearest=nearestConfirmedTraining(),s=APP_STATE.sessions.find(x=>String(x.id)===String(id||nearest?.id));
-      if(!nearest||!s||String(s.id)!==String(nearest.id)||s.status!=='confirmed'){toast(APP_STATE.language==='en'?'Only the nearest confirmed practice can be edited':'Nur das nächste bestätigte Training kann bearbeitet werden');return}
+      const s=APP_STATE.sessions.find(x=>String(x.id)===String(id));
+      if(!s||startDateTime(s)<=new Date())return;
       const parts=s.time.split(/[–-]/),idArg=JSON.stringify(String(s.id)),en=APP_STATE.language==='en';
-      showModal(`<h2>${en?'Edit confirmed practice':'Bestätigtes Training bearbeiten'}</h2><p>${escapeHtml(shortDate(s.date))} · ${en?'Editing does not change the assigned coach.':'Die zuständige Trainerin bleibt beim Bearbeiten unverändert.'}</p><div class="auto-trainer"><b>${t('coach')}</b>${escapeHtml(s.trainer||'–')}</div><div class="formgrid"><div class="field"><label>${en?'Start':'Beginn'}</label><input id="editStart" type="time" value="${parts[0].trim()}"></div><div class="field"><label>${en?'End':'Ende'}</label><input id="editEnd" type="time" value="${parts[1].trim()}"></div></div><div class="field"><label>${en?'Hall / court':'Halle / Feld'}</label><select id="editVenue">${venueOptions(s.venue)}</select></div><div class="field"><label>${en?'Team note':'Hinweis ans Team'}</label><textarea id="editNote" rows="3">${escapeHtml(s.note||'')}</textarea></div><div class="modal-actions"><button class="ghost" onclick="closeModal()">${t('cancel')}</button><button class="primary" onclick='requestSingleTrainingUpdate(${idArg})'>${t('save')}</button></div>`);
+      showModal(`<h2>${en?'Edit practice':'Training bearbeiten'}</h2><p>${escapeHtml(shortDate(s.date))} · ${en?'Editing does not change the assigned coach.':'Die zuständige Trainerin bleibt beim Bearbeiten unverändert.'}</p><div class="auto-trainer"><b>${t('coach')}</b>${escapeHtml(s.trainer||'–')}</div><div class="formgrid"><div class="field"><label>${en?'Start':'Beginn'}</label><input id="editStart" type="time" value="${parts[0].trim()}"></div><div class="field"><label>${en?'End':'Ende'}</label><input id="editEnd" type="time" value="${parts[1].trim()}"></div></div><div class="field"><label>${en?'Hall / court':'Halle / Feld'}</label><select id="editVenue">${venueOptions(s.venue)}</select></div><div class="field"><label>${en?'Team note':'Hinweis ans Team'}</label><textarea id="editNote" rows="3">${escapeHtml(s.note||'')}</textarea></div><div class="modal-actions"><button class="ghost" onclick="closeModal()">${t('cancel')}</button><button class="primary" onclick='requestSingleTrainingUpdate(${idArg})'>${t('save')}</button></div>`);
     }
     function requestSingleTrainingUpdate(id){
       const s=APP_STATE.sessions.find(x=>String(x.id)===String(id)),startTime=$('#editStart').value,endTime=$('#editEnd').value,venue=$('#editVenue').value,note=$('#editNote').value.trim();
-      if(!s||s.status!=='confirmed'||String(s.id)!==String(nearestConfirmedTraining()?.id))return;
+      if(!s||startDateTime(s)<=new Date()||!['admin','trainer'].includes(APP_STATE.role))return;
       if(!startTime||!endTime||endTime<=startTime){toast(APP_STATE.language==='en'?'End time must be after start time':'Die Endzeit muss nach der Startzeit liegen');return}
       PENDING_SINGLE_TRAINING={id:String(id),startTime,endTime,venue,note};const en=APP_STATE.language==='en',idArg=JSON.stringify(String(id));
       showModal(`<h2>${en?'Apply correction?':'Korrektur übernehmen?'}</h2><div class="warning-box">${en?'Please check the time and hall carefully. This correction is immediately visible to all team members.':'Bitte prüfe Zeit und Halle sorgfältig. Diese Korrektur ist sofort für alle Teammitglieder sichtbar.'}</div><p>${escapeHtml(shortDate(s.date))} · ${escapeHtml(startTime)}–${escapeHtml(endTime)} · ${escapeHtml(venue)}</p><div class="modal-actions"><button class="ghost" onclick='openSingleTrainingEditor(${idArg})'>${en?'Back':'Zurück'}</button><button class="primary" onclick="commitSingleTrainingUpdate()">${en?'Apply correction':'Korrektur übernehmen'}</button></div>`);
     }
     async function commitSingleTrainingUpdate(){
-      const pending=PENDING_SINGLE_TRAINING;if(!pending)return;const s=APP_STATE.sessions.find(x=>String(x.id)===pending.id);if(!s)return;
+      const pending=PENDING_SINGLE_TRAINING;if(!pending)return;const s=APP_STATE.sessions.find(x=>String(x.id)===pending.id);if(!s||startDateTime(s)<=new Date()||!['admin','trainer'].includes(APP_STATE.role))return;
       const {startTime,endTime,venue,note}=pending;
       const venueId=APP_STATE.venues.find(v=>v.code===venue)?.id,start=new Date(`${s.date}T${startTime}:00`),end=new Date(`${s.date}T${endTime}:00`);
       if(db&&APP_STATE.trainingsLoaded){const {error}=await db.from('trainings').update({starts_at:start.toISOString(),ends_at:end.toISOString(),venue_id:venueId||null,note,updated_at:new Date().toISOString()}).eq('id',s.id);if(error){toast(error.message);return}await loadTrainings(true)}else{s.time=`${startTime}–${endTime}`;s.venue=venue;s.note=note;render()}
@@ -2215,8 +2233,7 @@ function hsForm(sign,game=''){
       resetPersonalState(profile.display_name||'');APP_STATE.userId=data.user.id;APP_STATE.currentEmail=data.user.email||'';APP_STATE.gamesLoaded=false;
       setRole(profile.role,profile.display_name);void pushAccountReady();await loadPlayerProfile();await loadTrainings(true);await refreshApprovalBadge();subscribeTrainings();subscribeGames();openPushStartLink();submit.disabled=false;submit.textContent='Anmelden';
     };
-    $('#quickSignup').onclick=()=>{const s=nextSession();if(s)(hasTrainingRsvp(s.id)?requestCancelAttendance(s.id):join(s.id))};
-    $('#confirmTraining').onclick=()=>{const s=nextSession();if(s)(s.status==='confirmed'?requestCancelTraining(s.id):confirmTrainingById(s.id))};$('#editTraining').onclick=()=>openSingleTrainingEditor();$('#batchEdit').onclick=()=>openTrainingManagement();
+    $('#batchEdit').onclick=()=>openTrainingManagement();
     $('#modalOverlay').onclick=e=>{if(e.target.id==='modalOverlay')closeModal()};$('#addGameStats').onclick=()=>openStatsEditor();document.addEventListener('click',event=>{const button=event.target.closest('[data-copy-address]');if(button){event.preventDefault();event.stopPropagation();copyAddress(button.dataset.copyAddress)}});
     let AVATAR_CROP=null;
     $('#avatarEdit').onclick=()=>$('#avatarFile').click();
