@@ -368,7 +368,14 @@
     .home-announcement-text{display:flex;width:max-content;white-space:nowrap;line-height:18px}
     .home-announcement-text>span{display:block;flex:none;padding-right:4em}
     @media(prefers-reduced-motion:reduce){.home-announcement-window{overflow:auto;scrollbar-width:none}}
-    #noticeInput{width:100%;min-height:110px;padding:12px;border:1px solid var(--line);border-radius:14px;resize:vertical;font-size:16px;background:white;color:var(--ink)}
+    .notice-field{margin:6px 0 10px;border:1px solid var(--line);border-radius:14px;background:white;overflow:hidden}
+    .notice-field:focus-within{border-color:var(--blue)}
+    #noticeInput{display:block;width:100%;min-height:100px;padding:12px 12px 4px;border:0;outline:none;resize:none;font-size:16px;background:white;color:var(--ink)}
+    #noticeLength{display:block;text-align:right;font-size:12px;line-height:18px;padding:0 12px 8px;color:#667085;font-variant-numeric:tabular-nums}
+    #pushReview{width:min(380px,92vw);max-height:85dvh;margin:auto;border:0;border-radius:22px;padding:20px;color:var(--ink);background:white;box-shadow:0 12px 40px #10182830}
+    #pushReview::backdrop{background:#10182877}
+    #pushReview h3{margin:0 0 10px;font-size:18px}
+    #pushReview p{margin:0 0 12px;font-size:14px}
     #noticeBody{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
     #noticeError{color:#ae2534;font-size:13px}
     #noticeSettings.hidden,#noticeWithdraw[hidden]{display:none!important}
@@ -377,7 +384,7 @@
     #noticeCurrent{background:#f2f5fa;color:#344054;line-height:1.5;font-size:14px;border-radius:14px;padding:12px;max-height:120px;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap;margin:6px 0 12px}
     .notice-tools{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
     #noticePush{margin-top:10px}#noticePush[hidden],#noticeResume[hidden]{display:none!important}
-    #noticeInput{margin-top:6px}#noticeClose{font-size:23px;padding:0 10px}
+    #noticeClose{font-size:23px;padding:0 10px}
     @media(display-mode:standalone){.home-training-announcement{inset-block-start:calc(var(--safe-top) + 4px)}}
     @media(max-width:380px){.home-training-announcement{inset-inline:15px}}
     .training-auto-controls{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:12px 0}
@@ -1772,20 +1779,36 @@ function hsForm(sign,game=''){
       const live=current.mode==='default'?noticeDefaultText():current.message;
       const muted=APP_STATE.role==='admin'&&quietOwner===user&&quietValue===true;
       showModal(`<div class="notice-tools"><h2>${hs('Ankündigung','Announcement')}</h2><button class="hsMini" id="noticeClose" aria-label="${t('close')}" onclick="closeModal()">×</button></div>
-        <div class="hsSmall">${current.mode==='default'?hs('Standardhinweis · 7 Tage für Eltern','Default · 7 days for parents'):hs('Aktuelle Ankündigung','Current announcement')}</div>
-        <div id="noticeCurrent"></div>
         <div class="notice-tools"><label for="noticeInput">${hs('Nachricht','Message')}</label><button class="hsMini" id="noticeResume" ${draft?'':'hidden'}>${hs('Entwurf laden','Load draft')}</button></div>
-        <textarea id="noticeInput" maxlength="500" rows="4"></textarea>
-        <div class="notice-tools hsSmall"><span id="noticeInfo"></span><span id="noticeLength"></span></div>
+        <div class="notice-field"><textarea id="noticeInput" maxlength="500" rows="4" aria-describedby="noticeLength"></textarea><span id="noticeLength"></span></div>
+        <div class="hsSmall" role="status" id="noticeInfo"></div>
+        <dialog id="pushReview" aria-labelledby="pushReviewTitle">
+          <h3 id="pushReviewTitle">${hs('Mit Push veröffentlichen?','Publish with push?')}</h3>
+          <p>${hs('Alle, die Push-Nachrichten für Ankündigungen aktiviert haben, erhalten eine Benachrichtigung.','Everyone who enabled announcement notifications will receive a push.')}</p>
+          <div id="noticeCurrent"></div>
+          <div class="modal-actions"><button type="button" class="ghost" id="pushCancel" autofocus>${hs('Abbrechen','Cancel')}</button><button type="button" class="primary" id="pushSend">${hs('Jetzt senden','Send now')}</button></div>
+        </dialog>
         <div role="alert" id="noticeError"></div>
         <div class="modal-actions"><button class="ghost" id="noticeDraft">${hs('Entwurf speichern','Save draft')}</button><button class="primary" id="noticePublish">${hs('Veröffentlichen','Publish')}</button></div>
         <button class="secondary full" id="noticePush" ${muted?'hidden':''}>${hs('Mit Push veröffentlichen','Publish with push')}</button>
         <button class="ghost full" id="noticeWithdraw" ${current.mode==='off'?'hidden':''}>${hs('Ankündigung zurückziehen','Withdraw announcement')}</button>`);
       const input=$('#noticeInput'),publish=$('#noticePublish'),withdraw=$('#noticeWithdraw'),err=$('#noticeError'),count=$('#noticeLength');
       const resume=$('#noticeResume'),saveDraft=$('#noticeDraft'),push=$('#noticePush'),info=$('#noticeInfo');
-      $('#noticeCurrent').textContent=live||hs('Keine aktive Ankündigung','No active announcement');
-      const hint=muted?hs('Testmodus · Push deaktiviert','Test mode · Push disabled'):hs('Veröffentlichen = ohne Push','Publish = no push');
-      input.value=live;
+      const hint=muted?hs('Testmodus · Push deaktiviert','Test mode · Push disabled'):'';
+      input.value=live||'';
+      const review=$('#pushReview'),preview=$('#noticeCurrent');
+      push.onclick=()=>{
+        if(muted||push.disabled||review.open||!input.value.trim())return;
+        preview.textContent=input.value.trim();
+        if(typeof review.showModal==='function')review.showModal();
+        else if(confirm(hs('Mit Push veröffentlichen?','Publish with push?')+'\n\n'+preview.textContent))return save('push');
+      };
+      $('#pushCancel').onclick=()=>review.close();
+      $('#pushSend').onclick=()=>{
+        if(!review.open)return;
+        review.close();
+        return save('push');
+      };
       function refresh(){
         count.textContent=input.value.length+'/500';
         publish.disabled=push.disabled=saveDraft.disabled=input.disabled||!input.value.trim();
@@ -1803,7 +1826,8 @@ function hsForm(sign,game=''){
         const withPush=action==='push',mode=action==='off'?'off':'live';
         const message=mode==='live'?input.value.trim():'';
         if(mode==='live'&&!message)return;
-        if(withPush&&(muted||!confirm(hs('Jetzt veröffentlichen und eine Push-Nachricht an alle mit aktivierten Ankündigungen senden?','Publish now and notify everyone who enabled announcements?')+'\n\n'+message)))return;
+        if(withPush&&(muted||!input.isConnected||message!==preview.textContent||
+          (APP_STATE.role==='admin'&&quietOwner===user&&quietValue===true)))return;
         if(mode==='off'&&!confirm(hs('Ankündigung für alle zurückziehen?','Withdraw for everyone?')))return;
         input.disabled=true;refresh();err.textContent='';
         const conflict=hs('Inzwischen geändert. Bitte erneut öffnen.','Changed elsewhere. Please reopen.');
@@ -1828,7 +1852,7 @@ function hsForm(sign,game=''){
         }catch(e){err.textContent=e?.message?.includes('notice_muted')?hs('Testmodus aktiv. Bitte ohne Push veröffentlichen.','Test mode active. Publish without push.'):hs('Speichern fehlgeschlagen. Bitte erneut versuchen.','Save failed. Please retry.')}
         finally{input.disabled=false;refresh()}
       }
-      saveDraft.onclick=()=>save('draft');publish.onclick=()=>save('live');push.onclick=()=>save('push');withdraw.onclick=()=>save('off');
+      saveDraft.onclick=()=>save('draft');publish.onclick=()=>save('live');withdraw.onclick=()=>save('off');
     };
     let trainingAutoRequest=0;
     async function openTrainingAutomation(){
