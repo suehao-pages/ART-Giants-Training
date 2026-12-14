@@ -479,6 +479,25 @@ body:has(#modalOverlay:not(.hidden) .hsTrack),#modalOverlay:has(.hsTrack),#modal
     .directory-list .account-line{align-items:center}
   </style>
 <style>
+    [data-hall="comenius"]{--hall:url("./comenius.svg")}
+    [data-hall="cecilien"]{--hall:url("./cecilien.svg")}
+    #sessionList .session[data-hall]:not([data-hall=""]) .hall-body{
+      margin:-16px -16px 0;padding:16px 16px 15px;border-radius:19px 19px 0 0;
+      background:linear-gradient(90deg,#fff 0%,rgba(255,255,255,.99) 26%,rgba(255,255,255,.84) 48%,rgba(255,255,255,.08) 93%),
+        linear-gradient(180deg,rgba(255,255,255,.3),transparent 48%,transparent 65%,rgba(255,255,255,.61) 86%,rgba(255,255,255,.40)),
+        var(--hall) 70% bottom/cover no-repeat white;
+    }
+    #sessionList [data-hall]:not([data-hall=""]) .hall-body .venue{margin-bottom:0}
+    #nextCard[data-hall]:not([data-hall=""])::before{
+      content:"";position:absolute;inset:0 0 56px;z-index:-1;pointer-events:none;border-radius:var(--radius) var(--radius) 0 0;
+      background:linear-gradient(90deg,#fff 26%,rgba(255,255,255,.85) 50%,rgba(255,255,255,.13) 94%),
+        var(--hall) 70% bottom/cover no-repeat white;
+    }
+    #sessionList [data-hall]:not([data-hall=""]) :is(.session-date,.session-trainer-person),#nextCard[data-hall] .next-title{
+      text-shadow:0 0 4px white,0 0 9px white,0 1px 2px white;
+    }
+    #sessionList [data-hall]:not([data-hall=""]) :is(.session-time,.session-trainer-label,.attend){color:#43516a}
+    #sessionList [data-hall]:not([data-hall=""]) .venue-name{background:none;box-shadow:none;text-shadow:none}
     /* V100: the scroll container pins each mast; JS only fades it. */
     #appHeader,#gamesMast{position:sticky;top:0;z-index:0;will-change:opacity}
     #gamesMast{display:flow-root;top:8px}
@@ -810,11 +829,18 @@ body:has(#modalOverlay:not(.hidden) .hsTrack),#modalOverlay:has(.hsTrack),#modal
       $$('[data-session-id]').forEach(button=>button.onclick=()=>openCalendarTraining(button.dataset.sessionId));
       $('#calendarToggle').onclick=()=>{APP_STATE.calendarExpanded=!APP_STATE.calendarExpanded;if(APP_STATE.calendarExpanded)APP_STATE.calendarMonth=firstCalendarMonth(today);renderCalendar()};
     }
+    function trainingHall(code){
+      const key=String(code||'').trim();
+      if(/^(?:cec[123]?|cecilien\b)/i.test(key))return 'cecilien';
+      if(/^(?:c[123]?|kc|comenius\b)/i.test(key))return 'comenius';
+      return '';
+    }
     function render(){
       applyLanguage();const s=nextSession();
       renderTrainingAutomationUi();
       renderCalendar();
-      const weekItems=currentWeekSessions();$("#sessionList").innerHTML=weekItems.map(x=>{const v=venueFor(x.venue),past=startDateTime(x)<=new Date(),isConfirmed=x.status==='confirmed',idArg=JSON.stringify(String(x.id)),attendees=trainingAttendees(x.id),visibleFaces=attendees.slice(0,3).map(attendeeFace).join(''),extra=attendees.length>3?`<span class="face">+${attendees.length-3}</span>`:'',faces=isConfirmed?`<div class="attendance-inline"><div class="faces">${visibleFaces}${extra}</div><span class="attend">${attendanceCountLabel(attendees.length)}</span></div>`:`<span class="attend">${APP_STATE.language==='en'?'Awaiting':'Ausstehend'}</span>`;return `<article class="session ${isConfirmed?'':'locked'}" role="button" tabindex="0" onclick='selectSession(${idArg})' onkeydown='if(event.target===event.currentTarget&&(event.key==="Enter"||event.key===" ")){event.preventDefault();selectSession(${idArg})}'><div class="session-top"><div><div class="session-date">${deDate(x.date)}</div><div class="session-time">${x.time} · ${Math.round((endDateTime(x)-startDateTime(x))/60000)} ${t('minutes')}</div></div>${past?`<span class="pill off">${APP_STATE.language==='en'?'Closed':'Geschlossen'}</span>`:statusSwitchMarkup(isConfirmed,'',isConfirmed?t('confirmed'):t('confirmationOpen'))}</div><div class="session-trainer"><span class="session-trainer-label">${APP_STATE.language==='en'?'Coach':'Trainer'}</span><div class="session-trainer-person">${trainerAvatarMarkup(x)}</div></div><div class="venue"><div class="venue-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6-5.2 6-11a6 6 0 1 0-12 0c0 5.8 6 11 6 11Z"/><circle cx="12" cy="10" r="2"/></svg></div><div><div class="venue-name">${escapeHtml(x.venue)} · ${escapeHtml(v.name)}</div></div></div><div class="session-foot">${faces}</div></article>`}).join('')||`<div class="empty">${APP_STATE.language==='en'?'No practices this week.':'Keine Trainings in dieser Woche.'}</div>`;
+      const weekItems=currentWeekSessions();$("#sessionList").innerHTML=weekItems.map(x=>{const v=venueFor(x.venue),past=startDateTime(x)<=new Date(),isConfirmed=x.status==='confirmed',idArg=JSON.stringify(String(x.id)),attendees=trainingAttendees(x.id),visibleFaces=attendees.slice(0,3).map(attendeeFace).join(''),extra=attendees.length>3?`<span class="face">+${attendees.length-3}</span>`:'',faces=isConfirmed?`<div class="attendance-inline"><div class="faces">${visibleFaces}${extra}</div><span class="attend">${attendanceCountLabel(attendees.length)}</span></div>`:`<span class="attend">${APP_STATE.language==='en'?'Awaiting':'Ausstehend'}</span>`;return `<article class="session ${isConfirmed?'':'locked'}" data-hall="${trainingHall(x.venue)}" role="button" tabindex="0" onclick='selectSession(${idArg})' onkeydown='if(event.target===event.currentTarget&&(event.key==="Enter"||event.key===" ")){event.preventDefault();selectSession(${idArg})}'><div class="hall-body"><div class="session-top"><div><div class="session-date">${deDate(x.date)}</div><div class="session-time">${x.time} · ${Math.round((endDateTime(x)-startDateTime(x))/60000)} ${t('minutes')}</div></div>${past?`<span class="pill off">${APP_STATE.language==='en'?'Closed':'Geschlossen'}</span>`:statusSwitchMarkup(isConfirmed,'',isConfirmed?t('confirmed'):t('confirmationOpen'))}</div><div class="session-trainer"><span class="session-trainer-label">${APP_STATE.language==='en'?'Coach':'Trainer'}</span><div class="session-trainer-person">${trainerAvatarMarkup(x)}</div></div><div class="venue"><div class="venue-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6-5.2 6-11a6 6 0 1 0-12 0c0 5.8 6 11 6 11Z"/><circle cx="12" cy="10" r="2"/></svg></div><div><div class="venue-name">${escapeHtml(x.venue)} · ${escapeHtml(v.name)}</div></div></div></div><div class="session-foot">${faces}</div></article>`}).join('')||`<div class="empty">${APP_STATE.language==='en'?'No practices this week.':'Keine Trainings in dieser Woche.'}</div>`;
+      $('#nextCard').dataset.hall=trainingHall(s?.venue);
       $('#nextCard').classList.toggle('hidden',APP_STATE.currentScreen!=='training'||!s);
       if(s){const confirmed=s.status==='confirmed',venue=venueFor(s.venue),joined=hasTrainingRsvp(s.id);$("#nextTitle").textContent=deDate(s.date);$("#nextTime").textContent=s.time;$('#nextAutoTrainingBadge').innerHTML=confirmed&&joined?trainingAutoBadge(s.id):'';$("#nextVenue").textContent=s.venue;const st=$("#nextStatus");st.dataset.session=s.id;st.className=`status-switch ${confirmed?'on':'off'}`;st.setAttribute('aria-label',confirmed?t('trainerConfirmed'):t('confirmationOpen'));st.innerHTML=`<span>${confirmed?'ON':'OFF'}</span><i aria-hidden="true"></i>`;const confirmButton=$("#confirmTraining");confirmButton.textContent=confirmed?t('cancelPractice'):t('confirmPractice');confirmButton.className=confirmed?'danger':'primary';confirmButton.disabled=false;$('#editTraining').disabled=!nearestConfirmedTraining();const quickButton=$("#quickSignup");quickButton.textContent=confirmed?(joined?t('cancelAttendance'):t('participate')):t('confirmationOpen');quickButton.className=joined?'danger':'primary';quickButton.disabled=!confirmed;$('#nextRoute').onclick=()=>openMap(encodeURIComponent(venue.address));if(APP_STATE.currentScreen==='signup')renderTrainingPanel()}else if(APP_STATE.currentScreen==='signup'){nav('training')}
       $("#profileName").textContent=APP_STATE.profile.name||APP_STATE.accountName||'–';$("#heightValue").textContent=APP_STATE.profile.height??'–';$("#weightValue").textContent=APP_STATE.profile.weight??'–';$("#handValue").textContent=(APP_STATE.language==='en'?({Rechts:'Right',Links:'Left',Beide:'Both'}[APP_STATE.profile.hand]||APP_STATE.profile.hand):APP_STATE.profile.hand)||'–';renderProfileAvatar();

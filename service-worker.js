@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoopslot-pwa-v108-book-dates';
+const CACHE_NAME = 'hoopslot-pwa-v110-entrances';
 const PUSH_DEVICE_CACHE = 'hoopslot-push-device-v1';
 const APP_SHELL = [
   './',
