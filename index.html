@@ -153,6 +153,32 @@
     .stats-add-button{width:34px;height:34px;padding:0;border:0;background:transparent;color:var(--blue);display:grid;place-items:center;border-radius:50%}.stats-add-button svg{width:29px;height:29px;display:block;fill:none;stroke:currentColor;stroke-width:1.8}.stats-add-button:active{transform:scale(.92);background:#edf2ff}
     .stats-data-card{padding:16px 14px 10px}.stats-data-divider{height:1px;background:var(--line);margin:17px -2px 14px}.stats-list-title{font-size:13px;font-weight:750;color:var(--ink);margin:0 0 10px}.stats-table-head,.compact-stat-row{display:grid;grid-template-columns:minmax(65px,1.38fr) repeat(5,minmax(34px,.78fr)) 32px;column-gap:4px;align-items:center}.stats-table-head{padding:0 2px 7px;color:#667085;font-size:7.5px;font-weight:750;text-align:center;text-transform:uppercase;letter-spacing:.015em}.stats-table-head span:first-child{text-align:left}.compact-stat-row{position:relative;padding:11px 2px;border-top:1px solid var(--line);min-height:78px}.compact-stat-row:first-child{border-top:0}.compact-stat-cell{min-width:0;text-align:center}.compact-stat-cell:first-child{text-align:left}.compact-stat-main{display:block;color:var(--ink);font-size:12px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.compact-stat-sub{display:block;margin-top:7px;color:#7c8798;font-size:7.5px;font-weight:650;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stat-column{display:flex;align-items:flex-end;margin:6px auto 0;width:16px;height:32px;background:#e6e9ef;border-radius:4px;overflow:hidden}
     .stat-column i{width:100%;background:#204ee5;border-radius:3px}
+    .stats-data-card .performance-row{grid-template-columns:80px minmax(0,1fr) 40px;margin:13px 0;font-weight:600}
+    .performance-row b{text-align:right;font-variant-numeric:tabular-nums}
+    .stats-data-card .stat-column,.stats-data-card .performance-track{background:#e9edf3}
+    .stat-note{font-size:10px;line-height:1.45;color:#67758b;margin:10px 0}
+    .stat-tabs{display:grid;grid-template-columns:1fr 1fr;position:relative;background:#edf1f7;border-radius:13px;padding:4px;margin:12px 0 18px}
+    .stat-tabs:before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);border-radius:10px;background:white;box-shadow:0 2px 6px #10264816;transition:transform .28s ease}
+    .stat-tabs.trending:before{transform:translateX(100%)}
+    .stat-tabs button,.trend-keys button{position:relative;background:none;border:0;padding:0;min-height:34px;color:#58667a;font:700 12px system-ui}
+    .stat-tabs button[aria-pressed=true],.trend-keys button[aria-pressed=true]{color:#111c32}
+    .trend-keys{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+    .trend-keys button{font-size:clamp(9px,2.6vw,11px);border-radius:10px;min-height:46px}
+    .trend-keys button:before{content:"";display:block;width:8px;height:8px;background:var(--tone);border-radius:50%;margin:0 auto 5px}
+    .trend-keys button[aria-pressed=true]{background:var(--wash);box-shadow:inset 0 0 0 1px var(--tone)}
+    .trend-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 4px 8px;font-size:13px;line-height:1.4}
+    .trend-summary strong{font-size:28px;letter-spacing:-.04em}
+    .trend-summary small{display:block;color:#637189;font-size:11px}
+    .trend-plot{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:crosshair}
+    .trend-plot svg{width:100%;display:block;overflow:visible}
+    .trend-plot text{fill:#66768b;font:10px system-ui}
+    .trend-plot input{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
+    .trend-plot:focus-within{outline:2px solid #8daafe;border-radius:8px}
+    .trend-plot .trend-reveal{animation:trendReveal .7s ease-out}
+    @keyframes trendReveal{from{clip-path:inset(-10px 100% -10px -10px)}to{clip-path:inset(-10px)}}
+    @media(prefers-reduced-motion:reduce){.trend-plot .trend-reveal{animation:none}.stat-tabs:before{transition:none}}
+    #trendPanel[hidden],#statRows[hidden]{display:none}
+
     .stats-table-head small{display:block;font-size:9px;font-weight:650;margin-top:4px;text-transform:none;letter-spacing:0}
     @media(prefers-reduced-motion:no-preference){.stat-column i{transform-origin:bottom;animation:stat-rise .52s ease-out}@keyframes stat-rise{from{transform:scaleY(0)}}}
     .compact-stat-opponent{font-size:8px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.compact-stat-actions{display:flex;align-items:center;justify-content:flex-end;gap:0}.compact-stat-edit,.compact-stat-delete{width:23px;height:30px;padding:0;border:0;background:transparent;display:grid;place-items:center;border-radius:8px}.stats-editor-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
@@ -532,7 +558,7 @@ body:has(#modalOverlay:not(.hidden) .hsTrack),#modalOverlay:has(.hsTrack),#modal
           <div class="metric-grid"><div class="metric"><b id="trainingCount">0</b><span data-i18n="sessions">Einheiten</span></div><div class="metric"><b id="trainingMinutes">0</b><span data-i18n="minutes">Minuten</span></div><div class="metric"><b id="gamesCount">0</b><span data-i18n="matches">Spiele</span></div></div>
         </div>
         <div class="section-head"><h2 data-i18n="gamePerformance">Spielstatistik</h2><button class="stats-add-button member-only" id="addGameStats" type="button" aria-label="Spielstatistik eintragen" title="Spielstatistik eintragen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></button></div>
-        <div class="performance-card stats-data-card"><div class="performance-title" data-i18n="seasonTotals">Saisonwerte</div><div class="performance-sub" data-i18n="selfEntered">Von Eltern oder Spieler/in eingetragen</div><div class="performance-row"><span data-i18n="points">Punkte</span><div class="performance-track"><div class="performance-fill" id="pointsBar" style="width:0%"></div></div><b id="pointsTotal">0</b></div><div class="performance-row"><span data-i18n="shots">Würfe</span><div class="performance-track"><div class="performance-fill" id="shotsBar" style="width:0%"></div></div><b id="shotsTotal">0</b></div><div class="performance-row"><span data-i18n="fieldGoalPct">Trefferquote</span><div class="performance-track"><div class="performance-fill" id="fieldGoalPctBar" style="width:0%"></div></div><b id="fieldGoalPctTotal">0%</b></div><div class="performance-row"><span data-i18n="assists">Assists</span><div class="performance-track"><div class="performance-fill" id="assistsBar" style="width:0%"></div></div><b id="assistsTotal">0</b></div><div class="performance-row"><span data-i18n="blocks">Blocks</span><div class="performance-track"><div class="performance-fill" id="blocksBar" style="width:0%"></div></div><b id="blocksTotal">0</b></div><div class="stats-data-divider"></div><div class="stats-list-title" id="statsListTitle">Spieldaten</div><div class="stats-table-head" aria-hidden="true"><span>Spiel</span><span>Punkte</span><span>Würfe</span><span>Quote</span><span>Assists</span><span>BLK/STL</span><span></span></div><div id="statsGameList"></div></div>
+        <div class="performance-card stats-data-card"><div class="performance-title" data-i18n="seasonTotals">Saisonwerte</div><div class="performance-sub" data-i18n="selfEntered">Von Eltern oder Spieler/in eingetragen</div><div class="performance-row"><span data-i18n="points">Punkte</span><div class="performance-track"><div class="performance-fill" id="pointsBar" style="width:0%"></div></div><b id="pointsTotal">0</b></div><div class="performance-row"><span data-i18n="shots">Würfe</span><div class="performance-track"><div class="performance-fill" id="shotsBar" style="width:0%"></div></div><b id="shotsTotal">0</b></div><div class="performance-row"><span data-i18n="fieldGoalPct">Trefferquote</span><div class="performance-track"><div class="performance-fill" id="fieldGoalPctBar" style="width:0%"></div></div><b id="fieldGoalPctTotal">0%</b></div><div class="performance-row"><span data-i18n="assists">Assists</span><div class="performance-track"><div class="performance-fill" id="assistsBar" style="width:0%"></div></div><b id="assistsTotal">0</b></div><div class="performance-row"><span data-i18n="blocks">Blocks</span><div class="performance-track"><div class="performance-fill" id="blocksBar" style="width:0%"></div></div><b id="blocksTotal">0</b></div><div class="stat-note" id="statNote"></div><div class="stats-data-divider"></div><div class="stats-list-title" id="statsListTitle">Spieldaten</div><div id="statTabs" class="stat-tabs"><button type="button">Spiele</button><button type="button">Entwicklung</button></div><div id="statRows"><div class="stats-table-head" aria-hidden="true"><span>Spiel</span><span>Punkte</span><span>Würfe</span><span>Quote</span><span>Assists</span><span>BLK/STL</span><span></span></div><div id="statsGameList"></div></div><div id="trendPanel" hidden></div></div>
       </section>
 
       <section class="screen" id="screen-profile">
@@ -1208,11 +1234,106 @@ body:has(#modalOverlay:not(.hidden) .hsTrack),#modalOverlay:has(.hsTrack),#modal
     const compareMarkup=(value,average,suffix='')=>{const delta=value-average,cls=delta>.05?'above':delta<-.05?'below':'';return `<div class="stat-compare ${cls}">Ø ${average.toFixed(1)}${suffix} · ${delta>=0?'+':''}${delta.toFixed(1)}${suffix}</div>`};
     function statMetricMarkup(key,value,label,comparison,rate=null){const main=rate===null?`<div class="game-stat-value">${escapeHtml(String(value))}</div>`:`<div class="stat-rate-ring" style="--rate:${Math.max(0,Math.min(100,rate))}"><div class="game-stat-value">${escapeHtml(String(value))}</div></div>`;return `<div class="game-stat-metric ${rate===null?'':'rate-metric'}">${main}<div class="game-stat-label">${escapeHtml(label)}</div>${comparison}</div>`}
     const compactStatDate=value=>new Intl.DateTimeFormat(locale(),{day:'2-digit',month:'2-digit',year:'2-digit'}).format(new Date(value));
-    const statColumn=(value,limit,label,suffix='')=>{
-      const height=limit>0?Math.max(0,Math.min(100,100*value/limit)):0;
-      const description=escapeHtml(label+': '+value+suffix+' · Max. '+limit+suffix);
-      return `<div class="compact-stat-cell" role="img" aria-label="${description}" title="${description}"><span class="compact-stat-main">${value}${suffix}</span><span class="stat-column" aria-hidden="true"><i style="height:${height}%"></i></span></div>`;
-    };
+    const statColors=['#2455e6','#f59a32','#16b77b','#8961e8','#10adc5'];
+    const statShare=(v,max)=>max?Math.min(1,Math.max(0,v/max)):0;
+    function statTint(i,share){
+      const blend=.48+.52*share;
+      return 'rgb('+statColors[i].slice(1).match(/../g).map(c=>Math.round(255+(parseInt(c,16)-255)*blend)).join(',')+')';
+    }
+    const statValues=r=>[+r.points||0,+r.shot_attempts||0,+r.shot_attempts?Math.round(100*(+r.shots_made||0)/r.shot_attempts):null,+r.assists||0,+r.blocks||0];
+    const statDisplay=(v,i)=>v==null?'–':String(v)+(i===2?'%':'');
+    function statColumn(v,max,label,i){
+      const pct=statShare(v,max),display=statDisplay(v,i);
+      const desc=escapeHtml(label+': '+display+' · Max. '+statDisplay(max,i));
+      return `<div class="compact-stat-cell" role="img" aria-label="${desc}" title="${desc}"><span class="compact-stat-main" style="font-weight:${pct===1?850:680}">${display}</span><span class="stat-column" aria-hidden="true"><i style="height:${pct*100}%;background:${statTint(i,pct)}"></i></span></div>`;
+    }
+    let trendOpen=false,trendMetric=0;
+    function setupStatsViews(rows,labels){
+      const en=APP_STATE.language==='en',tabs=$('#statTabs'),panel=$('#trendPanel');
+      const buttons=[...tabs.children];
+      buttons[0].textContent=en?'Games':'Spiele';
+      buttons[1].textContent=en?'Progress':'Entwicklung';
+      function show(on){
+        trendOpen=on;
+        tabs.classList.toggle('trending',on);
+        buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(on))));
+        $('#statRows').hidden=on;
+        panel.hidden=!on;
+        panel.replaceChildren();
+        if(!on)return;
+        if(!rows.length){
+          panel.innerHTML='<div class="empty">'+(en?'No dated games yet.':'Noch keine Spiele mit Datum.')+'</div>';return;
+        }
+        panel.innerHTML='<div class="trend-keys"></div><div id="trendBody"></div>';
+        const keys=$('.trend-keys');
+        labels.forEach((label,i)=>{
+          const b=document.createElement('button');
+          b.type='button';b.textContent=label;
+          b.style.setProperty('--tone',statColors[i]);b.style.setProperty('--wash',statColors[i]+'14');
+          b.onclick=()=>select(i);keys.append(b);
+        });
+        function select(i){
+          trendMetric=i;
+          [...keys.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+          plotTrend(rows,i,labels[i],en);
+        }
+        select(trendMetric);
+      }
+      buttons.forEach((b,i)=>b.onclick=()=>show(Boolean(i)));
+      show(trendOpen);
+    }
+    function plotTrend(rows,i,label,en){
+      const color=statColors[i],body=$('#trendBody'),last=rows.length-1;
+      const values=rows.map(r=>r.values[i]),peak=Math.max(0,...values);
+      const top=i===2?100:Math.max(4,Math.ceil(peak/4)*4);
+      const x=j=>last?32+j*280/last:172,y=v=>156-v*140/top;
+      let svg='';
+      for(let k=0;k<=4;k++){
+        const v=top*k/4;
+        svg+=`<path d="M32 ${y(v)}H312" stroke="#e5eaf2" stroke-dasharray="3 3"/><text x="27" text-anchor="end" y="${y(v)+3}">${statDisplay(v,i)}</text>`;
+      }
+      const n=Math.min(5,last);
+      for(let k=0;k<=n;k++){
+        const j=n?Math.round(last*k/n):0;
+        svg+=`<text x="${x(j)}" y="179" text-anchor="middle">${escapeHtml(rows[j].short)}</text>`;
+      }
+      let line='',dots='',areas='';
+      for(let j=0;j<=last;j++){
+        if(values[j]==null)continue;
+        const start=j;
+        let d='M'+x(j)+' '+y(values[j]);
+        while(j<last&&values[j+1]!=null){j++;d+='L'+x(j)+' '+y(values[j])}
+        line+=d;
+        areas+=d+'L'+x(j)+' 156H'+x(start)+'Z';
+        for(let a=start;a<=j;a++)dots+=`<circle cx="${x(a)}" cy="${y(values[a])}" r="${last>25?1.7:3.5}" stroke="${color}" stroke-width="2" fill="white"/>`;
+      }
+      body.innerHTML=`<div class="trend-summary"><div><small id="trendDate"></small><b id="trendOpponent"></b></div><strong id="trendValue"></strong></div>
+        <div class="trend-plot"><svg aria-hidden="true" viewBox="0 0 334 190"><defs><linearGradient id="trendShade" x2="0" y2="1"><stop stop-color="${color}" stop-opacity=".24"/><stop offset="1" stop-color="${color}" stop-opacity=".02"/></linearGradient></defs>${svg}
+        <g class="trend-reveal"><path d="${areas}" fill="url(#trendShade)"/><path d="${line}" stroke="${color}" stroke-width="3" stroke-linejoin="round" fill="none"/>${dots}</g>
+        <g id="trendCursor"><path d="M0 10V156" stroke="${color}" stroke-dasharray="3 3"/><circle r="7" stroke="white" stroke-width="3" fill="${color}"/></g></svg>
+        <input type="range" min="0" max="${last}" aria-label="${escapeHtml(label)}"></div>
+        <div class="stat-note">${en?'Slide across the chart to inspect a game.':'Über das Diagramm streichen, um ein Spiel anzusehen.'}${i===2?(en?' – means no attempts.':' – bedeutet keine Würfe.') : ''}</div>`;
+      const plot=$('.trend-plot'),slider=plot.querySelector('input'),cursor=$('#trendCursor');
+      function inspect(j){
+        const row=rows[j],v=values[j];
+        $('#trendDate').textContent=row.date+' · '+label;
+        $('#trendOpponent').textContent=row.opponent;
+        $('#trendValue').textContent=statDisplay(v,i);
+        slider.value=j;slider.setAttribute('aria-valuetext',row.date+', '+row.opponent+', '+statDisplay(v,i));
+        cursor.setAttribute('transform','translate('+x(j)+' 0)');
+        cursor.lastElementChild.setAttribute('cy',y(v));
+        cursor.lastElementChild.style.display=v==null?'none':'';
+      }
+      function scrub(e){
+        const rect=plot.getBoundingClientRect();
+        inspect(Math.round(last*statShare((e.clientX-rect.left)*334/rect.width-32,280)));
+      }
+      plot.onpointerdown=e=>{plot.setPointerCapture(e.pointerId);scrub(e)};
+      plot.onpointermove=e=>{if(plot.hasPointerCapture(e.pointerId)||e.pointerType==='mouse')scrub(e)};
+      slider.oninput=()=>inspect(+slider.value);
+      inspect(last);
+    }
+
     const compactStatCell=(value,comparison)=>`<div class="compact-stat-cell"><span class="compact-stat-main">${escapeHtml(String(value))}</span>${comparison}</div>`;
     let statsFrame=0,statsStart=null,statsPending=false;
     const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -1225,7 +1346,7 @@ body:has(#modalOverlay:not(.hidden) .hsTrack),#modalOverlay:has(.hsTrack),#modal
     function drawStatsMotion(clear=false){
       if(!statsPending||APP_STATE.currentScreen!=='statistics')return;
       cancelAnimationFrame(statsFrame);
-      const values=$$('#screen-statistics .metric b,#screen-statistics .ring b,.performance-row b').map(el=>
+      const values=$$('#screen-statistics .metric b,#screen-statistics .ring b,.performance-row b').filter(el=>el.textContent!=='–').map(el=>
         [el,parseInt(el.textContent,10)||0,el.textContent.endsWith('%')?'%':'']);
       const rings=$$('#screen-statistics .ring').map(el=>[el,Number(el.style.getPropertyValue('--p'))||0]);
       const bars=$$('#screen-statistics .performance-fill').map(el=>[el,parseFloat(el.style.width)||0]);
@@ -1249,13 +1370,21 @@ body:has(#modalOverlay:not(.hidden) .hsTrack),#modalOverlay:has(.hsTrack),#modal
       const attended=APP_STATE.trainingAttendance.filter(x=>x.status==='yes'),trainingMinutes=attended.reduce((sum,x)=>sum+(x.trainings?Math.round((new Date(x.trainings.ends_at)-new Date(x.trainings.starts_at))/60000):90),0),pastTrainings=APP_STATE.sessions.filter(x=>startDateTime(x)<=new Date()).length;
       const myRsvps=APP_STATE.gameRsvps.filter(x=>x.user_id===APP_STATE.userId||(!db&&x.user_id==='demo-user')),gameYes=myRsvps.filter(x=>x.status==='yes').length,trainingRate=pastTrainings?Math.min(100,Math.round(attended.length/pastTrainings*100)):0,gameRate=myRsvps.length?Math.round(gameYes/myRsvps.length*100):0;
       $('#trainingCount').textContent=attended.length;$('#trainingMinutes').textContent=trainingMinutes;$('#gamesCount').textContent=gameYes;$('#trainingRate').textContent=`${trainingRate}%`;$('#gamesRate').textContent=`${gameRate}%`;$('#trainingRing').style.setProperty('--p',trainingRate);$('#gamesRing').style.setProperty('--p',gameRate);
-      const totals=APP_STATE.playerGameStats.reduce((a,x)=>({points:a.points+(+x.points||0),shots:a.shots+(+x.shot_attempts||0),made:a.made+(+x.shots_made||0),assists:a.assists+(+x.assists||0),blocks:a.blocks+(+x.blocks||0)}),{points:0,shots:0,made:0,assists:0,blocks:0}),rate=totals.shots?Math.round(totals.made/totals.shots*100):0,max=Math.max(1,totals.points,totals.shots,totals.assists,totals.blocks);['points','shots','assists','blocks'].forEach(key=>{$(`#${key}Total`).textContent=totals[key];$(`#${key}Bar`).style.width=`${Math.round(totals[key]/max*100)}%`});$('#fieldGoalPctTotal').textContent=`${rate}%`;$('#fieldGoalPctBar').style.width=`${rate}%`;
-      drawStatsMotion();
+      const totals=APP_STATE.playerGameStats.reduce((a,x)=>({points:a.points+(+x.points||0),shots:a.shots+(+x.shot_attempts||0),made:a.made+(+x.shots_made||0),assists:a.assists+(+x.assists||0),blocks:a.blocks+(+x.blocks||0)}),{points:0,shots:0,made:0,assists:0,blocks:0});
       const peaks=APP_STATE.playerGameStats.reduce((best,row)=>{
         for(const key of ['points','shot_attempts','assists','blocks'])best[key]=Math.max(best[key],+row[key]||0);
         return best;
       },{points:0,shot_attempts:0,assists:0,blocks:0});
       const limits=[peaks.points,peaks.shot_attempts,60,peaks.assists,peaks.blocks];
+      const count=APP_STATE.playerGameStats.length,en=APP_STATE.language==='en';
+      const season=[totals.points,totals.shots,totals.shots?100*totals.made/totals.shots:null,totals.assists,totals.blocks];
+      ['points','shots','fieldGoalPct','assists','blocks'].forEach((key,i)=>{
+        const value=season[i],bar=$('#'+key+'Bar'),pct=statShare(i===2?value:value/(count||1),limits[i]);
+        $('#'+key+'Total').textContent=statDisplay(value==null?null:Math.round(value),i);
+        bar.style.width=pct*100+'%';bar.style.background=statTint(i,pct);
+      });
+      $('#statNote').textContent=en?'Bars: per-game average vs. personal best · FG% scale: 60%. Numbers: season totals and shooting percentage.':'Balken: Spielschnitt im Vergleich zum Bestwert · Quote bis 60 %. Zahlen: Saisonwerte.';
+      drawStatsMotion();
       $('#statsListTitle').textContent=APP_STATE.language==='en'?'Game data':'Spieldaten';
       const tableLabels=$$('.stats-table-head span'),labels=APP_STATE.language==='en'?['Game','Points','Shots','FG%','Assists','BLK/STL','']:['Spiel','Punkte','Würfe','Quote','Assists','BLK/STL',''];tableLabels.forEach((node,index)=>{
         node.textContent=labels[index];
@@ -1268,7 +1397,12 @@ body:has(#modalOverlay:not(.hidden) .hsTrack),#modalOverlay:has(.hsTrack),#modal
       $('#addGameStats').setAttribute('aria-label',APP_STATE.language==='en'?'Add game statistics':'Spielstatistik eintragen');$('#addGameStats').setAttribute('title',APP_STATE.language==='en'?'Add game statistics':'Spielstatistik eintragen');
       const byGame=new Map(APP_STATE.games.map(g=>[String(g.id),g]));
       const playedAt=row=>Date.parse(byGame.get(String(row.game_id))?.starts_at)||0;
-      $('#statsGameList').innerHTML=APP_STATE.playerGameStats.slice().sort((a,b)=>playedAt(b)-playedAt(a)).map(row=>{const g=byGame.get(String(row.game_id)),shots=+row.shot_attempts||0,made=+row.shots_made||0,rowRate=shots?Math.round(made/shots*100):0,date=g?compactStatDate(g.starts_at):(APP_STATE.language==='en'?'Game':'Spiel'),opponent=g?gameOpponent(g):(APP_STATE.language==='en'?'Unknown opponent':'Gegner unbekannt'),points=+row.points||0,assists=+row.assists||0,blocks=+row.blocks||0;return `<article class="compact-stat-row">${compactStatCell(date,`<span class="compact-stat-sub compact-stat-opponent">${escapeHtml(opponent)}</span>`)}${[points,shots,rowRate,assists,blocks].map((value,i)=>statColumn(value,limits[i],labels[i+1],i===2?'%':'')).join('')}<span class="compact-stat-actions member-only"><button class="compact-stat-edit" type="button" onclick="openStatsEditor('${row.game_id}')" aria-label="${escapeHtml(t('edit'))}" title="${escapeHtml(t('edit'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-1 5 5-1L19 9l-4-4zM13 7l4 4"/></svg></button></span></article>`}).join('')||`<div class="empty game-stat-empty">${APP_STATE.language==='en'?'No game statistics entered yet.':'Noch keine Spielstatistik eingetragen.'}</div>`;
+      $('#statsGameList').innerHTML=APP_STATE.playerGameStats.slice().sort((a,b)=>playedAt(b)-playedAt(a)).map(row=>{const g=byGame.get(String(row.game_id)),date=g?compactStatDate(g.starts_at):(APP_STATE.language==='en'?'Game':'Spiel'),opponent=g?gameOpponent(g):(APP_STATE.language==='en'?'Unknown opponent':'Gegner unbekannt');return `<article class="compact-stat-row">${compactStatCell(date,`<span class="compact-stat-sub compact-stat-opponent">${escapeHtml(opponent)}</span>`)}${statValues(row).map((value,i)=>statColumn(value,limits[i],labels[i+1],i)).join('')}<span class="compact-stat-actions member-only"><button class="compact-stat-edit" type="button" onclick="openStatsEditor('${row.game_id}')" aria-label="${escapeHtml(t('edit'))}" title="${escapeHtml(t('edit'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-1 5 5-1L19 9l-4-4zM13 7l4 4"/></svg></button></span></article>`}).join('')||`<div class="empty game-stat-empty">${APP_STATE.language==='en'?'No game statistics entered yet.':'Noch keine Spielstatistik eingetragen.'}</div>`;
+      const dated=APP_STATE.playerGameStats.filter(r=>playedAt(r)).sort((a,b)=>playedAt(a)-playedAt(b)).map(r=>{
+        const g=byGame.get(String(r.game_id));
+        return {date:compactStatDate(g.starts_at),short:new Intl.DateTimeFormat(locale(),{day:'2-digit',month:'2-digit'}).format(new Date(g.starts_at)),opponent:gameOpponent(g),values:statValues(r)};
+      });
+      setupStatsViews(dated,labels.slice(1,6));
     }
     let STAT_SHOT_STAGE='idle',STAT_SHOT_HISTORY=[];
     const statNumber=id=>Math.max(0,Number($(`#${id}`).value)||0);
