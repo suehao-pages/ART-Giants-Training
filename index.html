@@ -460,6 +460,14 @@ body:has(#modalOverlay:not(.hidden) .hsTrack),#modalOverlay:has(.hsTrack),#modal
 .hsForm input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0;margin:0}
 .hsForm label{display:block;margin:12px 0;font-size:13px;font-weight:650}
 .hsForm label>*{margin-top:5px}
+.hsProofPick{position:relative;display:flex;align-items:center;gap:10px;padding:7px;border:1px solid #dfe4ee;border-radius:11px;overflow:hidden}
+.hsProofPick:focus-within{outline:2px solid #2455e6}
+.hsProofPick strong{flex:none;padding:9px;background:#edf2ff;border-radius:8px;color:#1744cb}
+.hsProofPick span{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#526078}
+#hsForm .hsProofPick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+#hsBook .hsLine{align-items:flex-start;padding:15px 0}
+#hsBook .hsLine>strong{flex:none}
+#hsBook .hsFixture{display:block;color:#233f78;font-weight:600;line-height:1.45;margin:6px 0}
 .hsError{color:#b42318;font-size:13px}
     #app:not(.role-admin) #quietMode,#app:not(.role-trainer):not(.role-admin) #accounts,#quietMode[hidden],.role-player #teamPlayers{display:none!important}
     .empty,.stats-data-card .game-stat-empty{display:block;width:100%;min-height:84px;padding:30px 16px;font-family:inherit;font-weight:400;font-size:15px;line-height:22px;text-align:center;color:var(--muted);background:#fff;border:1px dashed #ccd1da;border-radius:22px}
@@ -1652,6 +1660,24 @@ async function hsRoles(){
  }}catch(e){toast(hsError(e))}
 }
 const euro=n=>new Intl.NumberFormat(locale(),{currency:'EUR',style:'currency'}).format(n/100);
+function hsBookDetails(x){
+ const stamp=x.entered_at?new Date(x.entered_at):null;
+ const valid=stamp&&Number.isFinite(stamp.getTime());
+ const fmt=(date,time)=>new Intl.DateTimeFormat(locale(),{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',year:'numeric',...(time?{hour:'2-digit',minute:'2-digit'}:{})}).format(date);
+ const start=x.game_start||(x.game&&APP_STATE.games.find(g=>String(g.id)===String(x.game))?.starts_at);
+ const instant=start?gameStartInstant(start):NaN;
+ const fixture=Number.isFinite(instant)?fmt(instant,gameClock(start)!=='00:00'):'';
+ const line=(label,value,cls='hsSmall')=>'<span class="'+cls+'">'+escapeHtml(label+value)+'</span>';
+ let html='<b>'+escapeHtml(x.memo)+'</b>';
+ if(x.game||x.against||fixture){
+   html+=line(hs('Heimspiel','Home game'),(fixture?' · '+fixture:'')+(x.against?' vs. '+x.against:''),'hsFixture');
+ }
+ if(x.category!=='Heimspiel'||!x.game)html+=line('',x.category);
+ if(valid)html+=line(hs('Eingetragen am ','Entered on '),fmt(stamp,true));
+ if(x.day&&(!valid||x.day!==berlinDateKey(stamp)))html+=line(hs('Buchungsdatum: ','Transaction date: '),fmt(new Date(x.day+'T12:00:00Z'),false));
+ if(x.reversed)html+=line('',hs('Storniert','Reversed'));
+ return html;
+}
 async function hsBook(){
  showModal('<h2>'+hs('Mannschaftskasse','Team fund')+'</h2><div id="hsBook">…</div>'+hsClose());
  const box=$('#hsBook');
@@ -1662,8 +1688,7 @@ async function hsBook(){
  box.innerHTML=`<div class="hsBalance">U10-3 · ${hs('Kontostand','Balance')}<strong>${euro(balance)}</strong>${hs('Einnahmen','Income')} ${euro(total(1))} · ${hs('Ausgaben','Expenses')} ${euro(-total(-1))}</div>
  ${manager?`<div class="detail-primary-actions"><button class="primary" onclick="hsForm(1)">＋ ${hs('Einnahme','Income')}</button><button class="secondary" onclick="hsForm(-1)">− ${hs('Ausgabe','Expense')}</button></div>`:''}
  <h3>${hs('Buchungen','Transactions')}</h3>
- ${entries.map((x,i)=>`<div class="hsLine"><div><span class="hsSmall">${escapeHtml(shortDate(x.day))} · ${escapeHtml(x.category)}${x.reversed?' · '+hs('Storniert','Reversed'):''}</span>
- ${escapeHtml(x.memo)}${x.against?'<span class="hsSmall">vs '+escapeHtml(x.against)+'</span>':''}
+ ${entries.map((x,i)=>`<div class="hsLine"><div>${hsBookDetails(x)}
  ${manager?`<span class="hsSmall">${escapeHtml(x.author||'–')}</span>${x.proof?`<button class="hsMini" data-proof="${i}">${hs('Beleg','Receipt')}</button>`:''}
  ${!x.reversed&&!x.reversal?`<button class="hsMini" data-reverse="${i}">${hs('Stornieren','Reverse')}</button>`:''}`:''}</div>
  <strong style="color:${x.cents>0?'#08794c':'#bc3140'}">${x.cents>0?'+':''}${euro(x.cents)}</strong></div>`).join('')||'<div class="empty">'+hs('Noch keine Buchungen','No entries yet')+'</div>'}`;
@@ -1692,13 +1717,16 @@ function hsForm(sign,game=''){
  showModal(`<h2>${sign===1?hs('Einnahme','Income'):hs('Ausgabe','Expense')}</h2>
  <form id="hsForm" class="hsForm">
  <label>${hs('Betrag','Amount')} (€)<input name="amount" inputmode="decimal" required placeholder="0,00" maxlength="10"></label>
- <label>${hs('Datum','Date')}<input type="date" name="day" required value="${day}" max="${day}"></label>
+ <label>${hs('Buchungsdatum','Transaction date')}<input type="date" name="day" required value="${day}" max="${day}"></label>
  <label>${hs('Kategorie','Category')}<select name="category">${choices.map(c=>'<option>'+c+'</option>').join('')}</select></label>
  <label>${hs('Beschreibung · für alle Eltern sichtbar','Description · visible to all parents')}<input name="memo" required maxlength="160"></label>
  <label>${hs('Heimspiel','Home game')}<select name="game"><option value="">–</option>${APP_STATE.games.filter(hsHome).map(g=>`<option value="${g.id}" ${g.id===game?'selected':''}>${escapeHtml(shortDate(gameDayKey(g.starts_at))+' · '+g.away_team)}</option>`).join('')}</select></label>
- <label>${hs('Beleg · nur für Verwaltung','Receipt · managers only')}<input type="file" name="proof" accept="image/jpeg,image/png,image/webp"></label>
+ <label>${hs('Beleg · nur für Verwaltung','Receipt · managers only')}<span class="hsProofPick"><strong>${hs('Datei auswählen','Choose file')}</strong><span id="hsFileName" aria-live="polite"></span><input type="file" name="proof" accept="image/jpeg,image/png,image/webp"></span></label>
  <div class="hsError" role="alert"></div><div class="modal-actions"><button class="ghost" type="button" onclick="hsBook()">${t('cancel')}</button><button class="primary" type="submit">${t('save')}</button></div></form>`);
  const form=$('#hsForm'),user=APP_STATE.userId;
+ const proofInput=form.elements.namedItem('proof');
+ proofInput.onchange=()=>{$('#hsFileName').textContent=proofInput.files?.[0]?.name||hs('Keine Datei ausgewählt','No file selected')};
+ proofInput.onchange();
  form.onsubmit=async e=>{
  e.preventDefault();const b=form.querySelector('[type=submit]');if(b.disabled)return;
  const f=new FormData(form),msg=form.querySelector('.hsError'),v=f.get('amount').trim().replace(',','.');
