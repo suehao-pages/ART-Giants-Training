@@ -733,7 +733,20 @@ html[data-t="3"] #appHeader.top[data-weather]{
   text-shadow:0 1px 3px #000,0 1px 7px #000;
 }
 </style>
-</head>
+<style id="hoopslot-refinements-v117">
+html[data-t="0"] .result-row-score .score-winner{color:#145987;background:#e4f3ff}
+html[data-t="3"] .result-row-score .score-winner{color:#ffba29;background:#40300f}
+html[data-t="5"] .result-row-score .score-winner{color:#fdb927;background:#552583}
+html:is([data-t="0"],[data-t="3"],[data-t="5"]) .result-row-score .score-winner{border-radius:4px;padding-block:2px;box-shadow:0 0 0 2px currentColor inset}
+#app :is(h1,h2,h3), #modal :is(h1,h2,h3), #appHeader :is(.home-greeting-label,.home-greeting-name){font-family:Barlow,Impact,sans-serif;font-style:italic;font-weight:700}
+#app :is(.section-head h2,.stats-dashboard h2),#appHeader :is(.home-greeting-label,.home-greeting-name){text-transform:uppercase}
+#app :is(.section-head h2,.stats-dashboard h2){font-size:23px;line-height:1}
+.hs-navy-avatar,.hs-user-avatar{width:100%;height:100%;display:block;border-radius:inherit;object-fit:cover}
+.hs-navy-avatar{background-position:center top;background-repeat:no-repeat;background-size:205% auto;background-color:#e4f3ff}
+.hs-navy-avatar.hs-mia{background-image:url("./assets/coaches/mia.webp");background-position:47.24% 0}
+.hs-navy-avatar.hs-iman{background-image:url("./assets/coaches/iman.webp");background-position:46.86% 0}
+.hs-coach-mini{display:inline-block;width:26px;height:26px;flex:0 0 26px;border-radius:50%;overflow:hidden}
+</style></head>
 <body>
   <div class="app role-parent" id="app">
     <header class="top" id="appHeader">
@@ -769,7 +782,7 @@ html[data-t="3"] #appHeader.top[data-weather]{
     <main>
       <section class="screen active" id="screen-training">
         <div class="datebar" id="datebar" aria-label="Kalender"></div>
-        <div class="section-head"><h2 data-i18n="trainingPlan">Trainingsplan</h2><button class="linkbtn coach-only" id="batchEdit" data-i18n="editSeries">Bearbeiten</button></div>
+        <div class="section-head"><h2 data-i18n="trainingPlan">Training</h2><button class="linkbtn coach-only" id="batchEdit" data-i18n="editSeries">Bearbeiten</button></div>
         <div id="sessionList"></div>
       </section>
 
@@ -918,8 +931,8 @@ html[data-t="3"] #appHeader.top[data-weather]{
     if(localStorage.getItem('ag-confirmed')==='true'&&!confirmedTrainingIds.includes(2))confirmedTrainingIds.push(2);
     APP_STATE.sessions.forEach(session=>{if(confirmedTrainingIds.includes(session.id))session.status='confirmed'});
     const I18N={
-      de:{greeting:'Guten Tag',heroTitle:'Bereit fürs<br>nächste Training?',heroSub:'Alles Wichtige für das Team an einem Ort.',route:'Route ansehen',training:'Training',games:'Spiele',statistics:'Statistik',profile:'Profil',profileSub:'Foto und persönliche Daten',passwordChange:'Passwort ändern',passwordSub:'Aktuelles Passwort sicher aktualisieren',approvals:'Freigaben',approvalsSub:'Neue Registrierungen prüfen',teamPlayers:'Team & Spieler',teamPlayersSub:'Spieler und Trainer',accountsRights:'Konten & Rechte',accountsRightsSub:'Benutzer und Rollen verwalten',privacy:'Datenschutz',privacySub:'Sichtbarkeit und Einwilligungen',logout:'Abmelden',logoutSub:'Konto sicher verlassen',dataSource:'Daten',previewSource:'Vorschau mit Daten von',lastUpdated:'Zuletzt automatisch aktualisiert',confirmPractice:'Training bestätigen',cancelPractice:'Bestätigung aufheben',editSeries:'Plan verwalten',inputSchedule:'Eintragen',nextPractice:'Nächstes Training',practiceDetails:'Nächstes Training',cancelAttendance:'Teilnahme stornieren',seasonStats:'Meine Saison',statsCaption:'Training und Spiele auf einen Blick',attendanceRate:'Teilnahmequote',sessions:'Einheiten',minutes:'Minuten',matches:'Spiele',gamePerformance:'Spielstatistik',enterStats:'Eintragen',seasonTotals:'Saisondurchschnitt',selfEntered:'Von Eltern oder Spieler/in eingetragen',points:'Punkte',assists:'Assists',blocks:'Blocks',heightCm:'Größe cm',weightKg:'Gewicht kg',dominantHand:'Wurfhand',language:'Sprache',languageSub:'App-Sprache auswählen',open:'Offen',confirmed:'Bestätigt',trainerConfirmed:'Vom Trainer bestätigt',confirmationOpen:'Bestätigung offen',participate:'Teilnehmen',joined:'Teilnahme zugesagt ✓',details:'Details',agreements:'Zusagen',upcoming:'Kommende Spiele',results:'Letzte Spiele',standings:'Tabelle',rank:'Rang',teamLabel:'Mannschaft',played:'Sp',wins:'S',losses:'N',pointsShort:'Pkt',baskets:'Körbe',seasonTable:'Aktuelle Saisonwertung',registrationOpen:'Anmeldung offen',source:'Quelle',gameInfo:'Spielinfo',noResponse:'Noch keine Rückmeldung',yourStatus:'Dein Status',finalScore:'Endstand',win:'Sieg',loss:'Niederlage',draw:'Unentschieden',attendances:'Teilnahmen',yes:'Zugesagt',maybe:'Vielleicht',no:'Abgesagt',close:'Schließen',edit:'Bearbeiten',save:'Speichern',cancel:'Abbrechen',location:'Ort',time:'Zeit',coach:'Trainer',contact:'Kontakt',age:'Alter',birthday:'Geburtsdatum',name:'Name',right:'Rechts',left:'Links',both:'Beide',playerProfile:'Spielerprofil bearbeiten',profileSaved:'Profil gespeichert',languageChanged:'Sprache geändert',trainingPlan:'Trainingsplan',noPractice:'Trainingspause'},
-      en:{greeting:'Hello',heroTitle:'Ready for the<br>next practice?',heroSub:'Everything the team needs in one place.',route:'Open route',training:'Practice',games:'Games',statistics:'Statistics',profile:'Profile',profileSub:'Photo and personal information',passwordChange:'Change password',passwordSub:'Securely update your current password',approvals:'Approvals',approvalsSub:'Review new registrations',teamPlayers:'Team & players',teamPlayersSub:'Players and coaches',accountsRights:'Accounts & permissions',accountsRightsSub:'Manage users and roles',privacy:'Privacy',privacySub:'Visibility and consent settings',logout:'Sign out',logoutSub:'Leave this account securely',dataSource:'Data',previewSource:'Preview using data from',lastUpdated:'Last updated automatically',confirmPractice:'Confirm practice',cancelPractice:'Withdraw confirmation',editSeries:'Manage schedule',inputSchedule:'Input',nextPractice:'Next practice',practiceDetails:'Next practice',cancelAttendance:'Cancel attendance',seasonStats:'My season',statsCaption:'Practice and games at a glance',attendanceRate:'Attendance rate',sessions:'Sessions',minutes:'Minutes',matches:'Games',gamePerformance:'Game statistics',enterStats:'Add data',seasonTotals:'Season averages',selfEntered:'Entered by parent or player',points:'Points',assists:'Assists',blocks:'Blocks',heightCm:'Height cm',weightKg:'Weight kg',dominantHand:'Dominant hand',language:'Language',languageSub:'Select app language',open:'Open',confirmed:'Confirmed',trainerConfirmed:'Confirmed by coach',confirmationOpen:'Awaiting confirmation',participate:'Join',joined:'Attendance confirmed ✓',details:'Details',agreements:'confirmed',upcoming:'Upcoming games',results:'Recent games',standings:'Standings',rank:'Rank',teamLabel:'Team',played:'GP',wins:'W',losses:'L',pointsShort:'Pts',baskets:'Diff',seasonTable:'Current season standings',registrationOpen:'Registration open',source:'Source',gameInfo:'Game info',noResponse:'No response yet',yourStatus:'Your status',finalScore:'Final score',win:'Win',loss:'Loss',draw:'Draw',attendances:'Attendance',yes:'Confirmed',maybe:'Maybe',no:'Not attending',close:'Close',edit:'Edit',save:'Save',cancel:'Cancel',location:'Location',time:'Time',coach:'Coach',contact:'Contact',age:'Age',birthday:'Date of birth',name:'Name',right:'Right',left:'Left',both:'Both',playerProfile:'Edit player profile',profileSaved:'Profile saved',languageChanged:'Language changed',trainingPlan:'Practice schedule',noPractice:'No practice'}
+      de:{greeting:'Guten Tag',heroTitle:'Bereit fürs<br>nächste Training?',heroSub:'Alles Wichtige für das Team an einem Ort.',route:'Route ansehen',training:'Training',games:'Spiele',statistics:'Statistik',profile:'Profil',profileSub:'Foto und persönliche Daten',passwordChange:'Passwort ändern',passwordSub:'Aktuelles Passwort sicher aktualisieren',approvals:'Freigaben',approvalsSub:'Neue Registrierungen prüfen',teamPlayers:'Team & Spieler',teamPlayersSub:'Spieler und Trainer',accountsRights:'Konten & Rechte',accountsRightsSub:'Benutzer und Rollen verwalten',privacy:'Datenschutz',privacySub:'Sichtbarkeit und Einwilligungen',logout:'Abmelden',logoutSub:'Konto sicher verlassen',dataSource:'Daten',previewSource:'Vorschau mit Daten von',lastUpdated:'Zuletzt automatisch aktualisiert',confirmPractice:'Training bestätigen',cancelPractice:'Bestätigung aufheben',editSeries:'Plan verwalten',inputSchedule:'Eintragen',nextPractice:'Nächstes Training',practiceDetails:'Nächstes Training',cancelAttendance:'Teilnahme stornieren',seasonStats:'Meine Saison',statsCaption:'Training und Spiele auf einen Blick',attendanceRate:'Teilnahmequote',sessions:'Einheiten',minutes:'Minuten',matches:'Spiele',gamePerformance:'Spielstatistik',enterStats:'Eintragen',seasonTotals:'Saisondurchschnitt',selfEntered:'Von Eltern oder Spieler/in eingetragen',points:'Punkte',assists:'Assists',blocks:'Blocks',heightCm:'Größe cm',weightKg:'Gewicht kg',dominantHand:'Wurfhand',language:'Sprache',languageSub:'App-Sprache auswählen',open:'Offen',confirmed:'Bestätigt',trainerConfirmed:'Vom Trainer bestätigt',confirmationOpen:'Bestätigung offen',participate:'Teilnehmen',joined:'Teilnahme zugesagt ✓',details:'Details',agreements:'Zusagen',upcoming:'Kommende Spiele',results:'Letzte Spiele',standings:'Tabelle',rank:'Rang',teamLabel:'Mannschaft',played:'Sp',wins:'S',losses:'N',pointsShort:'Pkt',baskets:'Körbe',seasonTable:'Aktuelle Saisonwertung',registrationOpen:'Anmeldung offen',source:'Quelle',gameInfo:'Spielinfo',noResponse:'Noch keine Rückmeldung',yourStatus:'Dein Status',finalScore:'Endstand',win:'Sieg',loss:'Niederlage',draw:'Unentschieden',attendances:'Teilnahmen',yes:'Zugesagt',maybe:'Vielleicht',no:'Abgesagt',close:'Schließen',edit:'Bearbeiten',save:'Speichern',cancel:'Abbrechen',location:'Ort',time:'Zeit',coach:'Trainer',contact:'Kontakt',age:'Alter',birthday:'Geburtsdatum',name:'Name',right:'Rechts',left:'Links',both:'Beide',playerProfile:'Spielerprofil bearbeiten',profileSaved:'Profil gespeichert',languageChanged:'Sprache geändert',trainingPlan:'Training',noPractice:'Trainingspause'},
+      en:{greeting:'Hello',heroTitle:'Ready for the<br>next practice?',heroSub:'Everything the team needs in one place.',route:'Open route',training:'Practice',games:'Games',statistics:'Statistics',profile:'Profile',profileSub:'Photo and personal information',passwordChange:'Change password',passwordSub:'Securely update your current password',approvals:'Approvals',approvalsSub:'Review new registrations',teamPlayers:'Team & players',teamPlayersSub:'Players and coaches',accountsRights:'Accounts & permissions',accountsRightsSub:'Manage users and roles',privacy:'Privacy',privacySub:'Visibility and consent settings',logout:'Sign out',logoutSub:'Leave this account securely',dataSource:'Data',previewSource:'Preview using data from',lastUpdated:'Last updated automatically',confirmPractice:'Confirm practice',cancelPractice:'Withdraw confirmation',editSeries:'Manage schedule',inputSchedule:'Input',nextPractice:'Next practice',practiceDetails:'Next practice',cancelAttendance:'Cancel attendance',seasonStats:'My season',statsCaption:'Practice and games at a glance',attendanceRate:'Attendance rate',sessions:'Sessions',minutes:'Minutes',matches:'Games',gamePerformance:'Game statistics',enterStats:'Add data',seasonTotals:'Season averages',selfEntered:'Entered by parent or player',points:'Points',assists:'Assists',blocks:'Blocks',heightCm:'Height cm',weightKg:'Weight kg',dominantHand:'Dominant hand',language:'Language',languageSub:'Select app language',open:'Open',confirmed:'Confirmed',trainerConfirmed:'Confirmed by coach',confirmationOpen:'Awaiting confirmation',participate:'Join',joined:'Attendance confirmed ✓',details:'Details',agreements:'confirmed',upcoming:'Upcoming games',results:'Recent games',standings:'Standings',rank:'Rank',teamLabel:'Team',played:'GP',wins:'W',losses:'L',pointsShort:'Pts',baskets:'Diff',seasonTable:'Current season standings',registrationOpen:'Registration open',source:'Source',gameInfo:'Game info',noResponse:'No response yet',yourStatus:'Your status',finalScore:'Final score',win:'Win',loss:'Loss',draw:'Draw',attendances:'Attendance',yes:'Confirmed',maybe:'Maybe',no:'Not attending',close:'Close',edit:'Edit',save:'Save',cancel:'Cancel',location:'Location',time:'Time',coach:'Coach',contact:'Contact',age:'Age',birthday:'Date of birth',name:'Name',right:'Right',left:'Left',both:'Both',playerProfile:'Edit player profile',profileSaved:'Profile saved',languageChanged:'Language changed',trainingPlan:'Practice',noPractice:'No practice'}
     };
     I18N.de.teamPlayersSub='Spieler und Trainer';
     I18N.en.teamPlayersSub='Players and coaches';
@@ -1072,7 +1085,7 @@ function courtBall(){
  const img=document.querySelector('#quickAction .quick-ball')
  if(!img)return
  if(!courtPic.naturalWidth){courtPic.onload=courtBall;return}
- const color=['101720','D14C1C','B1EC42','E9AD10','FF58A0','FDB927'][courtIndex]
+ const color=['76C3FB','D14C1C','B1EC42','101720','FF58A0','FDB927'][courtIndex]
  if(img.dataset.color===color)return
  const c=document.createElement('canvas');c.width=c.height=256
  const ctx=c.getContext('2d');ctx.drawImage(courtPic,0,0,256,256)
@@ -1121,7 +1134,7 @@ function courtInit(){
 function courtWho(x){return (String(x.trainer||'').trim().match(/^(mia|iman)(?=$|[\s._-])/i)||[''])[0].toLowerCase()}
 function courtCoach(x){
  const who=courtWho(x)
- return `<span class="cw-coach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7h11v4l-7 2a6 6 0 1 1-6-6"/><circle cx="8" cy="13" r="1.6"/></svg>${who?'<strong>'+(who==='mia'?'Mia':'Iman')+'</strong><i class="cw-mini '+who+'"></i>':trainerAvatarMarkup(x)}</span>`
+ return `<span class="cw-coach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7h11v4l-7 2a6 6 0 1 1-6-6"/><circle cx="8" cy="13" r="1.6"/></svg>${who?'<strong>'+(who==='mia'?'Mia':'Iman')+'</strong><span class="hs-coach-mini">'+smallAvatar(x.trainerAvatar,who,'')+'</span>':trainerAvatarMarkup(x)}</span>`
 }
 function courtSession(x,v,past,confirmed){
  const en=APP_STATE.language==='en',locale=en?'en-GB':'de-DE',date=new Date(x.date+'T12:00:00'),hall=trainingHall(x.venue),who=courtWho(x)
@@ -1276,6 +1289,21 @@ function render(){courtInit();
     const escapeHtml=value=>String(value??'').replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
     const profileInitials=()=>String(APP_STATE.profile.name||APP_STATE.accountName||'AG').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
     const avatarImage=()=>APP_STATE.profile.avatar||'';
+    function smallAvatar(url,coach,initials){
+      const src=String(url||'');
+      if(/^(https?:\/\/|data:image\/(?:png|jpeg|webp|gif);base64,)/i.test(src))
+        return '<img class="hs-user-avatar" src="'+escapeHtml(src)+'" alt="">';
+      return coach?'<span class="hs-navy-avatar hs-'+coach+'"></span>':escapeHtml(initials);
+    }
+    function directoryAvatar(p){
+      const coach=p.kind==='trainer'?courtWho({trainer:p.name}):'';
+      const rows=p.kind==='trainer'?APP_STATE.sessions:[]; 
+      const norm=s=>String(s||'').trim().toLowerCase();
+      const trainer=rows.find(s=>norm(s.trainer)===norm(p.name)&&s.trainerAvatar);
+      const playerId=p.player_id||(p.kind==='player'?p.id:null);
+      const player=playerId?[...APP_STATE.trainingRsvps,...APP_STATE.gameAttendees].find(s=>String(s.player_id)===String(playerId)&&s.avatar_url):null;
+      return smallAvatar(p.avatar_url||p.avatar||(p.kind==='trainer'&&norm(p.name)===norm(APP_STATE.accountName)?avatarImage():'')||trainer?.trainerAvatar||(String(APP_STATE.currentPlayerId)===String(playerId)&&playerId?avatarImage():'')||player?.avatar_url,coach,accountInitials(p.name));
+    }
     const faceMarkup=(initials,useProfile=false)=>`<span class="face">${useProfile&&avatarImage()?`<img alt="${escapeHtml(APP_STATE.profile.name)}" src="${avatarImage()}">`:escapeHtml(initials)}</span>`;
     // V99: preserve PostgreSQL microseconds (Date.parse alone truncates to ms).
     function orderTrainingRows(directory,attendance){
@@ -1308,7 +1336,7 @@ function render(){courtInit();
     const attendeeAvatar=row=>row.avatar_url||(String(row.player_id)===String(APP_STATE.currentPlayerId)?avatarImage():'');
     function trainerAvatarMarkup(session){const name=String(session.trainer||'–').trim(),initials=name==='–'?'?':name.split(/\s+/).filter(Boolean).map(part=>part[0]).join('').slice(0,2).toUpperCase(),image=session.trainerAvatar?`<img src="${safeImageUrl(session.trainerAvatar)}" alt="">`:escapeHtml(initials);return `<span class="trainer-avatar" aria-hidden="true">${image}</span><span>${escapeHtml(name)}</span>`}
     const attendeeFace=row=>{const avatar=attendeeAvatar(row),idArg=JSON.stringify(String(row.player_id));return `<button type="button" class="face face-button" onclick='event.stopPropagation();openPlayerCard(${idArg})' aria-label="${escapeHtml(row.first_name||'Spielerprofil')}">${avatar?`<img alt="${escapeHtml(row.first_name||'')}" src="${safeImageUrl(avatar)}">`:escapeHtml(attendeeInitials(row))}</button>`};
-    function renderProfileAvatar(){const avatar=avatarImage();$('#profileAvatar').innerHTML=avatar?`<img alt="${escapeHtml(APP_STATE.profile.name)}" src="${avatar}">`:profileInitials()}
+    function renderProfileAvatar(){const coach=APP_STATE.role==='trainer'?courtWho({trainer:APP_STATE.accountName}):'';$('#profileAvatar').innerHTML=smallAvatar(avatarImage(),coach,profileInitials())}
     function safeHttpUrl(value){try{const url=new URL(value);return ['https:','http:'].includes(url.protocol)?url.href:KORBFIEBER_TEAM_URL}catch{return KORBFIEBER_TEAM_URL}}
     function safeImageUrl(value){return String(value||'').startsWith('data:image/')?value:safeHttpUrl(value)}
     const copyIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>';
@@ -2562,11 +2590,11 @@ function hsForm(sign,game=''){
       const submit=e.currentTarget.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent='Anmeldung…';
       const {data,error}=await db.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value});
       if(error){toast(error.message==='Invalid login credentials'?'E-Mail oder Passwort ist nicht korrekt':error.message);submit.disabled=false;submit.textContent='Anmelden';return}
-      const {data:profile,error:profileError}=await db.from('profiles').select('display_name, role, approval_status').eq('id',data.user.id).single();
+      const {data:profile,error:profileError}=await db.from('profiles').select('display_name, role, approval_status, avatar_url').eq('id',data.user.id).single();
       if(profileError){await db.auth.signOut();toast('Für dieses Konto fehlt noch ein Profil');submit.disabled=false;submit.textContent='Anmelden';return}
       if(profile.approval_status!=='approved'){submit.disabled=false;submit.textContent='Anmelden';await showPendingApproval();return}
       resetPersonalState(profile.display_name||'');APP_STATE.userId=data.user.id;APP_STATE.currentEmail=data.user.email||'';APP_STATE.gamesLoaded=false;
-      setRole(profile.role,profile.display_name);void pushAccountReady();await loadPlayerProfile();await loadTrainings(true);await refreshApprovalBadge();subscribeTrainings();subscribeGames();openPushStartLink();submit.disabled=false;submit.textContent='Anmelden';
+      setRole(profile.role,profile.display_name);void pushAccountReady();await loadPlayerProfile(profile.avatar_url);await loadTrainings(true);await refreshApprovalBadge();subscribeTrainings();subscribeGames();openPushStartLink();submit.disabled=false;submit.textContent='Anmelden';
     };
     $('#batchEdit').onclick=()=>openTrainingManagement();
     $('#modalOverlay').onclick=e=>{if(e.target.id==='modalOverlay')closeModal()};$('#addGameStats').onclick=()=>openStatsEditor();document.addEventListener('click',event=>{const button=event.target.closest('[data-copy-address]');if(button){event.preventDefault();event.stopPropagation();copyAddress(button.dataset.copyAddress)}});
@@ -2646,8 +2674,17 @@ function hsForm(sign,game=''){
         const {data,error}=await db.rpc('hoop_directory_mode',{action_name:'directory'});
         if(!box.isConnected||user!==APP_STATE.userId)return;
         if(error||!Array.isArray(data))throw Error();
-        box.innerHTML=data.map(p=>`<article class="account-card"><div class="account-line">
-          <div class="account-avatar">${escapeHtml(accountInitials(p.name))}</div>
+        const members=await Promise.all(data.map(async p=>{
+          if(p.kind!=='player'||p.avatar_url||p.avatar||!p.player_id)return p;
+          try{
+            const photo=await db.rpc('get_player_profile_for_viewer',{target_player_id:p.player_id});
+            const player=Array.isArray(photo.data)?photo.data[0]:photo.data;
+            return !photo.error&&player?.avatar_url?{...p,avatar_url:player.avatar_url}:p;
+          }catch{return p}
+        }));
+        if(!box.isConnected||user!==APP_STATE.userId)return;
+        box.innerHTML=members.map(p=>`<article class="account-card"><div class="account-line">
+          <div class="account-avatar">${directoryAvatar(p)}</div>
           <div class="account-copy"><div class="account-name">${escapeHtml(p.name)}</div>
           </div>
           <div class="directory-roles">
@@ -2751,23 +2788,24 @@ function hsForm(sign,game=''){
       open(`https://supabase.com/dashboard/project/${ref}/auth/users`,'_blank','noopener');
     }
     $('#logout').onclick=async()=>{quietRequest++;quietValue=null;$('#quietMode').hidden=true;stopGamesSync();closeModal(true);await disconnectPushDevice();if(db)await db.auth.signOut();if(db&&trainingChannel){await db.removeChannel(trainingChannel);trainingChannel=null}APP_STATE.userId=null;pushRefreshUi();APP_STATE.currentEmail='';APP_STATE.accountName='';APP_STATE.role='parent';resetPersonalState();APP_STATE.games=[];APP_STATE.standings=[];APP_STATE.gameRsvps=[];APP_STATE.gameAttendees=[];APP_STATE.trainingRsvps=[];APP_STATE.gamesLoaded=false;APP_STATE.trainingsLoaded=false;$('#app').className='app role-parent';render();$('#loginOverlay').classList.remove('hidden');nav('training')};
-    async function loadPlayerProfile(){
+    async function loadPlayerProfile(accountAvatar){
       if(!db||!APP_STATE.userId)return;
       resetPersonalState(APP_STATE.accountName);
+      APP_STATE.profile.avatar=accountAvatar||'';
       const {data:player,error}=await db.from('players').select('id,first_name,birth_date,height_cm,weight_kg,dominant_hand,contact,avatar_url').eq('owner_id',APP_STATE.userId).limit(1).maybeSingle();
       if(error){render();toast(APP_STATE.language==='en'?'Profile data could not be loaded':'Profildaten konnten nicht geladen werden');return}
-      if(player){APP_STATE.currentPlayerId=player.id;APP_STATE.profile={name:player.first_name||APP_STATE.accountName,birthDate:player.birth_date||'',age:ageFromBirthDate(player.birth_date),height:player.height_cm??null,weight:player.weight_kg??null,hand:({right:'Rechts',left:'Links',both:'Beide'}[player.dominant_hand]||''),contact:player.contact||'',avatar:player.avatar_url||''}}
+      if(player){APP_STATE.currentPlayerId=player.id;APP_STATE.profile={name:player.first_name||APP_STATE.accountName,birthDate:player.birth_date||'',age:ageFromBirthDate(player.birth_date),height:player.height_cm??null,weight:player.weight_kg??null,hand:({right:'Rechts',left:'Links',both:'Beide'}[player.dominant_hand]||''),contact:player.contact||'',avatar:player.avatar_url||accountAvatar||''}}
       render();
     }
     async function loadAuthenticatedUser(){
       const {data}=await db.auth.getSession();if(!data.session)return;
-      const {data:profile,error}=await db.from('profiles').select('display_name, role, approval_status').eq('id',data.session.user.id).single();
+      const {data:profile,error}=await db.from('profiles').select('display_name, role, approval_status, avatar_url').eq('id',data.session.user.id).single();
       if(error){toast('Das Benutzerprofil konnte nicht geladen werden');return}
       if(profile.approval_status!=='approved'){await showPendingApproval();return}
       resetPersonalState(profile.display_name||'');APP_STATE.userId=data.session.user.id;APP_STATE.currentEmail=data.session.user.email||'';APP_STATE.gamesLoaded=false;
       setRole(profile.role,profile.display_name);
       void pushAccountReady();
-      await loadPlayerProfile();
+      await loadPlayerProfile(profile.avatar_url);
       await loadTrainings(true);
       await loadGames(true);
       renderCalendar();
