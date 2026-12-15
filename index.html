@@ -549,8 +549,8 @@ html[data-t] .status-switch.on{color:white}
 #modal .secondary{background:var(--soft);color:var(--brand);border-color:transparent;box-shadow:none}
 #modal .primary:not(:disabled){background:var(--action);color:var(--label);box-shadow:none}
 #app .navitem:not(.active):not(.navplus),#app :is(.attend,.setting-sub,.day:not(.active):not(.game-day):not(.training)){color:var(--muted)}
-#app :is(.day,.month-day).training:not(.active){color:var(--brand);background:var(--soft)}
-#app :is(.day,.month-day).active{background:var(--brand);color:var(--onbrand)}
+
+
 #app #screen-games{background:var(--field);color:var(--fg)}
 #gamesMast :is(h1,h2,.games-league,.games-tab:not(.active)){color:var(--fg)}
 #gamesMast .games-tabs{background:color-mix(in srgb,var(--fg) 14%,transparent)}
@@ -603,7 +603,118 @@ html[data-t] .status-switch.on{color:white}
 .cw-option[aria-pressed=true]{background:var(--soft);color:var(--brand);border-color:var(--brand)}
 html:is([data-t="2"],[data-t="4"]) :is(input,textarea,select,.person,.game-stat-card,.game-stat-metric,.stat,.field input,.field select,.field textarea,.location,.game-pick,.account-row,.calendar-option,.push-row){background:var(--card);color:var(--ink);border-color:var(--line)}
 html:is([data-t="2"],[data-t="4"]) :is(.danger,.pill.off,.pill.on,.pill.yes,.pill.no){color:#29242b}
-</style></head>
+</style><style id="hoopslot-theme-v115">
+/* Separate calendar event colors from the today marker. */
+#datebar :is(.day,.month-day) {
+  background:transparent;
+  color:var(--ink);
+  box-shadow:none!important;
+}
+#datebar :is(.day,.month-day).training {
+  color:white;
+  opacity:1;
+}
+#datebar :is(.day,.month-day).training::before {
+  background:#244799;
+  background:color-mix(in srgb,var(--brand) 68%,#090c13);
+}
+#datebar :is(.day,.month-day).training-pending:not(.game-day) {
+  color:#141923;
+}
+#datebar :is(.day,.month-day).training-pending::before {
+  background:#dbe7ff;
+  background:color-mix(in srgb,var(--brand) 23%,white);
+}
+#datebar :is(.day,.month-day).game-day {
+  color:white;
+  opacity:1;
+}
+#datebar .day:is(.training,.game-day) :is(span,b){color:inherit}
+#datebar :is(.day,.month-day).active::after {
+  border-bottom-color:#080d17;
+  filter:drop-shadow(0 1px 0 #ffffff9e);
+}
+
+/* Preserve the illustration overflow on Android PWA and narrow browsers. */
+#app #sessionList .session {
+  content-visibility:visible;
+  contain:none;
+  contain-intrinsic-size:none;
+  container-type:normal;
+  overflow:visible;
+}
+#sessionList{container-type:inline-size}
+#sessionList .hall-body,#sessionList .cw-main{overflow:visible}
+#sessionList .cw-art{width:min(59cqw,238px)}
+@container (max-width:367px){
+  #sessionList .cw-main{font-size:12px;min-height:178px;gap:10px}
+  #sessionList .cw-date strong{font-size:19px!important}
+  #sessionList .cw-date b{font-size:46px!important}
+  #sessionList .cw-art{width:59cqw;right:-24px;top:-36px}
+  #sessionList .cw-art.mia{right:-32px}
+  #sessionList .cw-line{gap:4px}
+}
+@container (max-width:317px){
+  #sessionList .cw-main.cw-with{padding-right:35%}
+  #sessionList .cw-line{flex-wrap:wrap}
+  #sessionList .cw-date strong{font-size:16px!important}
+  #sessionList .cw-art{width:55cqw;top:-31px}
+}
+
+/* One theme ground for Training, Statistik and Profil. */
+html[data-t] #app{
+  --page-ground:var(--field);
+  --tile-shade:color-mix(in srgb,var(--field) 65%,#0b1019);
+  --head-shade:color-mix(in srgb,var(--field) 82%,#101722);
+  --ground-text:var(--fg);
+}
+html[data-t] #app:has(:is(#screen-training,#screen-statistics,#screen-profile).active){
+  background:var(--page-ground);
+}
+#app #screen-training .section-head,#app #screen-statistics .section-head{color:var(--ground-text)}
+#app #sessionList .session{
+  --ink:#f7f8ff;
+  --muted:#e1e4ee;
+  --brand:#f2f5ff;
+  --line:#ffffff39;
+  background:var(--tile-shade);
+  color:var(--ink);
+  border-color:var(--line);
+}
+#app #sessionList .session .attend{color:#e1e4ee}
+#app #sessionList .session.locked .attend{background:#ffffff18}
+#app #sessionList .session .secondary{color:#192237}
+#app :is(.stats-dashboard,.profile-card,.signup-hero){background:var(--head-shade,var(--field));color:white}
+#app :is(.stats-dashboard,.profile-card,.signup-hero) :is(h2,.stats-caption,.ring-info,.ring-info span,.ring b,#profileRole,p){color:white}
+#app .signup-fact :is(span,b,.address-line,.detail-edit,.copy-address){color:white!important}
+
+/* Keep logos opaque and above decorative card layers. */
+:is(img.team-logo,img.standings-logo,img.result-row-logo,img.compact-team-logo){
+  position:relative;
+  z-index:2;
+  mix-blend-mode:normal;
+}
+#appHeader.top{
+  --weather-shade:color-mix(in srgb,var(--field,#102a50) 68%,#070b13);
+  background-color:var(--field,#102a50);
+  background-image:linear-gradient(145deg,var(--weather-shade),var(--field,#102a50));
+}
+#appHeader.top[data-weather]{
+  background-image:linear-gradient(180deg,
+    color-mix(in srgb,var(--weather-shade) 66%,transparent),
+    color-mix(in srgb,var(--weather-shade) 49%,transparent) 46%,
+    color-mix(in srgb,var(--weather-shade) 79%,transparent)),
+    var(--home-weather-image,none);
+}
+@media(prefers-reduced-motion:no-preference){
+  .screen.active :is(#hs1heroart,#hs2heroart){
+    transform-box:fill-box;
+    transform-origin:center;
+    animation:cw-roll .72s cubic-bezier(.2,.72,.24,1) both;
+  }
+}
+</style>
+</head>
 <body>
   <div class="app role-parent" id="app">
     <header class="top" id="appHeader">
