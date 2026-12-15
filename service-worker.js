@@ -1,6 +1,15 @@
-const CACHE_NAME = 'hoopslot-pwa-v112-hall-divider';
+const CACHE_NAME = 'hoopslot-pwa-v114-court-assets';
 const PUSH_DEVICE_CACHE = 'hoopslot-push-device-v1';
+const DESIGN_FILES = [
+  "./assets/coaches/mia.webp",
+  "./assets/coaches/iman.webp",
+  "./assets/themes/basketball.webp",
+  "./assets/themes/court-header.svg",
+  "./assets/fonts/barlow.ttf"
+];
+const designURLs = new Set(DESIGN_FILES.map(f=>new URL(f,self.registration.scope).href));
 const APP_SHELL = [
+  ...DESIGN_FILES,
   './',
   './index.html',
   './notifications.js?v=102',
@@ -13,9 +22,9 @@ const APP_SHELL = [
   './assets/hoopslot-app-icon-192.png',
   './assets/hoopslot-app-icon-512.png',
   './assets/hoopslot-app-icon-maskable-512.png',
-  './assets/basketball-admin-v9.png',
-  './assets/basketball-trainer-v9.png',
-  './assets/basketball-parent-v9.png',
+
+
+
   './assets/training-basketball-blue.png',
   './assets/training-hero-background.webp',
   './assets/team-suedwest-baskets.png',
@@ -99,6 +108,26 @@ self.addEventListener('fetch', event => {
 
   // Supabase and other third-party traffic must always bypass the PWA cache.
   if (url.origin !== self.location.origin) return;
+
+if(designURLs.has(url.href)){
+    event.respondWith((async()=>{
+      const store=await caches.open(CACHE_NAME)
+      const controller=new AbortController()
+      const timer=setTimeout(()=>controller.abort(),5000)
+      try{
+        const result=await fetch(request,{cache:'no-cache',signal:controller.signal})
+        if(result.ok && !/text\/html/i.test(result.headers.get('content-type')||'')){
+          clearTimeout(timer)
+          try{await store.put(request,result.clone())}catch{}
+          return result
+        }
+        return await store.match(request)||result
+      }catch{
+        return await store.match(request)||Response.error()
+      }finally{clearTimeout(timer)}
+    })())
+    return
+  }
 
   const networkFirst = request.mode === 'navigate'
     || url.pathname.endsWith('/index.html')
