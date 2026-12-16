@@ -616,14 +616,14 @@ html:is([data-t="2"],[data-t="4"]) :is(.danger,.pill.off,.pill.on,.pill.yes,.pil
 }
 #datebar :is(.day,.month-day).training::before {
   background:#244799;
-  background:color-mix(in srgb,var(--brand) 68%,#090c13);
+  background:color-mix(in srgb,var(--practice-color,var(--brand)) var(--practice-strength,68%),#090c13);
 }
 #datebar :is(.day,.month-day).training-pending:not(.game-day) {
   color:#141923;
 }
 #datebar :is(.day,.month-day).training-pending::before {
   background:#dbe7ff;
-  background:color-mix(in srgb,var(--brand) 23%,white);
+  background:color-mix(in srgb,var(--practice-color,var(--brand)) 23%,white);
 }
 #datebar :is(.day,.month-day).game-day {
   color:white;
@@ -745,7 +745,28 @@ html[data-t="5"] .result-row-score .score-winner{color:#fdb927}
 .hs-navy-avatar.hs-mia{background-image:url("./assets/coaches/mia.webp");background-position:47.24% 0}
 .hs-navy-avatar.hs-iman{background-image:url("./assets/coaches/iman.webp");background-position:46.86% 0}
 .hs-coach-mini{display:inline-block;width:26px;height:26px;flex:0 0 26px;border-radius:50%;overflow:hidden}
-</style></head>
+</style>
+<style id="hoopslot-theme-v119">
+/* Design swatches: field / accent / card. */
+html[data-t="0"] #datebar,html[data-t="1"] #datebar{
+  --practice-color:var(--accent);
+  --practice-strength:60%;
+}
+html[data-t="3"] #datebar :is(.day,.month-day).active::after{border-bottom-color:var(--field)}
+#app #avatarEdit{background:var(--accent);color:var(--onaccent);box-shadow:0 3px 8px #0002}
+html:is([data-t="2"],[data-t="4"]) #app #sessionList .session .secondary{color:var(--action)}
+#screen-games :is(.season-phase-tabs,.league-group-tabs){background:color-mix(in srgb,var(--fg) 14%,transparent)}
+#screen-games :is(.season-phase-tabs,.league-group-tabs)::before{background:var(--card)}
+#screen-games :is(.season-phase-tab,.league-group-tab){color:var(--fg)}
+#screen-games :is(.season-phase-tab,.league-group-tab).active{color:var(--ink)}
+#app #statTabs{background:color-mix(in srgb,var(--accent) 21%,var(--card))}
+#app #statTabs::before{background:var(--accent)}
+#app #statTabs button{color:var(--ink)}
+#app #statTabs button[aria-pressed=true]{color:var(--onaccent)}
+html:is([data-t="2"],[data-t="4"]) #app #statTabs{background:var(--soft)}
+html:is([data-t="2"],[data-t="4"]) #app #statTabs button[aria-pressed=false]{color:var(--accent)}
+</style>
+</head>
 <body>
   <div class="app role-parent" id="app">
     <header class="top" id="appHeader">
