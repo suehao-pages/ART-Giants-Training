@@ -772,7 +772,7 @@ html:is([data-t="2"],[data-t="4"]) #app #statTabs{background:var(--soft)}
 html:is([data-t="2"],[data-t="4"]) #app #statTabs button[aria-pressed=false]{color:var(--accent)}
 
 /* Training card coach lettering */
-#sessionList .cw-date small{font:italic 700 clamp(14px,4.4cqw,19px)/1 Barlow,Impact,sans-serif;text-transform:uppercase;margin-top:3px}
+#sessionList .cw-date small{font-family:inherit;font-style:italic;font-weight:600;font-size:clamp(11px,3.2cqw,14px);line-height:1.1;text-transform:none;margin-top:4px}
 #sessionList .cw-main.cw-with{min-height:49cqw;gap:min(3cqw,12px);padding-right:40%}
 #sessionList .cw-main .cw-art{width:60cqw;top:-10cqw;right:-6.5cqw;z-index:2}
 #sessionList .cw-main .cw-art.mia{right:-8.7cqw}
@@ -781,11 +781,16 @@ html:is([data-t="2"],[data-t="4"]) #app #statTabs button[aria-pressed=false]{col
 .cw-sign span{display:block;font:800 2.6cqw/1.2 Arial,sans-serif;letter-spacing:.49cqw;margin:0 0 .65cqw 1cqw}
 .cw-sign:after{content:'';display:block;height:1.25cqw;margin-top:1cqw;background:linear-gradient(90deg,var(--accent) 70%,transparent 70% 74%,var(--accent) 74% 81%,transparent 81% 85%,var(--accent) 85%);transform:skewX(-28deg)}
 html[data-t="3"] .cw-sign:after{--accent:var(--field)}
-#sessionList .cw-with .cw-date{gap:2cqw}
+#sessionList .cw-with .cw-date{gap:2cqw;margin-top:auto}
+#sessionList .cw-with .cw-date~.cw-line{max-width:90%}
 #sessionList .cw-with .cw-date strong{font-size:min(5.5cqw,23px)!important}
 #sessionList .cw-with .cw-date b{font-size:min(13cqw,54px)!important}
 #sessionList .cw-with .cw-line{font-size:min(3.7cqw,14px);gap:1.4cqw}
 #sessionList .cw-with .cw-line small{font-size:min(3cqw,12px)}
+
+/* Remove exterior corners only, keeping white details inside both badges. */
+img[src$="team-osterather-tv.jpg"]{clip-path:circle(49% at center)}
+img[src$="team-tg-duesseldorf.png"]{clip-path:polygon(29% 1%,71% 1%,74% 8%,81% 15%,88% 19%,94% 21%,94% 61%,92% 70%,87% 78%,80% 84%,50% 99%,20% 84%,13% 78%,8% 70%,6% 61%,6% 21%,12% 19%,19% 15%,26% 8%)}
 </style>
 </head>
 <body>

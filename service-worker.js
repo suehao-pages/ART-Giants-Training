@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoopslot-pwa-v123-coach';
+const CACHE_NAME = 'hoopslot-pwa-v124-training-badges';
 const PUSH_DEVICE_CACHE = 'hoopslot-push-device-v1';
 const DESIGN_FILES = [
   "./assets/coaches/mia.webp",
