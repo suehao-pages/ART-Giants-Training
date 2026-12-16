@@ -781,7 +781,7 @@ html:is([data-t="2"],[data-t="4"]) #app #statTabs button[aria-pressed=false]{col
 .cw-sign span{display:block;font:800 2.6cqw/1.2 Arial,sans-serif;letter-spacing:.49cqw;margin:0 0 .65cqw 1cqw}
 .cw-sign:after{content:'';display:block;height:1.25cqw;margin-top:1cqw;background:linear-gradient(90deg,var(--accent) 70%,transparent 70% 74%,var(--accent) 74% 81%,transparent 81% 85%,var(--accent) 85%);transform:skewX(-28deg)}
 html[data-t="3"] .cw-sign:after{--accent:var(--field)}
-#sessionList .cw-with .cw-date{gap:2cqw;margin-top:auto}
+#sessionList .cw-with .cw-date{gap:2cqw;margin-block:auto}
 #sessionList .cw-with .cw-date~.cw-line{max-width:90%}
 #sessionList .cw-with .cw-date strong{font-size:min(5.5cqw,23px)!important}
 #sessionList .cw-with .cw-date b{font-size:min(13cqw,54px)!important}
@@ -791,6 +791,10 @@ html[data-t="3"] .cw-sign:after{--accent:var(--field)}
 /* Remove exterior corners only, keeping white details inside both badges. */
 img[src$="team-osterather-tv.jpg"]{clip-path:circle(49% at center)}
 img[src$="team-tg-duesseldorf.png"]{clip-path:polygon(29% 1%,71% 1%,74% 8%,81% 15%,88% 19%,94% 21%,94% 61%,92% 70%,87% 78%,80% 84%,50% 99%,20% 84%,13% 78%,8% 70%,6% 61%,6% 21%,12% 19%,19% 15%,26% 8%)}
+
+#sessionList .cw-main .cw-sweep{position:absolute;inset:0;clip-path:inset(-16px round 19px);pointer-events:none}
+#sessionList .cw-sweep .cw-fan{position:absolute;inset:0;transform-origin:3% 54%}
+#sessionList .cw-main .cw-art{transform-origin:center bottom}
 </style>
 </head>
 <body>
@@ -1198,7 +1202,7 @@ function courtSession(x,v,past,confirmed){
  <div class="cw-date"><b>${date.getDate()}.</b><div><strong>${date.toLocaleDateString(locale,{weekday:'long'})}</strong><small>${date.toLocaleDateString(locale,{month:'long'})}</small></div></div>
  <div class="cw-line"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>${escapeHtml(x.time)} <small>· ${Math.round((endDateTime(x)-startDateTime(x))/60000)}min.</small></div>
  <div class="cw-line"><svg viewBox="0 0 24 24"><path d="M12 22S4 14 4 9a8 8 0 0 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="2.6"/></svg>${escapeHtml(x.venue)} · ${escapeHtml(venue)}</div>
- ${who?'<div class="cw-sign '+who+'"><span>Coach</span>'+who+'</div><div class="cw-art '+who+'" aria-hidden="true"></div>':'<strong class="cw-coach">'+escapeHtml(x.trainer||'–')+'</strong>'}</div>`
+ ${who?'<div class="cw-sweep"><div class="cw-fan"><div class="cw-sign '+who+'"><span>Coach</span>'+who+'</div></div></div><div class="cw-art '+who+'" aria-hidden="true"></div>':'<strong class="cw-coach">'+escapeHtml(x.trainer||'–')+'</strong>'}</div>`
 }
 
 ;for(const [person,side] of [["mia",0],["iman",2]])(function jerseys(person,side){
@@ -2950,5 +2954,36 @@ function hsForm(sign,game=''){
       });
     }
   </script>
+
+<script>
+(function coachEntrance(){
+ const screen=document.getElementById('screen-training'),list=document.getElementById('sessionList')
+ let started=null
+ function update(){
+  if(!screen.classList.contains('active')){started=null;for(const a of list.getAnimations({subtree:true}))if(a.id==="coach-entry")a.cancel();return}
+  if(!list.querySelector('.cw-sign')||!list.getClientRects().length)return
+  const now=document.timeline.currentTime
+  if(now==null){requestAnimationFrame(update);return}
+  // Preserve the entry timeline if a sync replaces cards during the reveal.
+  if(started===null)started=now
+  if(now-started>=780||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  for(const node of list.querySelectorAll('.cw-fan,.cw-art')){
+   if(node.getAnimations().some(a=>a.id==='coach-entry'))continue
+   const sign=node.classList.contains('cw-fan')
+   const motion=node.animate(sign?[
+     {transform:'rotate(-65deg)'},
+     {transform:'rotate(0deg)'}
+   ]:[{transform:'scaleY(0)'},{transform:'scaleY(1)'}],
+   {id:'coach-entry',duration:sign?690:610,delay:sign?0:170,fill:'backwards',easing:'cubic-bezier(.22,.74,.24,1)'})
+   motion.startTime=started
+  }
+ }
+ const observer=new MutationObserver(update)
+ observer.observe(screen,{attributes:true,attributeFilter:['class']})
+ observer.observe(list,{childList:true})
+ observer.observe(document.getElementById('app'),{attributes:true,attributeFilter:['class','style']})
+ update()
+})()
+</script>
 </body>
 </html>
