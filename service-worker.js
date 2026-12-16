@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoopslot-pwa-v119-theme-controls';
+const CACHE_NAME = 'hoopslot-pwa-v120-ball-colors';
 const PUSH_DEVICE_CACHE = 'hoopslot-push-device-v1';
 const DESIGN_FILES = [
   "./assets/coaches/mia.webp",

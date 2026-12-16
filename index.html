@@ -1105,12 +1105,20 @@ function courtBall(){
  const img=document.querySelector('#quickAction .quick-ball')
  if(!img)return
  if(!courtPic.naturalWidth){courtPic.onload=courtBall;return}
- const color=['76C3FB','D14C1C','B1EC42','101720','FF58A0','FDB927'][courtIndex]
+ const theme=getComputedStyle(document.documentElement)
+ const fill=theme.getPropertyValue('--action').trim(),line=theme.getPropertyValue('--label').trim()
+ if(!fill||!line)return
+ const color=fill+'|'+line
  if(img.dataset.color===color)return
  const c=document.createElement('canvas');c.width=c.height=256
  const ctx=c.getContext('2d');ctx.drawImage(courtPic,0,0,256,256)
- const frame=ctx.getImageData(0,0,256,256),a=frame.data,rgb=color.match(/../g).map(h=>parseInt(h,16))
- for(let i=0;i<a.length;i+=4){const l=a[i];for(let k=0;k<3;k++)a[i+k]=l+rgb[k]*(1-l/255)}
+ const frame=ctx.getImageData(0,0,256,256),a=frame.data
+ const rgb=hex=>hex.slice(1).match(/../g).map(h=>parseInt(h,16))
+ const base=rgb(fill),seam=rgb(line)
+ for(let i=0;i<a.length;i+=4){
+   const mix=a[i]/255
+   for(let k=0;k<3;k++)a[i+k]=base[k]+(seam[k]-base[k])*mix
+ }
  ctx.putImageData(frame,0,0);img.src=c.toDataURL();img.dataset.color=color
 }
 function courtApply(i){
