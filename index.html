@@ -2962,6 +2962,7 @@ function hsForm(sign,game=''){
 
 <script>
 (function coachEntrance(){
+ const entryDuration=1320
  const screen=document.getElementById('screen-training'),list=document.getElementById('sessionList')
  let started=null
  function update(){
@@ -2973,8 +2974,8 @@ function hsForm(sign,game=''){
   if(started===null)started=now
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
   for(const [index,card] of list.querySelectorAll('.cw-with').entries()){
-   const offset=index*600
-   if(now-started>=offset+1320)continue
+   const offset=index*entryDuration
+   if(now-started>=offset+entryDuration)continue
    for(const node of card.querySelectorAll('.cw-fan,.cw-art')){
    if(node.getAnimations().some(a=>a.id==='coach-entry'))continue
    const fan=node.classList.contains('cw-fan')
@@ -2987,7 +2988,7 @@ function hsForm(sign,game=''){
     {transform:'translateX(110%)'},
     {transform:'translateX(0)'}
    ]
-   const motion=node.animate(frames,{id:'coach-entry',duration:fan?1320-delay:500,delay:offset+delay,fill:'backwards',easing:fan?'linear':'cubic-bezier(.19,.75,.29,1)'})
+   const motion=node.animate(frames,{id:'coach-entry',duration:fan?entryDuration-delay:500,delay:offset+delay,fill:'backwards',easing:fan?'linear':'cubic-bezier(.19,.75,.29,1)'})
    motion.startTime=started
    }
   }
