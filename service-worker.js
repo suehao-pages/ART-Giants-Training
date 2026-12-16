@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoopslot-pwa-v126-coach-fan';
+const CACHE_NAME = 'hoopslot-pwa-v127-stagger';
 const PUSH_DEVICE_CACHE = 'hoopslot-push-device-v1';
 const DESIGN_FILES = [
   "./assets/coaches/mia.webp",

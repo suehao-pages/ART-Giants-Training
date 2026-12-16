@@ -2971,8 +2971,11 @@ function hsForm(sign,game=''){
   if(now==null){requestAnimationFrame(update);return}
   // Preserve the entry timeline if a sync replaces cards during the reveal.
   if(started===null)started=now
-  if(now-started>=1320||matchMedia('(prefers-reduced-motion: reduce)').matches)return
-  for(const node of list.querySelectorAll('.cw-fan,.cw-art')){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  for(const [index,card] of list.querySelectorAll('.cw-with').entries()){
+   const offset=index*600
+   if(now-started>=offset+1320)continue
+   for(const node of card.querySelectorAll('.cw-fan,.cw-art')){
    if(node.getAnimations().some(a=>a.id==='coach-entry'))continue
    const fan=node.classList.contains('cw-fan')
    const delay=fan?(node.classList.contains('fan-line')?500:node.classList.contains('fan-name')?620:740):0
@@ -2984,8 +2987,9 @@ function hsForm(sign,game=''){
     {transform:'translateX(110%)'},
     {transform:'translateX(0)'}
    ]
-   const motion=node.animate(frames,{id:'coach-entry',duration:fan?1320-delay:500,delay,fill:'backwards',easing:fan?'linear':'cubic-bezier(.19,.75,.29,1)'})
+   const motion=node.animate(frames,{id:'coach-entry',duration:fan?1320-delay:500,delay:offset+delay,fill:'backwards',easing:fan?'linear':'cubic-bezier(.19,.75,.29,1)'})
    motion.startTime=started
+   }
   }
  }
  const observer=new MutationObserver(update)
