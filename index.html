@@ -754,6 +754,9 @@ html[data-t="0"] #datebar,html[data-t="1"] #datebar{
 }
 html[data-t="3"] #datebar :is(.day,.month-day).active::after{border-bottom-color:var(--field)}
 #app #avatarEdit{background:var(--accent);color:var(--onaccent);box-shadow:0 3px 8px #0002}
+html:is([data-t="2"],[data-t="4"]) #app #sessionList .session{background:var(--card)}
+html:is([data-t="2"],[data-t="4"]) :is(.navplus,.training-shot-shadow){--court-shadow:rgba(0,0,0,.9)}
+html:is([data-t="2"],[data-t="4"]) .navplus::after, html:is([data-t="2"],[data-t="4"]) .training-shot-shadow{background:var(--court-shadow)}
 html:is([data-t="2"],[data-t="4"]) #app .attendance-inline .face{color:var(--label)}
 html:is([data-t="2"],[data-t="4"]) #app #sessionList .session .cw-date b{color:var(--accent)}
 html:is([data-t="2"],[data-t="4"]) #app #sessionList .session .secondary{color:var(--action)}
