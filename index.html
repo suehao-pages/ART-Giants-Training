@@ -795,6 +795,11 @@ img[src$="team-tg-duesseldorf.png"]{clip-path:polygon(29% 1%,71% 1%,74% 8%,81% 1
 #sessionList .cw-main .cw-sweep{position:absolute;inset:0;clip-path:inset(-16px round 19px);pointer-events:none}
 #sessionList .cw-sweep .cw-fan{position:absolute;inset:0;transform-origin:3% 54%}
 #sessionList .cw-main .cw-art{transform-origin:center bottom}
+
+#sessionList .cw-main .cw-slide{position:absolute;inset:0;z-index:2;pointer-events:none;clip-path:inset(-12cqw -16px 0 0)}
+.cw-fan:not(.fan-name) .cw-sign{visibility:hidden}
+.cw-fan:not(.fan-title) .cw-sign span,.cw-fan:not(.fan-line) .cw-sign:after{visibility:hidden}
+.cw-fan.fan-title .cw-sign span,.cw-fan.fan-line .cw-sign:after{visibility:visible}
 </style>
 </head>
 <body>
@@ -1202,7 +1207,7 @@ function courtSession(x,v,past,confirmed){
  <div class="cw-date"><b>${date.getDate()}.</b><div><strong>${date.toLocaleDateString(locale,{weekday:'long'})}</strong><small>${date.toLocaleDateString(locale,{month:'long'})}</small></div></div>
  <div class="cw-line"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>${escapeHtml(x.time)} <small>· ${Math.round((endDateTime(x)-startDateTime(x))/60000)}min.</small></div>
  <div class="cw-line"><svg viewBox="0 0 24 24"><path d="M12 22S4 14 4 9a8 8 0 0 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="2.6"/></svg>${escapeHtml(x.venue)} · ${escapeHtml(venue)}</div>
- ${who?'<div class="cw-sweep"><div class="cw-fan"><div class="cw-sign '+who+'"><span>Coach</span>'+who+'</div></div></div><div class="cw-art '+who+'" aria-hidden="true"></div>':'<strong class="cw-coach">'+escapeHtml(x.trainer||'–')+'</strong>'}</div>`
+ ${who?'<div class="cw-sweep" role="img" aria-label="Coach '+(who==='mia'?'Mia':'Iman')+'">'+['line','name','title'].map(part=>'<div class="cw-fan fan-'+part+'" aria-hidden="true"><div class="cw-sign '+who+'"><span>Coach</span>'+who+'</div></div>').join('')+'</div><div class="cw-slide" aria-hidden="true"><div class="cw-art '+who+'"></div></div>':'<strong class="cw-coach">'+escapeHtml(x.trainer||'–')+'</strong>'}</div>`
 }
 
 ;for(const [person,side] of [["mia",0],["iman",2]])(function jerseys(person,side){
@@ -2966,15 +2971,20 @@ function hsForm(sign,game=''){
   if(now==null){requestAnimationFrame(update);return}
   // Preserve the entry timeline if a sync replaces cards during the reveal.
   if(started===null)started=now
-  if(now-started>=780||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  if(now-started>=1320||matchMedia('(prefers-reduced-motion: reduce)').matches)return
   for(const node of list.querySelectorAll('.cw-fan,.cw-art')){
    if(node.getAnimations().some(a=>a.id==='coach-entry'))continue
-   const sign=node.classList.contains('cw-fan')
-   const motion=node.animate(sign?[
-     {transform:'rotate(-65deg)'},
-     {transform:'rotate(0deg)'}
-   ]:[{transform:'scaleY(0)'},{transform:'scaleY(1)'}],
-   {id:'coach-entry',duration:sign?690:610,delay:sign?0:170,fill:'backwards',easing:'cubic-bezier(.22,.74,.24,1)'})
+   const fan=node.classList.contains('cw-fan')
+   const delay=fan?(node.classList.contains('fan-line')?500:node.classList.contains('fan-name')?620:740):0
+   const frames=fan?[
+    {transform:'rotate(-70deg)',easing:'cubic-bezier(.22,.62,.27,1)'},
+    {transform:'rotate(.85deg)',offset:1-155/(1320-delay),easing:'ease-in-out'},
+    {transform:'rotate(0deg)'}
+   ]:[
+    {transform:'translateX(110%)'},
+    {transform:'translateX(0)'}
+   ]
+   const motion=node.animate(frames,{id:'coach-entry',duration:fan?1320-delay:500,delay,fill:'backwards',easing:fan?'linear':'cubic-bezier(.19,.75,.29,1)'})
    motion.startTime=started
   }
  }
