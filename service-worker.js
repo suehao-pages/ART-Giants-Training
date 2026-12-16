@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoopslot-pwa-v122-card-shadow';
+const CACHE_NAME = 'hoopslot-pwa-v123-coach';
 const PUSH_DEVICE_CACHE = 'hoopslot-push-device-v1';
 const DESIGN_FILES = [
   "./assets/coaches/mia.webp",

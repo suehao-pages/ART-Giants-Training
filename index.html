@@ -770,6 +770,22 @@ html:is([data-t="2"],[data-t="4"]) #app #sessionList .session .secondary{color:v
 #app #statTabs button[aria-pressed=true]{color:var(--onaccent)}
 html:is([data-t="2"],[data-t="4"]) #app #statTabs{background:var(--soft)}
 html:is([data-t="2"],[data-t="4"]) #app #statTabs button[aria-pressed=false]{color:var(--accent)}
+
+/* Training card coach lettering */
+#sessionList .cw-date small{font:italic 700 clamp(14px,4.4cqw,19px)/1 Barlow,Impact,sans-serif;text-transform:uppercase;margin-top:3px}
+#sessionList .cw-main.cw-with{min-height:49cqw;gap:min(3cqw,12px);padding-right:40%}
+#sessionList .cw-main .cw-art{width:60cqw;top:-10cqw;right:-6.5cqw;z-index:2}
+#sessionList .cw-main .cw-art.mia{right:-8.7cqw}
+#sessionList .cw-main .cw-sign{position:absolute;top:3.25cqw;right:33.7cqw;transform:rotate(-10deg) skewX(-5deg);font:italic 700 17.4cqw/.87 Barlow,Impact,sans-serif;letter-spacing:-.6cqw;text-transform:uppercase;color:var(--ink);pointer-events:none}
+#sessionList .cw-main .cw-sign.iman{font-size:14.1cqw;right:30.5cqw}
+.cw-sign span{display:block;font:800 2.6cqw/1.2 Arial,sans-serif;letter-spacing:.49cqw;margin:0 0 .65cqw 1cqw}
+.cw-sign:after{content:'';display:block;height:1.25cqw;margin-top:1cqw;background:linear-gradient(90deg,var(--accent) 70%,transparent 70% 74%,var(--accent) 74% 81%,transparent 81% 85%,var(--accent) 85%);transform:skewX(-28deg)}
+html[data-t="3"] .cw-sign:after{--accent:var(--field)}
+#sessionList .cw-with .cw-date{gap:2cqw}
+#sessionList .cw-with .cw-date strong{font-size:min(5.5cqw,23px)!important}
+#sessionList .cw-with .cw-date b{font-size:min(13cqw,54px)!important}
+#sessionList .cw-with .cw-line{font-size:min(3.7cqw,14px);gap:1.4cqw}
+#sessionList .cw-with .cw-line small{font-size:min(3cqw,12px)}
 </style>
 </head>
 <body>
@@ -1175,9 +1191,9 @@ function courtSession(x,v,past,confirmed){
  return `<div class="cw-main ${who?'cw-with':''}">
  ${past?'<span class="pill off">'+(en?'Closed':'Geschlossen')+'</span>':statusSwitchMarkup(confirmed,'',confirmed?t('confirmed'):t('confirmationOpen'))}
  <div class="cw-date"><b>${date.getDate()}.</b><div><strong>${date.toLocaleDateString(locale,{weekday:'long'})}</strong><small>${date.toLocaleDateString(locale,{month:'long'})}</small></div></div>
- <div class="cw-line"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>${escapeHtml(x.time)} <small>· ${Math.round((endDateTime(x)-startDateTime(x))/60000)} ${t('minutes')}</small></div>
+ <div class="cw-line"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>${escapeHtml(x.time)} <small>· ${Math.round((endDateTime(x)-startDateTime(x))/60000)}min.</small></div>
  <div class="cw-line"><svg viewBox="0 0 24 24"><path d="M12 22S4 14 4 9a8 8 0 0 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="2.6"/></svg>${escapeHtml(x.venue)} · ${escapeHtml(venue)}</div>
- ${courtCoach(x)}${who?'<div class="cw-art '+who+'" aria-hidden="true"></div>':''}</div>`
+ ${who?'<div class="cw-sign '+who+'"><span>Coach</span>'+who+'</div><div class="cw-art '+who+'" aria-hidden="true"></div>':'<strong class="cw-coach">'+escapeHtml(x.trainer||'–')+'</strong>'}</div>`
 }
 
 ;for(const [person,side] of [["mia",0],["iman",2]])(function jerseys(person,side){
