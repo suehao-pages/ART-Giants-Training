@@ -1,8 +1,10 @@
-const CACHE_NAME = 'hoopslot-pwa-v130-standings-rank';
+const CACHE_NAME = 'hoopslot-pwa-v131-coach-dialogue';
 const PUSH_DEVICE_CACHE = 'hoopslot-push-device-v1';
 const DESIGN_FILES = [
   "./assets/coaches/mia.webp",
   "./assets/coaches/iman.webp",
+  "./assets/coaches/mia-rest.webp",
+  "./assets/coaches/iman-rest.webp",
   "./assets/themes/basketball.webp",
   "./assets/themes/court-header.svg",
   "./assets/fonts/barlow.ttf"
