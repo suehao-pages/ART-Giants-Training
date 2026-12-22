@@ -1,0 +1,21 @@
+HoopSlot V133 — Academy Beta UI 与统一权限修订（基于已验证的 V132 正式线上文件）
+
+更新顺序
+1. 在 HoopSlot 原 Supabase 项目执行 01_supabase_v133_cash_permissions.sql。
+   该 SQL 仅修改原队伍资金管理权限的后台判断，将此前隐含拥有管理权限的已批准 Admin/Trainer 一次性登记为原有权限，保留他们现有的财务操作能力；不修改任何财务流水、账户角色、训练、报名等数据。已核对当前线上函数版本，版本不匹配时 SQL 会停止；不建议绕过检查。可重复执行，不会恢复已撤销的权限。
+   Testzugang 继续使用 V132 已有独立测试资格表，不需重复执行 V132 SQL。
+2. 在 GitHub 仓库根目录仅替换 index.html 和 service-worker.js。
+3. 在原 assets/academy/ 路径内仅覆盖 academy.mjs。
+   不需重新上传 WASM、模型或其他 Academy 文件，更不能删除已有资源。
+4. GitHub Pages 部署完毕后，手机关闭并重新打开 PWA 或刷新。
+
+变更
+- 已获 Testzugang 的账号首页显示等宽 Training / Academy 切换，和 Spiele 分段按钮相近，使用原 Training 的 Barlow 斜体大标题。默认 Training。普通账号原界面不变。
+- Admin 的 Konten & Rechte 标题下只显示账户总数，所有账户具独立 Kassenverwaltung 和 Testzugang 两个 ON/OFF 开关。Testzugang 不限于 Academy；以后可作为新功能的统一标记。Trainer 和家长不显示其他账户的这两个权限开关；服务器仅允许已批准 Admin 管理授权。待批准账号可以提前设置，正式批准后生效。账号原角色不变。Admin/Trainer 原有管理队伍物资清单能力保留；Kassenverwaltung 实际控制资金录入、撤销、查看凭证等。
+- Academy 课程进入后打开全屏摄像头界面，进度、XP、可折叠指导、提示、开始及暂停和返回按钮均浮在取景区域。退出或页面隐藏后停止摄像头。视频/骨骼层以相同的比例适配屏幕，避免裁切学习者身体；设备长宽比不同时可能保留边缘留黑。
+- 动作识别规则、积分、模型、隐私和 V129-132 既有功能无改动。
+
+验证
+本地 PostgreSQL 兼容数据库测试：管理员授予/撤销所有类型账户；Trainer 无法管理授权；已批准权限有效、待批准权限未生效、旧财务流水和角色不变、重复迁移不重新授权。
+真实 JS/WASM、模拟摄像头浏览器测试：权限开关、未授权 UI、Training/Academy 切换、课程地图、横/竖全屏相机、离开立即释放摄像头；原训练/报名、头像缓存及假期 UI 回归测试通过。真实实体手机和儿童动作精度仍需实际测试。
+本更新包未上线，没有执行任何生产 SQL。
