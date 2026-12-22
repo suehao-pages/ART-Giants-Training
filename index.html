@@ -832,6 +832,64 @@ html[data-t="4"] #app .standings-table tr:not(.ours) .rank-badge{background:#633
 @container(max-width:335px){.hs-rest-row{grid-template-columns:minmax(79px,36%) minmax(0,1fr);min-height:159px}.hs-rest-character{min-height:159px}.hs-rest-character img{height:159px}.hs-rest-bubble{padding:11px 9px}.hs-rest-bubble p{font-size:12px}.hs-rest-bubble p.hs-rest-title{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.hs-rest *{animation:none!important}}
 </style>
+<style id="hoopslot-academy-v132">
+/* V132 Academy styles scoped to the feature. Main HoopSlot views are unchanged. */
+#acEntry[hidden],#screen-academy [hidden]{display:none!important}
+#acEntry{appearance:none;display:inline-flex;gap:6px;align-items:center;justify-content:center;padding:8px 11px;margin-left:auto;border:1px solid color-mix(in srgb,var(--ground-text) 25%,transparent);border-radius:11px;background:var(--action);color:var(--label);font-weight:850;font-size:12px;white-space:nowrap;cursor:pointer}
+#acEntry small{font-weight:900;font-size:8px;padding:2px 4px;background:#0002;border-radius:4px}
+#screen-training .section-head:has(#acEntry:not([hidden])){gap:9px;align-items:center}
+#screen-training .section-head:has(#acEntry:not([hidden])) .linkbtn{margin-left:0}
+.ac-test-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:9px 0 0;padding:9px 0 0;border-top:1px solid var(--line);font-size:12px;font-weight:750}
+.ac-test-row button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:7px 10px;font-weight:800}
+.ac-test-row button[aria-pressed=true]{background:var(--soft);border-color:var(--brand);color:var(--ink)}
+#screen-academy{color:var(--ink);padding-top:18px}
+#acRoot{margin:0 auto;max-width:560px;display:grid;gap:14px}
+#acRoot h2,#acRoot p{margin:0}
+.ac-top{display:flex;align-items:center;gap:11px;margin-bottom:3px}
+.ac-top>div:nth-child(2){min-width:0;flex:1}
+.ac-top h2{color:var(--ink);font-size:24px;line-height:1.04;overflow-wrap:anywhere}
+.ac-back{width:38px;height:38px;flex-shrink:0;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:28px;line-height:1;cursor:pointer}
+.ac-kicker,.ac-eyebrow{font-size:10px;font-weight:900;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.ac-kicker b{font-size:9px;background:var(--soft);color:var(--brand);padding:3px 5px;border-radius:4px}
+.ac-xp{background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 10px;white-space:nowrap;font-size:13px;font-weight:850;text-align:center}
+.ac-hero,.ac-card,.ac-win{border:1px solid var(--line);background:var(--card);border-radius:22px;padding:18px;box-shadow:0 6px 12px #0000000a}
+.ac-hero{position:relative;overflow:hidden;background:linear-gradient(145deg,var(--card),color-mix(in srgb,var(--soft) 55%,var(--card)))}
+.ac-hero strong{display:block;font:italic 700 28px/1.05 Barlow,system-ui;margin:8px 0}
+.ac-hero p,#acRoot .ac-note{font-size:12px;line-height:1.45;color:var(--muted);margin:10px 0}
+.ac-bonus{font-weight:800;font-size:12px;padding-top:6px}
+.ac-progress{height:13px;background:color-mix(in srgb,var(--muted) 17%,var(--paper));border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:11px 0}
+.ac-progress i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .25s ease}
+.ac-path{display:grid;gap:10px;padding:0 4px 7px;position:relative}
+.ac-path:before{content:"";position:absolute;top:24px;bottom:40px;left:35px;width:3px;background:var(--line)}
+.ac-node{position:relative;border:1px solid var(--line);display:flex;align-items:center;gap:11px;text-align:left;background:var(--card);padding:11px;border-radius:20px;color:var(--ink);box-shadow:0 4px 0 color-mix(in srgb,var(--muted) 20%,var(--card));min-height:77px;cursor:pointer}
+.ac-node.ready{border:2px solid var(--brand);box-shadow:0 4px 0 var(--brand)}
+.ac-node.locked{opacity:.68;cursor:default}
+.ac-node.done .ac-medal{background:#d4f1d8;color:#18552c;border-color:#76b781}
+.ac-medal{width:46px;height:46px;border-radius:50%;background:var(--soft);border:2px solid color-mix(in srgb,var(--brand) 35%,transparent);display:grid;place-items:center;flex:none;font-size:23px}
+.ac-node-copy{flex:1;min-width:0;display:grid;gap:3px}
+.ac-node-copy small{color:var(--muted);font-size:9px;font-weight:850;letter-spacing:.07em}
+.ac-node-copy b{font-size:15px;line-height:1.1}
+.ac-node-copy span{font-size:11px;font-weight:680;color:var(--muted)}
+.ac-node i{font-style:normal;font-size:24px;opacity:.65}
+.ac-instruction{line-height:1.5;font-size:14px;margin-top:8px!important}
+.ac-angle{font-size:12px;font-weight:750;background:var(--soft);border-radius:10px;padding:10px;margin-top:12px;line-height:1.3}
+.ac-hand{margin-top:10px;font-size:13px}
+.ac-hand select{padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.ac-target{display:flex;align-items:center;justify-content:space-between;margin-top:14px}.ac-target b{font:italic 700 34px/1 Barlow,system-ui;color:var(--brand)}.ac-target span{font-weight:800}
+.ac-stage{position:relative;aspect-ratio:4/3;background:#101519;border:1px solid var(--line);border-radius:20px;overflow:hidden;width:100%;max-height:62vh}
+.ac-stage video,.ac-stage canvas{width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
+.ac-stage canvas{pointer-events:none}
+.ac-camera-placeholder{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:9px;color:#f5f7fb;text-align:center;padding:18px;background:#101519}
+.ac-camera-placeholder span{font-size:38px}.ac-camera-placeholder small{opacity:.8;max-width:220px}
+.ac-feedback{padding:13px;border-radius:14px;background:var(--soft);color:var(--ink);font-size:14px;font-weight:760;text-align:center;min-height:44px}
+.ac-primary,.ac-secondary{border:none;border-radius:15px;min-height:48px;padding:12px 16px;font-weight:850;font-size:15px;cursor:pointer;background:var(--action);color:var(--label);width:100%;box-shadow:0 3px 0 #0002}
+.ac-primary:disabled{opacity:.6;cursor:wait}.ac-secondary{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.ac-voice{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:12px;font-weight:700}
+.ac-win{text-align:center;display:grid;gap:15px;justify-items:center;padding:30px 18px}.ac-win>span{font-size:66px}.ac-win p{font-size:14px;color:var(--muted)}
+@media(max-width:350px){#acEntry{font-size:10px;padding:6px 7px}#acEntry small{display:none}.ac-top h2{font-size:20px}.ac-medal{width:38px;height:38px}.ac-path:before{left:31px}}
+@media(prefers-reduced-motion:reduce){.ac-progress i{transition:none}}
+.ac-free{min-height:37px;font-size:12px;padding:8px 11px;box-shadow:none}
+</style>
 </head>
 <body>
   <div class="app role-parent" id="app">
@@ -868,10 +926,11 @@ html[data-t="4"] #app .standings-table tr:not(.ours) .rank-badge{background:#633
     <main>
       <section class="screen active" id="screen-training">
         <div class="datebar" id="datebar" aria-label="Kalender"></div>
-        <div class="section-head"><h2 data-i18n="trainingPlan">Training</h2><button class="linkbtn coach-only" id="batchEdit" data-i18n="editSeries">Bearbeiten</button></div>
+        <div class="section-head"><h2 data-i18n="trainingPlan">Training</h2><button id="acEntry" type="button" hidden>🏀 <span>Kurse</span> <small>BETA</small></button><button class="linkbtn coach-only" id="batchEdit" data-i18n="editSeries">Bearbeiten</button></div>
         <div id="sessionList"></div>
       </section>
 
+      <section class="screen" id="screen-academy"><div id="acRoot"></div></section>
       <section class="screen" id="screen-games">
         <div id="gamesMast">
         <div class="section-head games-head"><h2 data-i18n="games">Spiele</h2><span class="games-league" id="gamesLeagueLabel">U10-3</span></div>
@@ -1078,7 +1137,7 @@ html[data-t="4"] #app .standings-table tr:not(.ours) .rank-badge{background:#633
     function bindDateInputs(){$$('[data-date-entry]').forEach(input=>{input.oninput=()=>{const digits=input.value.replace(/\D/g,'').slice(0,8);if(APP_STATE.language==='en')input.value=[digits.slice(0,4),digits.slice(4,6),digits.slice(6,8)].filter(Boolean).join('/');else input.value=[digits.slice(0,2),digits.slice(2,4),digits.slice(4,8)].filter(Boolean).join('.')}})}
     function applyLanguage(){document.documentElement.lang=APP_STATE.language;$$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));$$('[data-i18n-html]').forEach(el=>el.innerHTML=t(el.dataset.i18nHtml));renderWeather();$('#languageValue').textContent=APP_STATE.language==='en'?'English':'Deutsch';$('nav').setAttribute('aria-label',APP_STATE.language==='en'?'Main navigation':'Hauptnavigation');$('#avatarEdit').setAttribute('aria-label',APP_STATE.language==='en'?'Change profile photo':'Profilfoto ändern');}
     function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300)}
-    function nav(name){APP_STATE.currentScreen=name;$$('.screen').forEach(x=>x.classList.toggle('active',x.id===`screen-${name}`));$$('.navitem[data-screen]').forEach(x=>x.classList.toggle('active',x.dataset.screen===name));const training=name==='training';$('#appHeader').classList.toggle('hidden',!training);if(name==='games')loadGames(true);resetStatsMotion(name);if(training)void syncNotice(true);
+    function nav(name){if(name==='academy'&&!acAllowed)name='training';if(APP_STATE.currentScreen==='academy'&&name!=='academy')acModule?.closeAcademy();APP_STATE.currentScreen=name;$$('.screen').forEach(x=>x.classList.toggle('active',x.id===`screen-${name}`));$$('.navitem[data-screen]').forEach(x=>x.classList.toggle('active',x.dataset.screen===name));const training=name==='training';$('#appHeader').classList.toggle('hidden',!training);if(name==='games')loadGames(true);resetStatsMotion(name);if(training)void syncNotice(true);
       if(name==='statistics')loadGames(true).then(()=>loadStatistics(true));if(name==='profile')refreshApprovalBadge();restScreen();(ANDROID_STANDALONE?$('#app'):window).scrollTo({top:0,behavior:'smooth'})}
     function setRole(role, displayName){APP_STATE.role=role;const app=$("#app");app.className=`app role-${role}`;const labels={player:[displayName||(APP_STATE.language==='en'?"Player":"Spieler/in"),APP_STATE.language==='en'?"Player · U10-3":"Spieler/in · U10-3"],parent:[displayName||(APP_STATE.language==='en'?"Parent account":"Elternkonto"),APP_STATE.language==='en'?"Parent account · U10-3":"Elternkonto · U10-3"],trainer:[displayName||(APP_STATE.language==='en'?"Coach":"Trainer/in"),APP_STATE.language==='en'?"Coach · U10-3":"Trainer/in · U10-3"],admin:[displayName||"Admin",APP_STATE.language==='en'?"Administration":"Administration"]};const label=labels[role]||labels.parent;APP_STATE.accountName=label[0];$("#greetingName").textContent=label[0].split(' ')[0];$("#profileRole").textContent=label[1];updateQuickAction();void quietRefresh();$("#loginOverlay").classList.add('hidden');render();toast(APP_STATE.language==='en'?`Signed in as ${label[1]}`:`Angemeldet als ${label[1]}`)}
     function updateQuickAction(){
@@ -1390,7 +1449,54 @@ function renderRestWeek(){
   restVisible=wasVisible;restScreen();
 }
 
-function render(){courtInit();
+// Beta capability is independent of underlying role. Access state is not stored in localStorage.
+let acAllowed=false,acIdentity=null,acRequest=0,acModule=null,acOpening=false;
+const AC_TABLE='hoopslot_test_access_v132';
+function acUI(){const entry=$('#acEntry');if(!entry)return;entry.hidden=!acAllowed||!APP_STATE.userId;entry.querySelector('span').textContent=APP_STATE.language==='en'?'Courses':'Kurse'}
+function acReset(){acRequest++;acAllowed=false;acIdentity=null;acOpening=false;acModule?.closeAcademy();acUI()}
+async function acRefresh(){
+ const user=APP_STATE.userId;if(!db||!user){acReset();return false}
+ if(acIdentity!==user){acReset();acIdentity=user}
+ const version=++acRequest;
+ let allowed=false;
+ try{const {data,error}=await db.from(AC_TABLE).select('user_id').eq('user_id',user).maybeSingle();allowed=!error&&data?.user_id===user}catch{}
+ if(version!==acRequest||user!==APP_STATE.userId)return false;
+ acAllowed=allowed;acUI();
+ if(!allowed&&APP_STATE.currentScreen==='academy'){acModule?.closeAcademy();nav('training')}
+ return allowed;
+}
+async function acOpen(){
+ if(acOpening||!acAllowed)return;acOpening=true;const original=APP_STATE.userId;
+ try{
+  if(!await acRefresh()||original!==APP_STATE.userId)return;
+  acModule=await import('./assets/academy/academy.mjs');
+  if(original!==APP_STATE.userId||!acAllowed||APP_STATE.currentScreen!=='training')return;
+  nav('academy');
+  acModule.mountAcademy({root:$('#acRoot'),user:original,language:APP_STATE.language,back:()=>nav('training'),authorized:async()=>APP_STATE.userId===original&&await acRefresh()});
+ }catch{toast(APP_STATE.language==='en'?'Academy could not load':'Academy konnte nicht geladen werden');if(APP_STATE.currentScreen==='academy')nav('training')}
+ finally{acOpening=false}
+}
+async function acAdminRows(){
+ if(APP_STATE.role!=='admin'||!db)return;const user=APP_STATE.userId,rows=$$('.ac-test-row');if(!rows.length)return;
+ let ids;
+ try{const result=await db.from(AC_TABLE).select('user_id');if(result.error)throw result.error;ids=new Set((result.data||[]).map(r=>r.user_id))}catch{for(const r of rows)if(r.isConnected)r.textContent=APP_STATE.language==='en'?'Beta access not configured (SQL migration needed)':'Beta-Zugang nicht eingerichtet (SQL-Migration erforderlich)';return}
+ if(user!==APP_STATE.userId||APP_STATE.role!=='admin')return;
+ const en=APP_STATE.language==='en';
+ for(const r of rows){if(!r.isConnected)continue;const id=r.dataset.acUser,active=ids.has(id);
+  const label=document.createElement('span');label.textContent='🧪 '+(en?'Academy test access':'Academy-Testzugang')+(r.dataset.pending==='true'?(en?' (after approval)':' (nach Freigabe)'):'');
+  const btn=document.createElement('button');btn.type='button';btn.textContent=active?(en?'TEST ON':'TEST AN'):(en?'Enable test':'Test aktivieren');btn.setAttribute('aria-pressed',String(active));r.replaceChildren(label,btn);
+  btn.onclick=async()=>{if(APP_STATE.role!=='admin'||APP_STATE.userId!==user)return;btn.disabled=true;try{
+    const result=active?await db.from(AC_TABLE).delete().eq('user_id',id).select('user_id'):await db.from(AC_TABLE).insert({user_id:id,assigned_by:user}).select('user_id');
+    if(result.error||!result.data?.some(r=>r.user_id===id))throw Error('not changed');
+    toast(en?'Test access updated':'Testzugang aktualisiert');
+    if(id===user)await acRefresh();await acAdminRows();
+   }catch{toast(en?'Test access could not be changed':'Testzugang konnte nicht geändert werden');btn.disabled=false}
+  };
+ }
+}
+$('#acEntry').onclick=acOpen;
+
+function render(){courtInit();acUI();
       applyLanguage();
       renderTrainingAutomationUi();
       renderCalendar();
@@ -1696,7 +1802,7 @@ function render(){courtInit();
           const start=new Date(row.starts_at),end=new Date(row.ends_at),venue=venues.find(v=>v.id===row.venue_id),trainer=profiles.find(p=>p.id===row.trainer_id);
           return {id:row.id,date:berlinDateKey(start),day:new Intl.DateTimeFormat(locale(),{timeZone:'Europe/Berlin',weekday:'long'}).format(start),time:`${berlinTime(start)}–${berlinTime(end)}`,venue:venue?.code||'—',trainer:trainer?.display_name||'–',trainerAvatar:trainer?.avatar_url||'',status:row.status,count:0,note:row.note||''};
         });
-        applyTrainingRows(attendance);restLoadError=false;APP_STATE.trainingsLoaded=true;trainingLastFull=Date.now();APP_STATE.currentDay=berlinDateKey();render();loadWeather();
+        applyTrainingRows(attendance);restLoadError=false;APP_STATE.trainingsLoaded=true;if(acAllowed&&APP_STATE.currentScreen!=='academy')void acRefresh();trainingLastFull=Date.now();APP_STATE.currentDay=berlinDateKey();render();loadWeather();
       }catch(error){if(request===trainingLoadVersion&&user===APP_STATE.userId){restLoadError=true;if(!APP_STATE.trainingsLoaded)renderRestWeek();toast(APP_STATE.language==='en'?'Practices could not be synchronized':'Trainings konnten nicht synchronisiert werden')}}finally{if(request===trainingLoadVersion){trainingBusy=false;if(trainingPending.size||trainingFullPending)scheduleTrainingSync()}}
     }
     async function loadTrainingChanges(keys){
@@ -2993,11 +3099,11 @@ function hsForm(sign,game=''){
       const rows=(accounts||[]).map(account=>{
         const role=String(account.role||'parent'),pending=account.approval_status==='pending',protectedAdmin=role==='admin',id=escapeHtml(account.user_id),name=escapeHtml(account.display_name||account.email||'—'),email=escapeHtml(account.email||'—');
         const controls=pending?`<button class="account-approve" onclick="approveAccount('${id}','accounts',this)">${APP_STATE.language==='en'?'Approve parent account':'Elternkonto freigeben'}</button>`:APP_STATE.role!=='admin'?'':protectedAdmin?`<span class="account-admin-lock">${APP_STATE.language==='en'?'Administrator · protected':'Administrator · geschützt'}</span>`:`<div class="role-switch" data-account="${id}"><button class="${role==='parent'?'active':''}" onclick="setAccountRole('${id}','parent',this)">${APP_STATE.language==='en'?'Parent':'Eltern'}</button><button class="${role==='trainer'?'active':''}" onclick="setAccountRole('${id}','trainer',this)">${APP_STATE.language==='en'?'Coach':'Trainer'}</button></div>`;
-        return `<article class="account-card ${pending?'pending':''}"><div class="account-line"><div class="account-avatar">${escapeHtml(accountInitials(account.display_name||account.email))}</div><div class="account-copy"><div class="account-name">${name}</div><div class="account-email">${email}</div></div><div class="account-badges"><span class="account-role ${role}">${escapeHtml(accountRoleLabel(role))}</span>${pending?`<span class="account-pending">${APP_STATE.language==='en'?'Pending':'Wartet'}</span>`:''}</div></div>${controls}${role==='parent'&&account.approval_status==='approved'?`<div class="hsLine" data-cash-user="${id}"></div>`:''}</article>`;
+        return `<article class="account-card ${pending?'pending':''}"><div class="account-line"><div class="account-avatar">${escapeHtml(accountInitials(account.display_name||account.email))}</div><div class="account-copy"><div class="account-name">${name}</div><div class="account-email">${email}</div></div><div class="account-badges"><span class="account-role ${role}">${escapeHtml(accountRoleLabel(role))}</span>${pending?`<span class="account-pending">${APP_STATE.language==='en'?'Pending':'Wartet'}</span>`:''}</div></div>${controls}${APP_STATE.role==='admin'?`<div class="ac-test-row" data-ac-user="${id}" data-pending="${pending}">…</div>`:''}${role==='parent'&&account.approval_status==='approved'?`<div class="hsLine" data-cash-user="${id}"></div>`:''}</article>`;
       }).join('');
       const pendingCount=(accounts||[]).filter(account=>account.approval_status==='pending').length;
       showModal(`<h2>${title}</h2><div class="account-count">${accounts.length} ${APP_STATE.language==='en'?'accounts':'Konten'}${pendingCount?` · ${pendingCount} ${APP_STATE.language==='en'?'pending':'wartend'}`:''}</div><p>${APP_STATE.language==='en'?'New registrations start as parent accounts and require approval. Treasury access can be assigned separately.':'Neue Registrierungen starten als Elternkonto und müssen freigegeben werden. Kassenrechte können separat vergeben werden.'}</p><div class="account-list">${rows||`<div class="empty">${APP_STATE.language==='en'?'No accounts found':'Keine Konten gefunden'}</div>`}</div><button class="ghost full" onclick="closeModal()">${t('close')}</button>`);
-      void hsRoles();
+      void hsRoles();void acAdminRows();
     }
     async function setAccountRole(userId,role,button){
       if(APP_STATE.role!=='admin'||!db||!['parent','trainer'].includes(role))return;
@@ -3128,7 +3234,7 @@ function hsForm(sign,game=''){
       const ref=SUPABASE_URL.replace('https://','').split('.')[0];
       open(`https://supabase.com/dashboard/project/${ref}/auth/users`,'_blank','noopener');
     }
-    $('#logout').onclick=async()=>{resetTrainingSync();trainingMutations.clear();quietRequest++;quietValue=null;$('#quietMode').hidden=true;stopGamesSync();closeModal(true);await disconnectPushDevice();if(db)await db.auth.signOut();if(db&&trainingChannel){await db.removeChannel(trainingChannel);trainingChannel=null}APP_STATE.userId=null;resetTrainingSync();pushRefreshUi();APP_STATE.currentEmail='';APP_STATE.accountName='';APP_STATE.role='parent';resetPersonalState();APP_STATE.games=[];APP_STATE.standings=[];APP_STATE.gameRsvps=[];APP_STATE.gameAttendees=[];APP_STATE.trainingRsvps=[];APP_STATE.gamesLoaded=false;APP_STATE.trainingsLoaded=false;restLoadError=false;$('#app').className='app role-parent';render();$('#loginOverlay').classList.remove('hidden');nav('training')};
+    $('#logout').onclick=async()=>{acReset();resetTrainingSync();trainingMutations.clear();quietRequest++;quietValue=null;$('#quietMode').hidden=true;stopGamesSync();closeModal(true);await disconnectPushDevice();if(db)await db.auth.signOut();if(db&&trainingChannel){await db.removeChannel(trainingChannel);trainingChannel=null}APP_STATE.userId=null;resetTrainingSync();pushRefreshUi();APP_STATE.currentEmail='';APP_STATE.accountName='';APP_STATE.role='parent';resetPersonalState();APP_STATE.games=[];APP_STATE.standings=[];APP_STATE.gameRsvps=[];APP_STATE.gameAttendees=[];APP_STATE.trainingRsvps=[];APP_STATE.gamesLoaded=false;APP_STATE.trainingsLoaded=false;restLoadError=false;$('#app').className='app role-parent';render();$('#loginOverlay').classList.remove('hidden');nav('training')};
     async function loadPlayerProfile(accountAvatar){
       if(!db||!APP_STATE.userId)return;
       resetPersonalState(APP_STATE.accountName);
@@ -3144,7 +3250,8 @@ function hsForm(sign,game=''){
       if(error){toast('Das Benutzerprofil konnte nicht geladen werden');return}
       if(profile.approval_status!=='approved'){await showPendingApproval();return}
       resetPersonalState(profile.display_name||'');APP_STATE.userId=data.session.user.id;APP_STATE.currentEmail=data.session.user.email||'';APP_STATE.gamesLoaded=false;
-      setRole(profile.role,profile.display_name);
+      acReset();setRole(profile.role,profile.display_name);
+      void acRefresh();
       void pushAccountReady();
       await loadPlayerProfile(profile.avatar_url);
       await loadTrainings(true);
@@ -3163,7 +3270,7 @@ function hsForm(sign,game=''){
     }
     const foregroundAuthenticated=()=>!!db&&!!APP_STATE.userId&&!document.hidden;
     function refreshAfterResume(){
-      if(document.hidden)return;
+      if(document.hidden)return;if(acAllowed)void acRefresh();
       if(berlinDateKey()!==APP_STATE.currentDay){APP_STATE.currentDay=berlinDateKey();render()}
       if(foregroundAuthenticated()){clearTimeout(trainingSyncTimer);trainingSyncTimer=null;trainingFullPending=true;void flushTrainingSync();queueGamesSync()}
     }

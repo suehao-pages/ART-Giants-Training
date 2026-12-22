@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoopslot-pwa-v131-coach-dialogue';
+const CACHE_NAME = 'hoopslot-pwa-v132-academy-beta';
 const PUSH_DEVICE_CACHE = 'hoopslot-push-device-v1';
 const DESIGN_FILES = [
   "./assets/coaches/mia.webp",
@@ -129,6 +129,10 @@ if(designURLs.has(url.href)){
       }finally{clearTimeout(timer)}
     })())
     return
+  }
+
+  if(url.pathname.includes('/assets/academy/')){
+    event.respondWith((async()=>{const store=await caches.open(CACHE_NAME);const hit=await store.match(request);if(hit)return hit;const response=await fetch(request);if(response.ok&&!/text\/html/i.test(response.headers.get('content-type')||''))try{await store.put(request,response.clone())}catch{}return response})());return;
   }
 
   const networkFirst = request.mode === 'navigate'
