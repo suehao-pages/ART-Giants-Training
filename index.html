@@ -147,6 +147,7 @@
     .training-shot-hoop-back{z-index:1}.training-shot-hoop-front{z-index:3}
     .training-shot-hoop svg{width:100%;height:100%;overflow:visible}
     .navplus.training-shot-active:after{opacity:0!important}
+    #quickAction{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#quickAction img{pointer-events:none;user-select:none;-webkit-user-drag:none}
     .navitem{position:relative}
     .nav-notification-badge{position:absolute;z-index:3;top:2px;right:12px;min-width:18px;height:18px;padding:0 5px;border:2px solid #fff;border-radius:999px;background:#e5252a;color:#fff!important;display:grid;place-items:center;font-size:9px;font-weight:900;line-height:1;box-shadow:0 3px 8px rgba(229,37,42,.32)}
     .setting-badge{background:#e5252a;color:#fff;box-shadow:0 3px 8px rgba(229,37,42,.25)}
@@ -1053,6 +1054,7 @@ img[src$="team-tg-duesseldorf.png"]{clip-path:polygon(29% 1%,71% 1%,74% 8%,81% 1
     function updateQuickAction(){
       const coach=['trainer','admin'].includes(APP_STATE.role),button=$('#quickAction');
       button.setAttribute('aria-label',coach?(APP_STATE.language==='en'?'Edit next practice':'Nächstes Training bearbeiten'):(APP_STATE.language==='en'?'Quick practice RSVP':'Schnell zum Training anmelden'));
+      button.title=APP_STATE.language==='en'?'Tap: RSVP · Hold: Free throw':'Tippen: Anmeldung · Halten: Freiwurf';button.setAttribute('aria-description',APP_STATE.language==='en'?'Hold for a free throw without registration. Shift and Enter on keyboard.':'Gedrückt halten für einen Freiwurf ohne Anmeldung. Umschalt- und Eingabetaste.');
       courtBall();
     }
     const calendarDate=key=>{const [year,month,day]=String(key).split('-').map(Number);return new Date(Date.UTC(year,month-1,day,12))};
@@ -1416,7 +1418,7 @@ function render(){courtInit();
     function renderTrainingPanel(){
       const s=APP_STATE.sessions.find(row=>String(row.id)===String(APP_STATE.selectedSessionId))||nextSession(),v=venueFor(s.venue),coach=['trainer','admin'].includes(APP_STATE.role),confirmed=s.status==='confirmed',joined=hasTrainingRsvp(s.id),attendees=trainingAttendees(s.id),ended=endDateTime(s)<=new Date();
       decoratePushTraining(s);APP_STATE.selectedSessionId=s.id;$('#signupDate').textContent=shortDate(s.date);$('#signupMeta').textContent=`${s.time} · ${Math.round((endDateTime(s)-startDateTime(s))/60000)} ${t('minutes')}`;$('#signupAutoTrainingBadge').innerHTML=confirmed&&joined?trainingAutoBadge(s.id):'';$('#signupCoach').innerHTML=courtCoach(s);$('#signupLocation').textContent=`${s.venue} · ${v.name}`;$('#signupAddress').innerHTML=`<div class="address-line"><span>${escapeHtml(v.address)}</span>${copyAddressMarkup(v.address)}</div>`;
-      const action=$('#yesBtn');action.disabled=!coach&&!confirmed;action.className=(coach?confirmed:joined)?'danger':'yes';action.textContent=coach?(confirmed?t('cancelPractice'):t('confirmPractice')):(confirmed?(joined?t('cancelAttendance'):(APP_STATE.language==='en'?'✓ Confirm':'✓ Zusagen')):t('confirmationOpen'));
+      const action=$('#yesBtn');action.disabled=(!coach&&!confirmed)||trainingMutations.has(String(s.id));action.className=(coach?confirmed:joined)?'danger':'yes';action.textContent=coach?(confirmed?t('cancelPractice'):t('confirmPractice')):(confirmed?(joined?t('cancelAttendance'):(APP_STATE.language==='en'?'✓ Confirm':'✓ Zusagen')):t('confirmationOpen'));
       action.onclick=()=>ended?endedTrainingFeedback():coach?(confirmed?requestCancelTraining(s.id):confirmTrainingById(s.id)):(joined?requestCancelAttendance(s.id):join(s.id));$('#signupRoute').onclick=()=>openMap(encodeURIComponent(v.address));
       const edit=$('#signupEdit'),canEdit=coach&&startDateTime(s)>new Date();edit.classList.toggle('hidden',!canEdit);edit.onclick=()=>openSingleTrainingEditor(s.id);
       const assignment=$('#signupCoachAssignment');
@@ -1479,57 +1481,142 @@ function render(){courtInit();
     function rsvpFor(gameId,userId=APP_STATE.userId){return APP_STATE.gameRsvps.find(x=>x.game_id===gameId&&x.user_id===userId)}
     function rsvpCounts(gameId){const rows=APP_STATE.gameRsvps.filter(x=>x.game_id===gameId);return {yes:rows.filter(x=>x.status==='yes').length,maybe:rows.filter(x=>x.status==='maybe').length,no:rows.filter(x=>x.status==='no').length}}
     const gameAttendeesFor=gameId=>APP_STATE.gameAttendees.filter(row=>String(row.game_id)===String(gameId));
+    // V129: compact rows, versioned thumbnail cache, bounded 90-second RSVP batching.
+    const RSVP_BATCH_MS=90000, FULL_SYNC_MS=300000, AVATAR_CACHE_PREFIX='hoopslot-avatar-v129:';
+    let avatarOwner=null,avatarCache={},avatarLoads=new Map();
+    const avatarKey=(kind,id)=>kind+':'+String(id);
+    function clearAvatarCache(){
+      try{if(avatarOwner)localStorage.removeItem(AVATAR_CACHE_PREFIX+avatarOwner)}catch{}
+      avatarOwner=null;avatarCache={};avatarLoads=new Map();
+    }
+    function prepareAvatarCache(user){
+      if(!user||avatarOwner===user)return;
+      clearAvatarCache();avatarOwner=user;
+      try{
+        for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key?.startsWith(AVATAR_CACHE_PREFIX)&&key!==AVATAR_CACHE_PREFIX+user)localStorage.removeItem(key)}
+        const saved=JSON.parse(localStorage.getItem(AVATAR_CACHE_PREFIX+user)||'{}');
+        if(saved.expires>Date.now()&&saved.entries&&typeof saved.entries==='object')avatarCache=saved.entries;
+      }catch{avatarCache={}}
+    }
+    function persistAvatarCache(user){if(avatarOwner!==user||APP_STATE.userId!==user)return;try{localStorage.setItem(AVATAR_CACHE_PREFIX+user,JSON.stringify({expires:Date.now()+7*86400000,entries:avatarCache}))}catch{/* memory cache remains usable */}}
+    async function thumbnailFor(value){
+      if(typeof value!=='string')return '';
+      if(!/^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=\r\n]+$/i.test(value)){
+        try{const u=new URL(value);return u.protocol==='https:'?u.href:''}catch{return ''}
+      }
+      try{
+        const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=value});
+        const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+        if(!ctx||!img.naturalWidth||!img.naturalHeight)return '';
+        let output='';for(const size of [128,96,64]){
+          canvas.width=canvas.height=size;const side=Math.min(img.naturalWidth,img.naturalHeight);ctx.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,size,size);
+          for(const quality of [.78,.62,.48]){output=canvas.toDataURL('image/webp',quality);if(!output.startsWith('data:image/webp'))output=canvas.toDataURL('image/jpeg',quality);if(output.length<=14000)return output}
+        }return output.length<value.length?output:value;
+      }catch{return ''}
+    }
+    async function hydrateAvatars(rows,kind='player'){
+      const user=APP_STATE.userId;if(!db||!user)return rows;
+      prepareAvatarCache(user);const idOf=row=>kind==='player'?row.player_id:row.id;
+      const missing=new Map(),pending=[];
+      for(const row of rows){const id=idOf(row);if(!id)continue;const key=avatarKey(kind,id),version=row.avatar_version;
+        if(!version){delete avatarCache[key];continue}
+        if(avatarCache[key]?.version===version)continue;
+        const token=key+':'+version;if(avatarLoads.has(token))pending.push(avatarLoads.get(token));else missing.set(token,{id,key,version})
+      }
+      if(missing.size){
+        const entries=[...missing.values()],ids=entries.map(e=>e.id);
+        const task=(async()=>{
+          const result=await db.rpc('hoopslot_avatar_payload_v129',{p_player_ids:kind==='player'?ids:[],p_profile_ids:kind==='profile'?ids:[]});
+          if(result.error||APP_STATE.userId!==user||avatarOwner!==user)return;
+          const byId=new Map((result.data||[]).filter(r=>r.kind===kind).map(r=>[String(r.id),r]));
+          await Promise.all(entries.map(async e=>{const payload=byId.get(String(e.id));if(!payload||payload.avatar_version!==e.version)return;const url=await thumbnailFor(payload.avatar_url);if(url&&APP_STATE.userId===user&&avatarOwner===user)avatarCache[e.key]={version:e.version,url}}));
+          persistAvatarCache(user);
+        })().catch(()=>{}).finally(()=>{if(avatarOwner===user)for(const token of missing.keys())avatarLoads.delete(token)});
+        for(const token of missing.keys())avatarLoads.set(token,task);pending.push(task)
+      }
+      await Promise.all(pending);if(APP_STATE.userId!==user||avatarOwner!==user)return rows;
+      return rows.map(row=>{const entry=avatarCache[avatarKey(kind,idOf(row))];return {...row,avatar_url:entry&&entry.version===row.avatar_version?entry.url:null}})
+    }
+    const trainingRsvpKey=r=>String(r.training_id)+':'+String(r.player_id);
+    function applyTrainingRows(rows,keys=null){
+      if(keys){const changed=new Set(keys.map(trainingRsvpKey));rows=APP_STATE.trainingRsvps.filter(r=>!changed.has(trainingRsvpKey(r))).concat(rows)}
+      APP_STATE.trainingRsvps=orderTrainingRows(rows,rows);
+      APP_STATE.autoTrainingIds=new Set(rows.filter(a=>a.player_id===APP_STATE.currentPlayerId&&a.status==='yes'&&a.hoopslot_auto_training===true).map(a=>String(a.training_id)));
+      const counts=new Map();for(const a of rows)if(a.status==='yes')counts.set(String(a.training_id),(counts.get(String(a.training_id))||0)+1);
+      for(const session of APP_STATE.sessions)session.count=counts.get(String(session.id))||0;
+    }
+    let trainingChannel=null,trainingSyncTimer=null,trainingLoadVersion=0,trainingPending=new Map(),trainingFullPending=false,trainingLastFull=0,trainingBusy=false;
     async function loadTrainings(force=false){
       if(!db){APP_STATE.currentDay=berlinDateKey();render();loadWeather();return}
+      if(!APP_STATE.userId)return;
       if(APP_STATE.trainingsLoaded&&!force){render();loadWeather();return}
-      const request=++trainingLoadVersion,user=APP_STATE.userId;
-      const [trainingResult,venueResult,profileResult,attendanceResult,playerResult,directoryResult,breakResult]=await Promise.all([
-        db.from('trainings').select('id,team,starts_at,ends_at,venue_id,trainer_id,status,note,updated_at').eq('team','U10-3').order('starts_at',{ascending:true}),
-        db.from('venues').select('id,code,name,address,google_maps_url'),
-        db.from('profiles').select('id,display_name,avatar_url'),
-        db.from('attendance').select('training_id,player_id,status,hoopslot_auto_training,signed_up_at,updated_at'),
-        db.from('players').select('id').eq('owner_id',APP_STATE.userId).limit(1).maybeSingle(),
-        db.rpc('list_training_attendees'),
-        db.from('training_breaks').select('id,name_de,name_en,starts_on,ends_on,kind,source_url').order('starts_on',{ascending:true})
-      ]);
-      if(request!==trainingLoadVersion||user!==APP_STATE.userId)return;
-      if(trainingResult.error){toast(APP_STATE.language==='en'?'Practices could not be synchronized':'Trainings konnten nicht synchronisiert werden');return}
-      const venues=venueResult.data||[];let profiles=profileResult.data||[];if(profileResult.error){const fallbackProfiles=await db.from('profiles').select('id,display_name');profiles=fallbackProfiles.data||[]}const attendance=attendanceResult.error?(await db.from('attendance').select('training_id,player_id,status')).data||[]:attendanceResult.data||[];
-      if(request!==trainingLoadVersion||user!==APP_STATE.userId)return;
-      APP_STATE.currentPlayerId=playerResult.data?.id||null;
-      APP_STATE.autoTrainingIds=new Set(attendance.filter(a=>a.player_id===APP_STATE.currentPlayerId&&a.status==='yes'&&a.hoopslot_auto_training===true).map(a=>String(a.training_id)));
-      APP_STATE.trainingRsvps=orderTrainingRows(directoryResult.error?attendance.map(row=>({...row,first_name:String(row.player_id)===String(APP_STATE.currentPlayerId)?APP_STATE.profile.name:'',avatar_url:null})):(directoryResult.data||[]),attendance);
-      APP_STATE.trainingBreaks=breakResult.error?[]:(breakResult.data||[]);
-      if(venues.length)APP_STATE.venues=venues.map(v=>({id:v.id,code:v.code,name:v.name,address:v.address,google_maps_url:v.google_maps_url}));
-      const rows=trainingResult.data||[];
-      APP_STATE.sessions=rows.map(row=>{
-        const start=new Date(row.starts_at),end=new Date(row.ends_at),venue=venues.find(v=>v.id===row.venue_id),trainer=profiles.find(p=>p.id===row.trainer_id),count=attendance.filter(a=>a.training_id===row.id&&a.status==='yes').length;
-        return {id:row.id,date:berlinDateKey(start),day:new Intl.DateTimeFormat(locale(),{timeZone:'Europe/Berlin',weekday:'long'}).format(start),time:`${berlinTime(start)}–${berlinTime(end)}`,venue:venue?.code||'—',trainer:trainer?.display_name||'–',trainerAvatar:trainer?.avatar_url||'',status:row.status,count,note:row.note||''};
-      });
-      APP_STATE.trainingsLoaded=true;APP_STATE.currentDay=berlinDateKey();render();loadWeather();
-      if(APP_STATE.currentScreen==='signup'&&APP_STATE.sessions.some(s=>s.id===APP_STATE.selectedSessionId))renderTrainingPanel();
+      if(trainingBusy){trainingFullPending=true;scheduleTrainingSync();return}
+      const request=++trainingLoadVersion,user=APP_STATE.userId;trainingBusy=true;
+      try{
+        const [trainingResult,venueResult,profileResult,playerResult,directoryResult,breakResult]=await Promise.all([
+          db.from('trainings').select('id,team,starts_at,ends_at,venue_id,trainer_id,status,note,updated_at').eq('team','U10-3').order('starts_at',{ascending:true}),
+          db.from('venues').select('id,code,name,address,google_maps_url'),db.rpc('hoopslot_coach_rows_v129'),
+          db.from('players').select('id').eq('owner_id',user).limit(1).maybeSingle(),
+          db.rpc('hoopslot_training_rows_v129',{p_keys:null}),
+          db.from('training_breaks').select('id,name_de,name_en,starts_on,ends_on,kind,source_url').order('starts_on',{ascending:true})
+        ]);
+        if(request!==trainingLoadVersion||user!==APP_STATE.userId)return;
+        if([trainingResult,venueResult,profileResult,playerResult,directoryResult,breakResult].some(r=>r.error)){toast(APP_STATE.language==='en'?'Practices could not be synchronized':'Trainings konnten nicht synchronisiert werden');return}
+        const [profiles,attendance]=await Promise.all([hydrateAvatars(profileResult.data||[],'profile'),hydrateAvatars(directoryResult.data||[])]);
+        if(request!==trainingLoadVersion||user!==APP_STATE.userId)return;
+        const venues=venueResult.data||[];APP_STATE.currentPlayerId=playerResult.data?.id||null;
+        APP_STATE.trainingBreaks=breakResult.data||[];
+        if(venues.length)APP_STATE.venues=venues.map(v=>({id:v.id,code:v.code,name:v.name,address:v.address,google_maps_url:v.google_maps_url}));
+        APP_STATE.sessions=(trainingResult.data||[]).map(row=>{
+          const start=new Date(row.starts_at),end=new Date(row.ends_at),venue=venues.find(v=>v.id===row.venue_id),trainer=profiles.find(p=>p.id===row.trainer_id);
+          return {id:row.id,date:berlinDateKey(start),day:new Intl.DateTimeFormat(locale(),{timeZone:'Europe/Berlin',weekday:'long'}).format(start),time:`${berlinTime(start)}–${berlinTime(end)}`,venue:venue?.code||'—',trainer:trainer?.display_name||'–',trainerAvatar:trainer?.avatar_url||'',status:row.status,count:0,note:row.note||''};
+        });
+        applyTrainingRows(attendance);APP_STATE.trainingsLoaded=true;trainingLastFull=Date.now();APP_STATE.currentDay=berlinDateKey();render();loadWeather();
+      }finally{if(request===trainingLoadVersion){trainingBusy=false;if(trainingPending.size||trainingFullPending)scheduleTrainingSync()}}
     }
-    let trainingChannel=null,trainingSyncTimer=null,trainingLoadVersion=0;
-    function queueTrainingSync(){
-      const channel=trainingChannel,user=APP_STATE.userId;
-      if(!channel||!user)return;
-      clearTimeout(trainingSyncTimer);
-      trainingSyncTimer=setTimeout(()=>{
-        trainingSyncTimer=null;
-        if(channel===trainingChannel&&user===APP_STATE.userId)void loadTrainings(true);
-      },180);
+    async function loadTrainingChanges(keys){
+      const user=APP_STATE.userId;if(!db||!user||!keys.length)return false;
+      if(trainingBusy){keys.forEach(k=>trainingPending.set(trainingRsvpKey(k),k));scheduleTrainingSync();return false}
+      const version=++trainingLoadVersion;trainingBusy=true;
+      try{
+        const result=await db.rpc('hoopslot_training_rows_v129',{p_keys:keys});if(result.error)return false;
+        const rows=await hydrateAvatars(result.data||[]);
+        if(user!==APP_STATE.userId||version!==trainingLoadVersion)return false;
+        applyTrainingRows(rows,keys);render();return true;
+      }finally{if(version===trainingLoadVersion){trainingBusy=false;if(trainingPending.size||trainingFullPending)scheduleTrainingSync()}}
+    }
+    function scheduleTrainingSync(){
+      if(!db||!APP_STATE.userId||document.hidden||trainingSyncTimer!==null)return;
+      // Fixed batch window, not debounce: ongoing traffic cannot postpone updates indefinitely.
+      trainingSyncTimer=setTimeout(()=>{trainingSyncTimer=null;void flushTrainingSync()},RSVP_BATCH_MS);
+    }
+    async function flushTrainingSync(){
+      if(!db||!APP_STATE.userId||document.hidden)return;
+      if(trainingBusy){scheduleTrainingSync();return}
+      const keys=[...trainingPending.values()],full=trainingFullPending||!APP_STATE.trainingsLoaded;
+      trainingPending.clear();trainingFullPending=false;
+      try{if(full)await loadTrainings(true);else if(keys.length&&!await loadTrainingChanges(keys))keys.forEach(k=>trainingPending.set(trainingRsvpKey(k),k))}catch{trainingFullPending=true}
+      if(trainingPending.size||trainingFullPending)scheduleTrainingSync();
+    }
+    function queueTrainingSync(){trainingFullPending=true;scheduleTrainingSync()}
+    function queueAttendanceChange(payload){
+      const row=payload?.eventType==='DELETE'?payload.old:payload?.new;
+      if(!row?.training_id||!row?.player_id){queueTrainingSync();return}
+      const key={training_id:row.training_id,player_id:row.player_id};trainingPending.set(trainingRsvpKey(key),key);scheduleTrainingSync();
     }
     function subscribeTrainings(){
-      if(!db||trainingChannel)return;
-      trainingChannel=db.channel('u10-3-training-updates').on('postgres_changes',{event:'*',schema:'public',table:'trainings'},queueTrainingSync).on('postgres_changes',{event:'*',schema:'public',table:'attendance'},queueTrainingSync).on('postgres_changes',{event:'*',schema:'public',table:'training_breaks'},queueTrainingSync).subscribe();
+      if(!db||!APP_STATE.userId||trainingChannel)return;
+      let joined=false;
+      trainingChannel=db.channel('u10-3-training-updates').on('postgres_changes',{event:'*',schema:'public',table:'trainings'},queueTrainingSync).on('postgres_changes',{event:'*',schema:'public',table:'attendance'},queueAttendanceChange).on('postgres_changes',{event:'*',schema:'public',table:'training_breaks'},queueTrainingSync).subscribe(status=>{if(status==='SUBSCRIBED'){if(joined||!APP_STATE.trainingsLoaded)queueTrainingSync();joined=true}});
     }
+    function resetTrainingSync(){clearTimeout(trainingSyncTimer);trainingSyncTimer=null;trainingPending.clear();trainingFullPending=false;trainingLoadVersion++;trainingBusy=false;trainingLastFull=0;clearAvatarCache()}
     let gameChannel=null,gameSyncTimer=null,gameLoadVersion=0;
     function queueGamesSync(){
-      if(!db||!APP_STATE.userId||!gameChannel||gameSyncTimer!==null)return;
+      if(!db||!APP_STATE.userId||!gameChannel||gameSyncTimer!==null||document.hidden)return;
       const channel=gameChannel;
       gameSyncTimer=setTimeout(()=>{
         gameSyncTimer=null;
-        if(gameChannel===channel&&APP_STATE.userId)loadGames(true,{quiet:true});
+        if(gameChannel===channel&&APP_STATE.userId&&!document.hidden)loadGames(true,{quiet:true});
       },120);
     }
     function subscribeGames(){
@@ -1569,7 +1656,7 @@ function render(){courtInit();
         db.from('games').select('*').order('starts_at',{ascending:true}),
         db.from('game_rsvps').select('game_id,user_id,status,note,updated_at'),
         db.from('game_standings').select('*').order('position',{ascending:true}),
-        db.rpc('list_game_attendees')
+        db.rpc('hoopslot_game_rows_v129')
       ]);
       if(version!==gameLoadVersion||userId!==APP_STATE.userId)return;
       if(gamesResult.error){
@@ -1578,11 +1665,23 @@ function render(){courtInit();
         $('#gamesSyncNote').innerHTML='<a href="'+KORBFIEBER_TEAM_URL+'" target="_blank" rel="noopener">Spielplan direkt bei Korbfieber öffnen ↗</a>';
         return;
       }
+      if(rsvpResult.error||standingsResult.error||attendeesResult.error){if(!quiet)toast(APP_STATE.language==='en'?'Games could not be synchronized':'Spiele konnten nicht synchronisiert werden');return}
+      const attendees=await hydrateAvatars(attendeesResult.data||[]);
+      if(version!==gameLoadVersion||userId!==APP_STATE.userId)return;
       const previousGames=APP_STATE.games;
-      // Successful sync is authoritative; static demo fixtures belong only to no-database mode.
-      APP_STATE.games=gamesResult.data||[];APP_STATE.gameRsvps=rsvpResult.data||[];APP_STATE.standings=standingsResult.data||[];APP_STATE.gameAttendees=attendeesResult.error?[]:(attendeesResult.data||[]);APP_STATE.gamesLoaded=true;renderGames();
+      APP_STATE.games=gamesResult.data||[];APP_STATE.gameRsvps=rsvpResult.data||[];APP_STATE.standings=standingsResult.data||[];APP_STATE.gameAttendees=attendees;APP_STATE.gamesLoaded=true;renderGames();
       refreshOpenGameDetails(previousGames);
       if(APP_STATE.currentScreen==='training')renderCalendar();
+    }
+    let gameRosterBusy=false;
+    async function refreshGameRoster(){
+      if(!db||!APP_STATE.userId||!APP_STATE.gamesLoaded||gameRosterBusy||document.hidden)return;
+      const user=APP_STATE.userId,version=gameLoadVersion;gameRosterBusy=true;
+      try{const [rsvps,rows]=await Promise.all([db.from('game_rsvps').select('game_id,user_id,status,note,updated_at'),db.rpc('hoopslot_game_rows_v129')]);
+        if(rsvps.error||rows.error)return;const attendees=await hydrateAvatars(rows.data||[]);
+        if(APP_STATE.userId!==user||version!==gameLoadVersion)return;
+        APP_STATE.gameRsvps=rsvps.data||[];APP_STATE.gameAttendees=attendees;renderGames();
+      }finally{gameRosterBusy=false}
     }
     function resultFor(game){
       if(game.home_score===game.away_score)return ['Unentschieden','draw'];
@@ -1936,11 +2035,53 @@ function render(){courtInit();
     }
     function openMap(q){open(`https://www.google.com/maps/search/?api=1&query=${q}`,'_blank','noopener')}
     function selectSession(id){openTrainingPanel(id)}
-    async function join(id){const session=APP_STATE.sessions.find(x=>String(x.id)===String(id));if(!session||session.status!=='confirmed'){toast(APP_STATE.language==='en'?'Awaiting coach':'Freigabe ausstehend');return}if(db){if(!APP_STATE.currentPlayerId){toast(APP_STATE.language==='en'?'Complete the player profile before registering.':'Bitte zuerst das Spielerprofil vervollständigen.');return}const {error}=await db.from('attendance').upsert({training_id:session.id,player_id:APP_STATE.currentPlayerId,status:'yes',updated_by:APP_STATE.userId,updated_at:new Date().toISOString()},{onConflict:'training_id,player_id'});if(error){toast(APP_STATE.language==='en'?'Attendance could not be saved.':'Teilnahme konnte nicht gespeichert werden.');return}await loadTrainings(true)}else{const ids=JSON.parse(localStorage.getItem('ag-demo-training-rsvps')||'[]').map(String);if(!ids.includes(String(id)))ids.push(String(id));localStorage.setItem('ag-demo-training-rsvps',JSON.stringify(ids));APP_STATE.currentPlayerId='demo-player';APP_STATE.trainingRsvps=APP_STATE.trainingRsvps.filter(row=>String(row.training_id)!==String(id));APP_STATE.trainingRsvps.push({training_id:id,player_id:'demo-player',first_name:APP_STATE.profile.name,avatar_url:null,status:'yes'});render()}playTrainingConfirmationShot();toast(APP_STATE.language==='en'?'Confirmed':'Zugesagt')}
+    const trainingMutations=new Set();
+    function applyOwnTrainingChange(id,status){
+      const player=APP_STATE.currentPlayerId,key={training_id:id,player_id:player};
+      // Prevent a previously-started snapshot from overwriting the just-confirmed mutation.
+      if(trainingBusy){trainingLoadVersion++;trainingBusy=false;trainingFullPending=true}
+      const rows=status==='yes'?[{...key,first_name:APP_STATE.profile.name||APP_STATE.accountName,avatar_url:thumbnailFromOwnCache(),status:'yes',signed_up_at:new Date().toISOString(),updated_at:new Date().toISOString(),hoopslot_auto_training:false}]:[];
+      applyTrainingRows(rows,[key]);render();return key;
+    }
+    function thumbnailFromOwnCache(){const value=avatarCache[avatarKey('player',APP_STATE.currentPlayerId)];return value?.url||null}
+    async function join(id){
+      const key=String(id),session=APP_STATE.sessions.find(x=>String(x.id)===key);
+      if(trainingMutations.has(key)||hasTrainingRsvp(id))return;
+      if(!session||session.status!=='confirmed'){toast(APP_STATE.language==='en'?'Awaiting coach':'Freigabe ausstehend');return}
+      if(trainingHasEnded(id)){endedTrainingFeedback();return}
+      if(db&&!APP_STATE.currentPlayerId){toast(APP_STATE.language==='en'?'Complete the player profile before registering.':'Bitte zuerst das Spielerprofil vervollständigen.');return}
+      trainingMutations.add(key);if(APP_STATE.currentScreen==='signup')$('#yesBtn').disabled=true;
+      const user=APP_STATE.userId;let changed=false;
+      try{
+        if(db){
+          const {data,error}=await db.rpc('hoopslot_join_v129',{p_training_id:session.id,p_player_id:APP_STATE.currentPlayerId});
+          if(error){toast(APP_STATE.language==='en'?'Attendance could not be saved.':'Teilnahme konnte nicht gespeichert werden.');return}
+          if(user!==APP_STATE.userId)return;changed=data===true;
+          const pair=applyOwnTrainingChange(session.id,'yes');
+          // Server commit is authoritative, even if this follow-up read is unavailable.
+          void loadTrainingChanges([pair]).then(ok=>{if(!ok&&user===APP_STATE.userId){trainingPending.set(trainingRsvpKey(pair),pair);scheduleTrainingSync()}}).catch(()=>{if(user===APP_STATE.userId){trainingPending.set(trainingRsvpKey(pair),pair);scheduleTrainingSync()}});
+        }else{
+          const ids=JSON.parse(localStorage.getItem('ag-demo-training-rsvps')||'[]').map(String);if(!ids.includes(key)){ids.push(key);changed=true}localStorage.setItem('ag-demo-training-rsvps',JSON.stringify(ids));APP_STATE.currentPlayerId='demo-player';applyOwnTrainingChange(id,'yes')
+        }
+        if(changed)playTrainingConfirmationShot();toast(APP_STATE.language==='en'?'Confirmed':'Zugesagt');
+      }finally{trainingMutations.delete(key);if(APP_STATE.currentScreen==='signup'&&APP_STATE.sessions.some(r=>String(r.id)===String(APP_STATE.selectedSessionId)))renderTrainingPanel()}
+    }
     function trainingHasEnded(id){const session=APP_STATE.sessions.find(row=>String(row.id)===String(id));return Boolean(session&&endDateTime(session)<=new Date())}
     function endedTrainingFeedback(){toast(APP_STATE.language==='en'?'This training session has already ended. Please check the latest training schedule.':'Dieses Training ist bereits beendet. Bitte sieh dir den aktuellen Trainingsplan an.')}
     function requestCancelAttendance(id){if(trainingHasEnded(id)){endedTrainingFeedback();return}showModal(`<h2>${APP_STATE.language==='en'?'Cancel attendance?':'Teilnahme wirklich absagen?'}</h2><div class="warning-box">${APP_STATE.language==='en'?'Your saved confirmation for this practice will be deleted. You can register again later while coach confirmation remains active.':'Deine gespeicherte Zusage für dieses Training wird gelöscht. Solange die Trainerfreigabe aktiv ist, kannst du dich später erneut anmelden.'}</div><div class="modal-actions"><button class="ghost" onclick="closeModal()">${APP_STATE.language==='en'?'Keep attendance':'Zusage behalten'}</button><button class="danger" onclick="cancelTrainingAttendance('${id}')">${t('cancelAttendance')}</button></div>`)}
-    async function cancelTrainingAttendance(id){if(trainingHasEnded(id)){closeModal(true);endedTrainingFeedback();return}if(db){if(!APP_STATE.currentPlayerId)return;const {error}=await db.from('attendance').delete().eq('training_id',id).eq('player_id',APP_STATE.currentPlayerId);if(error){toast(APP_STATE.language==='en'?'Attendance could not be cancelled.':'Teilnahme konnte nicht abgesagt werden.');return}await loadTrainings(true)}else{const ids=JSON.parse(localStorage.getItem('ag-demo-training-rsvps')||'[]').map(String).filter(value=>value!==String(id));localStorage.setItem('ag-demo-training-rsvps',JSON.stringify(ids));APP_STATE.trainingRsvps=APP_STATE.trainingRsvps.filter(row=>!(String(row.training_id)===String(id)&&String(row.player_id)===String(APP_STATE.currentPlayerId)));render()}closeModal(true);toast(APP_STATE.language==='en'?'Attendance cancelled':'Teilnahme wurde abgesagt')}
+    async function cancelTrainingAttendance(id){
+      const key=String(id);if(trainingMutations.has(key))return;
+      if(trainingHasEnded(id)){closeModal(true);endedTrainingFeedback();return}
+      if(!hasTrainingRsvp(id)){closeModal(true);return}
+      trainingMutations.add(key);const user=APP_STATE.userId;
+      try{
+        if(db){if(!APP_STATE.currentPlayerId)return;const {error}=await db.from('attendance').delete().eq('training_id',id).eq('player_id',APP_STATE.currentPlayerId);
+          if(error){toast(APP_STATE.language==='en'?'Attendance could not be cancelled.':'Teilnahme konnte nicht abgesagt werden.');return}if(user!==APP_STATE.userId)return;
+          const pair=applyOwnTrainingChange(id,null);void loadTrainingChanges([pair]).then(ok=>{if(!ok&&user===APP_STATE.userId){trainingPending.set(trainingRsvpKey(pair),pair);scheduleTrainingSync()}}).catch(()=>{if(user===APP_STATE.userId){trainingPending.set(trainingRsvpKey(pair),pair);scheduleTrainingSync()}})
+        }else{const ids=JSON.parse(localStorage.getItem('ag-demo-training-rsvps')||'[]').map(String).filter(value=>value!==key);localStorage.setItem('ag-demo-training-rsvps',JSON.stringify(ids));applyOwnTrainingChange(id,null)}
+        closeModal(true);toast(APP_STATE.language==='en'?'Attendance cancelled':'Teilnahme wurde abgesagt');
+      }finally{trainingMutations.delete(key);if(APP_STATE.currentScreen==='signup'&&APP_STATE.sessions.some(r=>String(r.id)===String(APP_STATE.selectedSessionId)))renderTrainingPanel()}
+    }
     function showModal(html,locked=false,gameDetailId=null){
       delete $('#modalOverlay').dataset.trainingAutoToken;
       const overlay=$('#modalOverlay');
@@ -2599,9 +2740,21 @@ function hsForm(sign,game=''){
         {offset:1,transform:'translate(0,0) scale(1)'}
       ],{duration:5200,fill:'forwards'});
       ball.animate([{offset:0,transform:'rotate(0deg)',easing:'cubic-bezier(.2,.55,.3,1)'},{offset:.38,transform:'rotate(720deg)',easing:'linear'},{offset:.48,transform:'rotate(900deg)',easing:'cubic-bezier(.12,.62,.24,1)'},{offset:1,transform:'rotate(1440deg)'}],{duration:5200,fill:'forwards'});
-      const finish=()=>{source.style.visibility='';quickButton.classList.remove('training-shot-active');overlay.remove();TRAINING_SHOT_RUNNING=false};motion.finished.then(finish).catch(finish);setTimeout(()=>{if(TRAINING_SHOT_RUNNING)finish()},5500);
+      let finished=false;const finish=()=>{if(finished)return;finished=true;source.style.visibility='';quickButton.classList.remove('training-shot-active');overlay.remove();TRAINING_SHOT_RUNNING=false};motion.finished.then(finish).catch(finish);setTimeout(finish,5500);
     }
-    $$('.navitem[data-screen]').forEach(button=>bindFastNavTap(button,()=>nav(button.dataset.screen)));bindFastNavTap($('#quickAction'),bounceQuickAction);$$('[data-nav]').forEach(b=>b.onclick=()=>nav(b.dataset.nav));
+    function bindQuickBall(button){
+      let press=null,lastPointer=0;
+      const clear=()=>{if(press)clearTimeout(press.timer);press=null};
+      function freeThrow(){if(TRAINING_SHOT_RUNNING)return;playTrainingConfirmationShot();try{if(!localStorage.getItem('hoopslot-free-throw-hint')){localStorage.setItem('hoopslot-free-throw-hint','1');toast(APP_STATE.language==='en'?'Free throw • no registration':'Freier Wurf • keine Anmeldung')}}catch{}}
+      button.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0||press)return;e.preventDefault();button.setPointerCapture?.(e.pointerId);press={id:e.pointerId,x:e.clientX,y:e.clientY,long:false,cancelled:false};press.timer=setTimeout(()=>{if(!press||press.cancelled)return;press.long=true;freeThrow()},550)});
+      button.addEventListener('pointermove',e=>{if(!press||press.id!==e.pointerId)return;if(Math.hypot(e.clientX-press.x,e.clientY-press.y)>16){press.cancelled=true;clearTimeout(press.timer)}});
+      button.addEventListener('pointerup',e=>{if(!press||press.id!==e.pointerId)return;e.preventDefault();lastPointer=performance.now();const tap=!press.long&&!press.cancelled;clear();if(tap&&!TRAINING_SHOT_RUNNING)bounceQuickAction()});
+      button.addEventListener('pointercancel',()=>{lastPointer=performance.now();clear()});button.addEventListener('lostpointercapture',clear);
+      button.addEventListener('contextmenu',e=>e.preventDefault());
+      button.addEventListener('click',e=>{if(e.detail!==0||performance.now()-lastPointer<650){e.preventDefault();return}if(e.shiftKey)freeThrow();else if(!TRAINING_SHOT_RUNNING)bounceQuickAction()});
+      button.addEventListener('keydown',e=>{if(e.shiftKey&&e.key==='Enter'){e.preventDefault();if(!e.repeat)freeThrow()}});
+    }
+    $$('.navitem[data-screen]').forEach(button=>bindFastNavTap(button,()=>nav(button.dataset.screen)));bindQuickBall($('#quickAction'));$$('[data-nav]').forEach(b=>b.onclick=()=>nav(b.dataset.nav));
     $$('.games-tab').forEach(button=>button.onclick=()=>{APP_STATE.gamesTab=button.dataset.gameTab;if(APP_STATE.gamesTab==='finished'&&APP_STATE.gamesPhase==='placement')APP_STATE.gamesPhase='meisterrunde';renderGames()});
     $$('.season-phase-tab').forEach(button=>button.onclick=()=>{APP_STATE.gamesPhase=button.dataset.seasonPhase;renderGames()});
     $$('.league-group-tab').forEach(button=>button.onclick=()=>{APP_STATE.gamesGroup=button.dataset.leagueGroup;renderGames()});
@@ -2675,7 +2828,7 @@ function hsForm(sign,game=''){
     }
     function renderAvatarCrop(){const crop=AVATAR_CROP;if(!crop||!crop.image.naturalWidth)return;const size=crop.stage.clientWidth,scale=crop.baseScale*crop.zoomValue,width=crop.image.naturalWidth*scale,height=crop.image.naturalHeight*scale,limitX=Math.max(0,(width-size)/2),limitY=Math.max(0,(height-size)/2);crop.x=Math.max(-limitX,Math.min(limitX,crop.x));crop.y=Math.max(-limitY,Math.min(limitY,crop.y));crop.width=width;crop.height=height;crop.left=(size-width)/2+crop.x;crop.top=(size-height)/2+crop.y;Object.assign(crop.image.style,{width:`${width}px`,height:`${height}px`,left:`${crop.left}px`,top:`${crop.top}px`})}
     function cancelAvatarCrop(){AVATAR_CROP=null;closeModal()}
-    async function saveAvatarCrop(){const crop=AVATAR_CROP;if(!crop||!crop.image.naturalWidth)return;const button=$('#avatarCropSave');if(button){button.disabled=true;button.textContent=APP_STATE.language==='en'?'Saving…':'Speichern…'}const stageSize=crop.stage.clientWidth,output=256,ratio=output/stageSize,canvas=document.createElement('canvas');canvas.width=output;canvas.height=output;canvas.getContext('2d').drawImage(crop.image,crop.left*ratio,crop.top*ratio,crop.width*ratio,crop.height*ratio);const optimized=canvas.toDataURL('image/jpeg',.84);AVATAR_CROP=null;closeModal();await persistProfileAvatar(optimized)}
+    async function saveAvatarCrop(){const crop=AVATAR_CROP;if(!crop||!crop.image.naturalWidth)return;const button=$('#avatarCropSave');if(button){button.disabled=true;button.textContent=APP_STATE.language==='en'?'Saving…':'Speichern…'}const stageSize=crop.stage.clientWidth,output=256,ratio=output/stageSize,canvas=document.createElement('canvas');canvas.width=output;canvas.height=output;canvas.getContext('2d').drawImage(crop.image,crop.left*ratio,crop.top*ratio,crop.width*ratio,crop.height*ratio);let optimized=canvas.toDataURL('image/webp',.82);if(!optimized.startsWith('data:image/webp'))optimized=canvas.toDataURL('image/jpeg',.82);for(const q of [.72,.62,.52]){if(optimized.length<=27000)break;optimized=canvas.toDataURL(optimized.startsWith('data:image/webp')?'image/webp':'image/jpeg',q)}AVATAR_CROP=null;closeModal();await persistProfileAvatar(optimized)}
     async function persistProfileAvatar(optimized){APP_STATE.profile.avatar=optimized;if(db&&APP_STATE.userId)await db.rpc('update_own_profile_avatar',{new_avatar_url:optimized});if(db&&APP_STATE.currentPlayerId){const {error}=await db.from('players').update({avatar_url:optimized}).eq('id',APP_STATE.currentPlayerId);if(error){toast(APP_STATE.language==='en'?'Photo could not be synchronized':'Foto konnte nicht synchronisiert werden');return}}if(db)await loadTrainings(true);renderProfileAvatar();render();toast(APP_STATE.currentPlayerId?(APP_STATE.language==='en'?'Profile photo saved for the team':'Profilfoto für das Team gespeichert'):(APP_STATE.language==='en'?'Photo selected – save the profile to keep it':'Foto ausgewählt – bitte Profil speichern'))}
     function toggleContactHint(){const hint=$('#contactHint');if(hint)hint.classList.toggle('hidden')}
     $('#editProfile').onclick=()=>{const en=APP_STATE.language==='en';showModal(`<h2>${t('playerProfile')}</h2><p>${en?'The date of birth is used only to calculate the current age.':'Aus dem Geburtsdatum wird automatisch nur das aktuelle Alter berechnet.'}</p><div class="field"><label>${t('name')}</label><input id="pName" value="${escapeHtml(APP_STATE.profile.name||'')}"></div><div class="formgrid"><div class="field"><label>${t('birthday')}</label>${dateInputMarkup('pBirthDate',APP_STATE.profile.birthDate||'')}</div><div class="field"><label>${t('dominantHand')}</label><select id="pHand"><option ${APP_STATE.profile.hand==='Rechts'?'selected':''}>Rechts</option><option ${APP_STATE.profile.hand==='Links'?'selected':''}>Links</option><option ${APP_STATE.profile.hand==='Beide'?'selected':''}>Beide</option></select></div><div class="field"><label>${t('heightCm')}</label><input id="pHeight" type="number" value="${APP_STATE.profile.height??''}"></div><div class="field"><label>${t('weightKg')}</label><input id="pWeight" type="number" step="0.1" value="${APP_STATE.profile.weight??''}"></div></div><div class="field"><div class="field-head"><label>${t('contact')}</label><button type="button" class="info-button" onclick="toggleContactHint()" aria-label="${en?'Contact privacy information':'Datenschutzhinweis zu Kontaktdaten'}">i</button></div><div id="contactHint" class="field-hint hidden">${en?'Contact information is visible only to coaches and administrators. Other parent accounts never receive this field.':'Kontaktdaten sind ausschließlich für Trainer und Administratoren sichtbar. Andere Elternkonten erhalten dieses Feld nicht.'}</div><input id="pContact" type="text" value="${escapeHtml(APP_STATE.profile.contact||'')}" placeholder="${en?'Phone or email':'Telefon oder E-Mail'}"></div><div class="modal-actions"><button class="ghost" onclick="closeModal()">${t('cancel')}</button><button class="primary" onclick="saveProfile()">${t('save')}</button></div>`)};
@@ -2850,7 +3003,7 @@ function hsForm(sign,game=''){
       const ref=SUPABASE_URL.replace('https://','').split('.')[0];
       open(`https://supabase.com/dashboard/project/${ref}/auth/users`,'_blank','noopener');
     }
-    $('#logout').onclick=async()=>{quietRequest++;quietValue=null;$('#quietMode').hidden=true;stopGamesSync();closeModal(true);await disconnectPushDevice();if(db)await db.auth.signOut();if(db&&trainingChannel){await db.removeChannel(trainingChannel);trainingChannel=null}APP_STATE.userId=null;pushRefreshUi();APP_STATE.currentEmail='';APP_STATE.accountName='';APP_STATE.role='parent';resetPersonalState();APP_STATE.games=[];APP_STATE.standings=[];APP_STATE.gameRsvps=[];APP_STATE.gameAttendees=[];APP_STATE.trainingRsvps=[];APP_STATE.gamesLoaded=false;APP_STATE.trainingsLoaded=false;$('#app').className='app role-parent';render();$('#loginOverlay').classList.remove('hidden');nav('training')};
+    $('#logout').onclick=async()=>{resetTrainingSync();trainingMutations.clear();quietRequest++;quietValue=null;$('#quietMode').hidden=true;stopGamesSync();closeModal(true);await disconnectPushDevice();if(db)await db.auth.signOut();if(db&&trainingChannel){await db.removeChannel(trainingChannel);trainingChannel=null}APP_STATE.userId=null;resetTrainingSync();pushRefreshUi();APP_STATE.currentEmail='';APP_STATE.accountName='';APP_STATE.role='parent';resetPersonalState();APP_STATE.games=[];APP_STATE.standings=[];APP_STATE.gameRsvps=[];APP_STATE.gameAttendees=[];APP_STATE.trainingRsvps=[];APP_STATE.gamesLoaded=false;APP_STATE.trainingsLoaded=false;$('#app').className='app role-parent';render();$('#loginOverlay').classList.remove('hidden');nav('training')};
     async function loadPlayerProfile(accountAvatar){
       if(!db||!APP_STATE.userId)return;
       resetPersonalState(APP_STATE.accountName);
@@ -2883,10 +3036,17 @@ function hsForm(sign,game=''){
       if(AUTH_LINK_TYPE==='invite'||AUTH_LINK_TYPE==='recovery'){showInitialPasswordSetup();return}
       await loadAuthenticatedUser();
     }
-    setInterval(()=>{const today=berlinDateKey();if(today!==APP_STATE.currentDay){APP_STATE.currentDay=today;loadTrainings(true)}else if(db&&APP_STATE.userId)loadTrainings(true)},30000);
-    window.addEventListener('online',queueGamesSync);
-    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')queueGamesSync()});
-    setInterval(()=>{if(db&&APP_STATE.userId&&['games','statistics'].includes(APP_STATE.currentScreen)){loadGames(true,{quiet:true}).then(()=>{if(APP_STATE.currentScreen==='statistics')loadStatistics(true)})}},300000);
+    const foregroundAuthenticated=()=>!!db&&!!APP_STATE.userId&&!document.hidden;
+    function refreshAfterResume(){
+      if(document.hidden)return;
+      if(berlinDateKey()!==APP_STATE.currentDay){APP_STATE.currentDay=berlinDateKey();render()}
+      if(foregroundAuthenticated()){clearTimeout(trainingSyncTimer);trainingSyncTimer=null;trainingFullPending=true;void flushTrainingSync();queueGamesSync()}
+    }
+    window.addEventListener('online',refreshAfterResume);
+    document.addEventListener('visibilitychange',refreshAfterResume);
+    setInterval(()=>{if(!document.hidden){const today=berlinDateKey();if(today!==APP_STATE.currentDay){APP_STATE.currentDay=today;render()}if(foregroundAuthenticated()&&Date.now()-trainingLastFull>=FULL_SYNC_MS){trainingFullPending=true;void flushTrainingSync()}}},60000);
+    setInterval(()=>{if(foregroundAuthenticated()&&APP_STATE.currentScreen==='games')void refreshGameRoster()},RSVP_BATCH_MS);
+    setInterval(()=>{if(foregroundAuthenticated()&&['games','statistics'].includes(APP_STATE.currentScreen)){loadGames(true,{quiet:true}).then(()=>{if(foregroundAuthenticated()&&APP_STATE.currentScreen==='statistics')loadStatistics(true)})}},FULL_SYNC_MS);
     setInterval(refreshGameCountdowns,1000);
     setInterval(()=>loadWeather(true),15*60*1000);
     // Keep the existing spring only on screens without pinned headers.

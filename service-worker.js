@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoopslot-pwa-v128-sequential';
+const CACHE_NAME = 'hoopslot-pwa-v129-egress-free-throw';
 const PUSH_DEVICE_CACHE = 'hoopslot-push-device-v1';
 const DESIGN_FILES = [
   "./assets/coaches/mia.webp",
