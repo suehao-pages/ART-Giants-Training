@@ -1,9 +1,10 @@
-/* V146 Fruit Ninja courses. All camera processing is on-device. */
+/* V147 Fruit Ninja courses. All camera processing is on-device. */
 import {createCameraView} from './camera-view.mjs?v=139';
 import {createCameraPreview} from './camera-preview.mjs?v=139';
-import {createTrainingScreen,createPose,syncCameraControls} from './training-screen.mjs?v=139';
+import {createTrainingScreen,createPose,syncCameraControls} from './training-screen.mjs?v=147';
 import {distanceToSegment,fruitPosition,appendComet,COMET_MS,grade} from './fruit-motion.mjs?v=144';
 import {palmPoint} from './fruit-palm.mjs?v=146';
+import {createFruitReady,READY_HOLD_MS} from './fruit-ready.mjs?v=147';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export const BEGINNER_SECONDS=30;
@@ -81,7 +82,7 @@ const STYLE=`
 .fb-course .fb-count{font-size:clamp(62px,22vw,140px);font-weight:950;color:#efffca;text-shadow:0 6px 24px #000b}
 .fb-course .fb-check{width:min(27vw,24vh,140px);aspect-ratio:1;border:8px solid #dbffa2;background:#318f3bce;box-shadow:0 0 35px #b8ff6a90;border-radius:50%;display:grid;place-items:center;font-size:clamp(40px,11vw,90px);font-weight:950;color:white}
 .fb-course .fb-message{position:absolute;top:12%;left:50%;transform:translateX(-50%);z-index:4;border-radius:13px;border:1px solid #c7f7a280;background:#0c1a28e8;color:#e8ffca;font-size:clamp(15px,3.8vw,25px);font-weight:900;text-align:center;padding:8px 14px;max-width:85%;pointer-events:none}
-.fb-course[data-fb-phase=calibrating] .fb-message{top:50%;transform:translate(-50%,-50%);background:#143c22ec;border:2px solid #c5f888;box-shadow:0 6px 20px #0007;color:#e5ffbd}
+.fb-course .ac-prompt-stack{display:none!important}
 .fb-course .fb-result{position:absolute;inset:0;z-index:9;background:radial-gradient(ellipse at center,#203d49,#0b1522 80%);display:grid;place-items:center;padding:12px;overflow:auto;color:white}
 .fb-course .fb-card{width:min(90%,420px);text-align:center;border:1px solid #d5f7bc55;background:#0b1c2a;border-radius:18px;padding:16px;box-shadow:0 10px 35px #0006}
 .fb-course .fb-card h3{margin:0 0 6px;color:#edffca}.fb-course .fb-card .fb-rank{font-size:clamp(42px,11vw,78px);font-weight:950;color:#dfff9f;line-height:1}
@@ -103,13 +104,16 @@ export function mountFruitBeginner({language='de',back=()=>{},authorized=async()
   extraStage:`<canvas id="fbField" aria-hidden="true"></canvas><div id="fbLive" class="fb-live" hidden></div><div id="fbMessage" class="fb-message" hidden></div><div id="fbCenter" class="fb-center" hidden></div><div class="fb-tutorial" id="fbTutorial"><video id="fbTutorialVideo" loop muted autoplay playsinline preload="auto" aria-hidden="true"></video><div class="fb-tut-head">Fruit Ninja · ${course.title}</div><button type="button" id="fbPlay" hidden>${tr('▶ Abspielen','▶ Play')}</button><button id="fbTutBack" aria-label="${tr('Zurück','Back')}">‹</button><div class="fb-tut-copy" id="fbTutCopy"></div><label class="fb-tut-pref"><input type="checkbox" id="fbNever"><span>${tr('Nicht mehr anzeigen','Don’t show again')}</span></label><div class="fb-tut-actions"><button type="button" id="fbSkip">Skip ›</button></div></div><div class="fb-result" id="fbResult" hidden></div>`,
   feedback:tr('Arme seitlich ausstrecken.','Stretch both arms sideways.'),extraActions:'<button type="button" class="ac-sound-toggle" id="fbSound"></button>'});
  const screen=shell.screen;screen.classList.add('fb-course');const q=s=>screen.querySelector(s),stage=q('.ac-stage'),video=q('.ac-stage>video'),canvas=q('#fbField'),ctx=canvas.getContext('2d'),audio=createSound(),camera=createCameraView({video,canvas:q('.ac-stage>canvas'),stage});
- const tutorial=q('#fbTutorialVideo'),layer=q('#fbTutorial'),center=q('#fbCenter'),feedback=q('#acFeedback');
+ const tutorial=q('#fbTutorialVideo'),layer=q('#fbTutorial'),center=q('#fbCenter'),feedback=q('#acFeedback'),ready=createFruitReady(stage,feedback);
  let closed=false,phase='tutorial',model=null,raf=0,epoch=0,preview=null,elapsed=0,idx=0,hits=0,score=0,combo=0,fruits=[],pieces=[],sparks=[],W=0,H=0,dpr=1,zone=null,prev=null,pose=null,lastPoseTime=0,lastVideo=-1,lastRevision=-1,lastFrame=0,lastValid=-Infinity,calStart=0,calPrev=null,confirmedAt=0,countdownAt=0,countdownDigit=0,comets=[[],[]],hideTimer=0,autostart=false,portraitAsked=false,recorded=false, bannerUntil=0,feedbackText='',activeHand=hand,activeWave=0;
  const instructions=()=>tr('Dribble mit der ','Dribble with your ')+handLabel(activeHand)+tr(' Hand. Schneide mit der ',' hand. Slice with your ')+handLabel(beginnerFreeHand(activeHand))+tr(' Hand.',' hand.');
  const pref=stage=>{try{return localStorage.getItem(courseTutorialKey(user,stage))==='1'}catch{return false}};
  const stagePref=()=>phase==='demo'?'calibration':'play';
- const msg=v=>{if(feedbackText!==v){feedbackText=v;feedback.textContent=v}};
- const state=s=>{phase=s;screen.dataset.fbPhase=s;q('#fbLive').hidden=s!=='playing';if(s!=='playing')reveal(true,false)};
+ const calibrationText=tr('Beide Handpunkte im Rahmen halten','Keep both hand markers inside the frame');
+ const showCalibration=(progress=0)=>{q('#fbMessage').hidden=true;ready.show(calibrationText,clamp(progress,0,1))};
+ const isMirroredReady=s=>s==='preview'||s==='loading';
+ const msg=v=>{feedbackText=v;if(feedback.textContent!==v)feedback.textContent=v;if(isMirroredReady(phase))ready.show(v)};
+ const state=s=>{phase=s;screen.dataset.fbPhase=s;q('#fbLive').hidden=s!=='playing';if(s!=='playing')reveal(true,false);ready.mirror(isMirroredReady(s));if(s==='calibrating')showCalibration(0);else if(!isMirroredReady(s))ready.hide();else if(feedback.textContent)ready.show(feedback.textContent)};
  const showMessage=(s,seconds=1.3)=>{q('#fbMessage').textContent=s;q('#fbMessage').hidden=false;bannerUntil=elapsed+seconds};
  function tryClip(){if(closed||!['tutorial','demo'].includes(phase))return;const retry=q('#fbPlay');try{const play=tutorial.play();play?.catch(()=>{if(!closed&&!layer.hidden)retry.hidden=false})}catch{retry.hidden=false}}
  function replayClip(name){q('#fbPlay').hidden=true;tutorial.src=new URL(name,import.meta.url).href;tutorial.muted=true;tutorial.loop=true;tutorial.playsInline=true;tryClip()}
@@ -119,9 +123,9 @@ export function mountFruitBeginner({language='de',back=()=>{},authorized=async()
  function soundLabel(){q('#fbSound').textContent=audio.enabled?tr('🔊 Ton an','🔊 Sound on'):tr('🔇 Ton aus','🔇 Sound off');q('#fbSound').setAttribute('aria-pressed',String(audio.enabled))}
  function hud(){const sec=Math.max(0,Math.ceil(course.seconds-elapsed));q('#fbTime').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');q('#fbScore').textContent=String(score);q('#fbHits').textContent=hits+'/'+course.total;q('#fbLive').textContent=q('#fbTime').textContent+' · '+score+' P · '+hits+'/'+course.total+' · '+tr('Schnitt: ','Slice: ')+(beginnerFreeHand(activeHand)==='left'?tr('Links','Left'):tr('Rechts','Right'));}
  function clearMotion(){prev=null;pose=null;calStart=0;calPrev=null;lastPoseTime=0;lastVideo=-1;lastRevision=-1;lastValid=-Infinity;comets=[[],[]];zone=null}
- function stopAnalysis(){epoch++;cancelAnimationFrame(raf);raf=0;clearTimeout(hideTimer);try{model?.close()}catch{}model=null;clearMotion();center.hidden=true;q('#fbMessage').hidden=true;try{camera.present()}catch{}}
+ function stopAnalysis(){epoch++;cancelAnimationFrame(raf);raf=0;clearTimeout(hideTimer);try{model?.close()}catch{}model=null;clearMotion();ready.mirror(false);ready.hide();center.hidden=true;q('#fbMessage').hidden=true;try{camera.present()}catch{}}
  function reset(){elapsed=0;activeHand=hand;activeWave=0;idx=0;hits=0;score=0;combo=0;fruits=[];pieces=[];sparks=[];recorded=false;bannerUntil=0;q('#fbResult').hidden=true;clearMotion();hud();draw()}
- function redraw(){const rect=canvas.getBoundingClientRect(),w=Math.max(1,rect.width),h=Math.max(1,rect.height);if(w!==W||h!==H){W=w;H=h;dpr=Math.min(globalThis.devicePixelRatio||1,2);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);prev=null;pose=null;calStart=0;calPrev=null;zone=null;lastValid=-Infinity;lastRevision=-1;comets=[[],[]];if(['countdown','confirmed'].includes(phase)){state('calibrating');center.hidden=true;showMessage(tr('Beide Handpunkte im Rahmen halten','Keep both hand markers inside the frame'),100)}}draw()}
+ function redraw(){const rect=canvas.getBoundingClientRect(),w=Math.max(1,rect.width),h=Math.max(1,rect.height);if(w!==W||h!==H){W=w;H=h;dpr=Math.min(globalThis.devicePixelRatio||1,2);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);prev=null;pose=null;calStart=0;calPrev=null;zone=null;lastValid=-Infinity;lastRevision=-1;comets=[[],[]];if(['countdown','confirmed'].includes(phase)){state('calibrating');center.hidden=true}if(phase==='calibrating')showCalibration(0)}draw()}
  const observer=new ResizeObserver(redraw);observer.observe(canvas);
  const layoutSide=()=>beginnerSide(activeHand,camera.facing==='user');
  function geometry(f){return fruitPosition(zone,f,elapsed)}
@@ -131,7 +135,7 @@ export function mountFruitBeginner({language='de',back=()=>{},authorized=async()
   if(['calibrating','confirmed'].includes(phase)){
    const margin=W*(1-course.width)/2,top=H*.07,bottom=H*.94,ok=beginnerCalibration(pose,camera.facing==='user',course.width);
    ctx.save();ctx.fillStyle='#06152155';ctx.fillRect(0,0,margin,H);ctx.fillRect(W-margin,0,margin,H);ctx.strokeStyle=ok?'#d8ff93':'#fff';ctx.lineWidth=3;ctx.setLineDash([12,8]);ctx.strokeRect(margin,top,W-2*margin,bottom-top);ctx.setLineDash([]);ctx.strokeStyle='#c9f6ec99';ctx.beginPath();ctx.moveTo(W/2-14,H*.41);ctx.lineTo(W/2+14,H*.41);ctx.moveTo(W/2,H*.41-14);ctx.lineTo(W/2,H*.41+14);ctx.stroke();
-   if(calStart&&ok){ctx.fillStyle='#c5f888';ctx.fillRect(margin,H*.95,(W-margin*2)*clamp((lastFrame-calStart)/1000,0,1),5)}ctx.restore();
+   ctx.restore();
   }
   if(phase==='playing'&&zone){
    for(const f of fruits){const p=geometry(f);if(p)fruitShape(ctx,p.x,p.y,p.r,f.kind,f.rot)}
@@ -152,7 +156,7 @@ export function mountFruitBeginner({language='de',back=()=>{},authorized=async()
  function sample(now){
   if(!model||video.readyState<2||video.currentTime===lastVideo||now-lastPoseTime<70)return;
   const frame=camera.capture();if(!frame)return;const prevAt=lastPoseTime;lastPoseTime=now;lastVideo=video.currentTime;
-  if(camera.revision!==lastRevision){lastRevision=camera.revision;prev=null;calStart=0;calPrev=null;comets=[[],[]];zone=null;lastValid=-Infinity;if(['confirmed','countdown'].includes(phase)){state('calibrating');center.hidden=true;showMessage(tr('Beide Handpunkte im Rahmen halten','Keep both hand markers inside the frame'),100)}}
+  if(camera.revision!==lastRevision){lastRevision=camera.revision;prev=null;calStart=0;calPrev=null;comets=[[],[]];zone=null;lastValid=-Infinity;if(['confirmed','countdown'].includes(phase)){state('calibrating');center.hidden=true}if(phase==='calibrating')showCalibration(0)}
   const all=model.detectForVideo(frame,now).landmarks||[];camera.present();pose=all.length===1?beginnerPose(all[0],W,H,camera.facing==='user'):null;
   for(let i=0;i<2;i++)comets[i]=appendComet(comets[i],pose?.palms[i],now,H);
   const freeWrist=pose?.palms[beginnerFreeHand(activeHand)==='left'?0:1];
@@ -161,9 +165,9 @@ export function mountFruitBeginner({language='de',back=()=>{},authorized=async()
    const calibrated=beginnerCalibration(pose,camera.facing==='user',course.width);
    const stable=calibrated&&(!calPrev||calPrev.wrists.every((w,i)=>w&&dist(w,pose.wrists[i])<=H*.045));
    if(!stable)calStart=0;
-   else if(!calStart)calStart=now;
-   calPrev=calibrated?pose:null;
-   if(calStart&&now-calStart>=1000){zone=beginnerZone(W,H,layoutSide());confirmedAt=now;state('confirmed');center.innerHTML='<div class="fb-check">✓</div>';center.hidden=false;audio.reward();q('#fbMessage').hidden=true;msg(instructions())}
+   else if(!calStart||now-prevAt>400)calStart=now;
+   calPrev=calibrated?pose:null;showCalibration(calStart?(now-calStart)/READY_HOLD_MS:0);
+   if(calStart&&now-calStart>=READY_HOLD_MS){zone=beginnerZone(W,H,layoutSide());confirmedAt=now;state('confirmed');center.innerHTML='<div class="fb-check">✓</div>';center.hidden=false;audio.reward();q('#fbMessage').hidden=true;msg(instructions())}
   }
   if(phase==='playing'&&freeWrist&&prev)hit(beginnerSwipe(prev,pose,now-prevAt,activeHand));
   prev=freeWrist?pose:null;
@@ -178,10 +182,10 @@ export function mountFruitBeginner({language='de',back=()=>{},authorized=async()
  }
  function tick(now,token){if(closed||token!==epoch||document.hidden||!model)return;try{
   const dt=lastFrame?Math.max(0,Math.min(.25,(now-lastFrame)/1000)):0;lastFrame=now;sample(now);
-  if(now-lastPoseTime>400){pose=null;prev=null;comets=[[],[]];if(phase==='calibrating'){calStart=0;calPrev=null}}
+  if(now-lastPoseTime>400){pose=null;prev=null;comets=[[],[]];if(phase==='calibrating'){calStart=0;calPrev=null;showCalibration(0)}}
   if(phase==='confirmed'&&now-confirmedAt>=950){q('#fbMessage').hidden=true;state('countdown');countdownAt=now;countdownDigit=0}
   if(phase==='countdown'){
-   if(!zone){state('calibrating');center.hidden=true;showMessage(tr('Beide Handpunkte im Rahmen halten','Keep both hand markers inside the frame'),100);calStart=0}
+   if(!zone){state('calibrating');center.hidden=true;showCalibration(0);calStart=0}
    else{const n=Math.max(0,3-Math.floor((now-countdownAt)/1000));if(n!==countdownDigit){countdownDigit=n;center.innerHTML=`<div class="fb-count">${n||tr('LOS!','GO!')}</div>`;audio.tick()}center.hidden=false;if(n===0){center.hidden=true;state('playing');shell.setPhase('training');reveal(false);prev=null;showMessage(instructions(),1.7);audio.reward()}}
   }
   if(phase==='playing'){
@@ -200,7 +204,7 @@ export function mountFruitBeginner({language='de',back=()=>{},authorized=async()
  async function start(){if(closed||phase!=='preview'||!preview?.live||model)return;autostart=false;audio.unlock();preview.gestureRotation();
   if(W<=H&&!portraitAsked){portraitAsked=true;msg(tr('📱 Handy quer halten. Falls nicht möglich, erneut Starten tippen.','📱 Rotate your phone sideways. If not possible, tap Start again.'));return}
   const token=++epoch;state('loading');shell.setPhase('loading');msg(tr('KI wird lokal geladen…','Loading on-device AI…'));
-  try{if(!await authorized()){if(token===epoch&&!closed)exit();return}if(closed||token!==epoch)return;const made=await createPose();if(closed||token!==epoch){made.close();return}model=made;clearMotion();lastFrame=0;state('calibrating');msg(tr('Mittig stehen. Beide Arme seitlich ausstrecken.','Stand in the middle. Extend both arms sideways.'));showMessage(tr('Beide Handpunkte im Rahmen halten','Keep both wrist markers inside the frame'),100);raf=requestAnimationFrame(t=>tick(t,token))}catch{if(!closed&&token===epoch){pause(true);msg(tr('KI konnte nicht gestartet werden. Erneut Starten.','AI could not start. Tap Start again.'))}}
+  try{if(!await authorized()){if(token===epoch&&!closed)exit();return}if(closed||token!==epoch)return;const made=await createPose();if(closed||token!==epoch){made.close();return}model=made;clearMotion();lastFrame=0;state('calibrating');msg(tr('Mittig stehen. Beide Arme seitlich ausstrecken.','Stand in the middle. Extend both arms sideways.'));showCalibration(0);raf=requestAnimationFrame(t=>tick(t,token))}catch{if(!closed&&token===epoch){pause(true);msg(tr('KI konnte nicht gestartet werden. Erneut Starten.','AI could not start. Tap Start again.'))}}
  }
  function enterCamera(){if(closed)return;audio.unlock();layer.hidden=true;stopClip();state('preview');autostart=true;preview.request('user')}
  function showDemo(){if(closed)return;state('demo');q('#fbTutCopy').textContent=tr('Mittig stehen · Arme nach links und rechts ausstrecken.','Stand in the centre · extend your arms left and right.');q('#fbSkip').textContent=tr('Weiter ›','Continue ›');q('#fbNever').checked=pref('calibration');tutorial.style.transform='none';replayClip('fruit-tutorial-calibrate.mp4');q('#fbSkip').focus({preventScroll:true})}
@@ -209,7 +213,7 @@ export function mountFruitBeginner({language='de',back=()=>{},authorized=async()
  preview=createCameraPreview({shell,camera,tr,language,authorized,onReady:()=>{if(closed||phase==='demo')return;state('preview');if(autostart)start()},onDenied:exit,onError:()=>{if(closed)return;autostart=false;stopAnalysis();if(phase!=='demo')state('preview')}});
  function visibility(e){if(document.hidden||e?.type==='pagehide'){if(phase==='tutorial'||phase==='demo'){tutorial.pause()}else if(phase!=='result')pause(false)}else if(phase==='tutorial'||phase==='demo')tryClip()}
  document.addEventListener('visibilitychange',visibility);window.addEventListener('pagehide',visibility);
- function dispose(){if(closed)return;closed=true;stopClip();stopAnalysis();preview?.dispose();clearTimeout(hideTimer);observer.disconnect();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',visibility);audio.close();shell.destroy()}
+ function dispose(){if(closed)return;closed=true;stopClip();stopAnalysis();preview?.dispose();clearTimeout(hideTimer);observer.disconnect();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',visibility);audio.close();ready.dispose();shell.destroy()}
  function exit(){dispose();back()}
  tutorial.onplaying=()=>{q('#fbPlay').hidden=true};tutorial.onerror=()=>{if(!closed&&!layer.hidden)q('#fbPlay').hidden=false};q('#fbPlay').onclick=tryClip;layer.addEventListener('click',e=>{if(!e.target.closest('button'))tryClip()});q('#fbTutBack').onclick=exit;q('#fbSkip').onclick=()=>phase==='tutorial'?beginDemo():closeDemo();q('#fbNever').onchange=e=>{if(!['tutorial','demo'].includes(phase))return;try{const key=courseTutorialKey(user,stagePref());if(e.target.checked)localStorage.setItem(key,'1');else localStorage.removeItem(key)}catch{}};
  q('#fbSound').onclick=()=>{audio.set(!audio.enabled);soundLabel()};q('#acStart').onclick=start;q('#acStop').onclick=()=>pause(true);q('#acRetryCamera').onclick=()=>{autostart=true;preview.request(camera.facing||'user')};q('#acZoom').oninput=e=>{if(phase!=='preview')pause(true);camera.setZoom(e.target.value);syncCameraControls(screen,camera,tr)};q('#acFlip').onclick=()=>{if(!preview.live)return;pause(true);autostart=true;preview.request(camera.facing==='user'?'environment':'user')};
