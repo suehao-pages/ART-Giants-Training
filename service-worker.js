@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoopslot-pwa-v145-fruit-courses';
+const CACHE_NAME = 'hoopslot-pwa-v146-fruit-levels';
 const PUSH_DEVICE_CACHE = 'hoopslot-push-device-v1';
 const DESIGN_FILES = [
   "./assets/coaches/mia.webp",
@@ -112,7 +112,7 @@ async function tutorialResponse(request,url){
  if(!full){
   if(!tutorialLoads.has(url.href))tutorialLoads.set(url.href,(async()=>{
    const r=await fetch(key);if(!r.ok||r.status!==200)return r;
-   if(!/video\/|application\/octet-stream/i.test(r.headers.get('content-type')||''))return r;
+   if(!/video\/|audio\/|application\/octet-stream/i.test(r.headers.get('content-type')||''))return r;
    try{await store.put(key,r.clone())}catch{}
    return r
   })().finally(()=>tutorialLoads.delete(url.href)));
@@ -125,7 +125,7 @@ async function tutorialResponse(request,url){
  if(!match||(!match[1]&&!match[2])||!size)return invalid();
  let start=match[1]?Number(match[1]):Math.max(0,size-Number(match[2])),end=match[1]&&match[2]?Math.min(size-1,Number(match[2])):size-1;
  if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start>=size||start<0||end<start)return invalid();
- return new Response(data.slice(start,end+1),{status:206,headers:{'Content-Type':full.headers.get('content-type')||'video/mp4','Content-Range':`bytes ${start}-${end}/${size}`,'Content-Length':String(end-start+1),'Accept-Ranges':'bytes'}});
+ return new Response(data.slice(start,end+1),{status:206,headers:{'Content-Type':full.headers.get('content-type')||(url.pathname.endsWith('.mp3')?'audio/mpeg':'video/mp4'),'Content-Range':`bytes ${start}-${end}/${size}`,'Content-Length':String(end-start+1),'Accept-Ranges':'bytes'}});
 }
 
 self.addEventListener('fetch', event => {
@@ -157,7 +157,7 @@ if(designURLs.has(url.href)){
     return
   }
 
-  if(/\/assets\/academy\/fruit-tutorial-(?:play|calibrate)\.mp4$/.test(url.pathname)){
+  if(/\/assets\/academy\/(?:fruit-tutorial-(?:play|calibrate)\.mp4|fruit-intro\.mp3)$/.test(url.pathname)){
     event.respondWith(tutorialResponse(request,url).catch(()=>fetch(request)));return;
   }
 

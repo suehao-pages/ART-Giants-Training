@@ -840,9 +840,9 @@ html[data-t="4"] #app .standings-table tr:not(.ours) .rank-badge{background:#633
 #acRoot{margin:0 auto;max-width:560px;display:grid;gap:14px}
 #acRoot h2,#acRoot p{margin:0}
 .ac-top{display:flex;align-items:center;gap:11px;margin-bottom:3px}
-.ac-top>div:nth-child(2){min-width:0;flex:1}
+.ac-top>div:nth-child(2),.ac-top .ac-heading{min-width:0;flex:1}.ac-top.ac-home-heading>div:first-child{min-width:0;flex:1}.ac-top.ac-home-heading>div.ac-xp{flex:none}.ac-top.ac-fruit-heading h2{color:#fff!important}
 .ac-top h2{color:var(--ink);font-size:24px;line-height:1.04;overflow-wrap:anywhere}
-.ac-back{width:38px;height:38px;flex-shrink:0;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:28px;line-height:1;cursor:pointer}
+.ac-back{display:grid;place-items:center;padding:0;width:38px;height:38px;flex-shrink:0;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:28px;line-height:1;cursor:pointer}
 .ac-kicker,.ac-eyebrow{font-size:10px;font-weight:900;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
 .ac-kicker b{font-size:9px;background:var(--soft);color:var(--brand);padding:3px 5px;border-radius:4px}
 .ac-xp{background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 10px;white-space:nowrap;font-size:13px;font-weight:850;text-align:center}
@@ -1774,7 +1774,7 @@ async function acRefresh(entry=false){
 async function acOpen(){
  if(acOpening||!acAllowed||APP_STATE.currentScreen!=='training')return;acOpening=true;const original=APP_STATE.userId,epoch=++acOpenEpoch;
  try{
-  acModule=await import('./assets/academy/academy.mjs?v=145');
+  acModule=await import('./assets/academy/academy.mjs?v=146');
   if(original!==APP_STATE.userId||epoch!==acOpenEpoch||APP_STATE.currentScreen!=='training')return;
   // Exactly one fresh server entitlement query per entry. After that all course checks are local.
   if(!await acRefresh(true)||original!==APP_STATE.userId||epoch!==acOpenEpoch||APP_STATE.currentScreen!=='training')return;
