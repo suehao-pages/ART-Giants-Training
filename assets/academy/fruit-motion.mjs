@@ -24,3 +24,20 @@ export function armSwipes(previous,current,dt){if(!previous||!current||dt<28||dt
  // A single strongest deliberate swing per frame; simultaneous hand jitter cannot double-count.
  return eligible.sort((a,b)=>b.strength-a.strength).slice(0,1);
 }
+/* Screen-side player slots, never face recognition or model array index. If two
+ * people overlap/leave their half there is no scoring until both are in frame. */
+export const modePlayers=mode=>mode==='team'||mode==='duel'?2:1;
+export const modeTotal=mode=>FRUIT_TOTAL*modePlayers(mode);
+export function playerLayout(raw,w,h,mirror,players,divider=null){
+ if(!Array.isArray(raw)||raw.length!==players)return null;
+ const poses=raw.map(p=>displayPose(p,w,h,mirror));if(poses.some(p=>!p))return null;
+ if(players===1){const z=reachZone(poses[0]);return z?{poses,zones:[z],divider:null}:null}
+ poses.sort((a,b)=>a.should.x-b.should.x);const [l,r]=poses,scale=Math.max(l.scale,r.scale);const boundary=divider??(l.should.x+r.should.x)/2;
+ const gap=Math.max(15,scale*.20);if(r.should.x-l.should.x<scale*.95||l.should.x>boundary-gap||r.should.x<boundary+gap)return null;
+ const zones=poses.map(reachZone);if(zones.some(z=>!z))return null;
+ zones[0].maxX=Math.min(zones[0].maxX,boundary-zones[0].r-8);zones[1].minX=Math.max(zones[1].minX,boundary+zones[1].r+8);
+ if(zones.some(z=>z.maxX-z.minX<z.r*1.35))return null;
+ return {poses,zones,divider:boundary};
+}
+export function roundFruitIds(index,players){return Array.from({length:players},(_,p)=>({player:p,id:index*players+p}))}
+export function scoreSummary(mode,counts){const players=modePlayers(mode),hits=Array.from({length:players},(_,i)=>clamp(Math.floor(Number(counts?.[i])||0),0,FRUIT_TOTAL)),total=modeTotal(mode),sum=hits.reduce((a,b)=>a+b,0);return {hits,total,sum,missed:total-sum,points:sum*100,percent:Math.round(sum/total*100),rank:grade(sum,total),winner:mode==='duel'?(hits[0]===hits[1]?-1:hits[0]>hits[1]?0:1):null,individual:hits.map(n=>({hits:n,missed:FRUIT_TOTAL-n,points:n*100,percent:Math.round(n/FRUIT_TOTAL*100),rank:grade(n)}))}}
