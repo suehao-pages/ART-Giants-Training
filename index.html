@@ -1000,7 +1000,40 @@ html.hs-shot-open,html.hs-shot-open body{overflow:hidden!important;overscroll-be
 <style>
 .hs-shot-mode{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#102839d9;border:1px solid #ffffff26;border-radius:13px;font-size:12px;padding:8px 10px;margin-top:8px;font-weight:800;color:#fff}
 .hs-shot-rim-mode{min-width:0;max-width:70%;color:#fff;background:#27455b;border:1px solid #ffffff40;border-radius:8px;padding:7px;min-height:32px;font:inherit}
-</style></head>
+</style><style id="hoopslot-v135-clean-headings">
+/* UI convention: no ornamental or explanatory micro-copy under feature headings.
+   Keep meaningful data labels, status, date/time, errors, and explicit camera instructions. */
+#app .setting-main>.setting-sub,#app .stats-caption,#app .performance-sub{display:none!important}
+#app .setting-main{justify-content:center}
+#acRoot .ac-kicker,#acRoot .ac-eyebrow,.ac-capture .ac-kicker,.hs-shot-top header small{display:none!important}
+#acRoot .ac-shot-launch>span:nth-child(2)>small,#acRoot .ac-shot-launch>span:nth-child(2)>span,#acRoot .ac-hero>p,#acRoot>.ac-note,#acRoot .ac-win>p{display:none!important}
+</style>
+<style id="hoopslot-v135-camera-controls">
+/* V135 shared exact-frame compositor, camera controls and viewport-only orientation. */
+.ac-capture .ac-stage video,.hs-shot-stage video{opacity:0!important;pointer-events:none!important}
+.ac-capture .ac-stage canvas,.hs-shot-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:fill!important;object-position:center!important}
+.camera-controls[hidden]{display:none!important}
+.camera-controls{display:flex;align-items:center;gap:12px;padding:8px 10px;background:rgba(9,14,22,.80);color:#fff;border:1px solid rgba(255,255,255,.21);border-radius:16px;box-shadow:0 2px 15px #0003}
+.camera-zoom{display:flex;align-items:center;gap:8px;flex:1;min-width:0;font-size:12px;font-weight:800;color:#f8fafc}
+.camera-zoom input[type=range],input.camera-zoom[type=range]{accent-color:#b8ef83;flex:1;min-width:48px;width:100%;touch-action:pan-x}
+.camera-zoom-val{min-width:36px;font-variant-numeric:tabular-nums;font-weight:800;text-align:right;color:#d8f8ae;font-size:12px;white-space:nowrap}
+.camera-flip{color:#fff;background:#ffffff18;border:1px solid #ffffff34;border-radius:10px;padding:8px 10px;min-height:36px;flex:none;font-size:12px;font-weight:800;white-space:nowrap}
+.camera-flip:disabled{opacity:.52}
+.camera-flip:focus-visible,.camera-zoom input:focus-visible{outline:2px solid #d6f5b2;outline-offset:2px}
+.ac-capture .camera-controls{pointer-events:auto}
+@media(max-height:500px) and (orientation:landscape){.camera-controls{padding:5px 8px;gap:8px}.camera-flip{min-height:31px;padding:5px 8px}.camera-zoom{font-size:11px}}
+
+/* Shooting Lab V135: compositor is the sole visible camera; no independent source-video crop. */
+.hs-shot-stage>video{opacity:0!important;pointer-events:none}
+.hs-shot-stage>canvas{display:block!important;object-fit:fill!important;object-position:center!important;pointer-events:none}
+.hs-shot-top .camera-controls{margin-top:8px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.hs-shot-top .camera-controls>label{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.hs-shot-top .camera-zoom{flex:1;min-width:0}
+.hs-shot-top .camera-flip:disabled{opacity:.5}
+.hs-shot-pose-error{background:#713e27df;color:#fff;padding:6px 9px;border-radius:10px;font-size:12px;margin-top:6px}
+
+</style>
+</head>
 <body>
   <div class="app role-parent" id="app">
     <header class="top" id="appHeader">
@@ -1590,7 +1623,7 @@ async function acOpen(){
  if(acOpening||!acAllowed||APP_STATE.currentScreen!=='training')return;acOpening=true;const original=APP_STATE.userId,epoch=++acOpenEpoch;
  try{
   if(!await acRefresh()||original!==APP_STATE.userId||epoch!==acOpenEpoch)return;
-  acModule=await import('./assets/academy/academy.mjs?v=134');
+  acModule=await import('./assets/academy/academy.mjs?v=135');
   if(original!==APP_STATE.userId||!acAllowed||epoch!==acOpenEpoch||APP_STATE.currentScreen!=='training')return;
   nav('academy');
   acModule.mountAcademy({root:$('#acRoot'),user:original,language:APP_STATE.language,back:()=>nav('training'),authorized:async()=>APP_STATE.userId===original&&await acRefresh()});
