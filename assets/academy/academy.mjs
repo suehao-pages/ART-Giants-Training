@@ -1,4 +1,5 @@
 import {createCameraView} from './camera-view.mjs?v=136';
+import {createTrainingAudio,createTrainingCoach} from './training-coach.mjs?v=137';
 import {createTrainingScreen,visionRuntime,createPose,readPose,drawSkeleton,syncCameraControls} from './training-screen.mjs?v=136';
 import {LESSONS,DAY_BONUS,dailyDay,dayState,dayXP,record,fresh,features,update,clamp} from './logic.mjs';
 let stopCurrent=()=>{};
@@ -42,19 +43,19 @@ const safeJSON=(key)=>{try{return JSON.parse(localStorage.getItem(key)||'{}')||{
 export function mountAcademy({root,user,language,back,authorized}){
  closeAcademy();
  const en=language==='en',tr=(de,english)=>en?english:de,lang=en?'en':'de',key='hoopslot:academy-beta:v132:'+user;
- let data=safeJSON(key),run=0,view=null,pose=null,detector=null,raf=0,disposed=false,speech=false,current=null,session=null,activeDay=dailyDay(),selectedHand='right',lastSpeech=0,checking=false,lastCheck=0,freePractice=false;
+ const audio=createTrainingAudio(lang);let coach=null;
+ let data=safeJSON(key),run=0,view=null,pose=null,detector=null,raf=0,disposed=false,current=null,session=null,activeDay=dailyDay(),selectedHand='right',checking=false,lastCheck=0,freePractice=false;
  let capture=null,trainingScreen=null,shotCleanup=null,shotOpening=false;
  function leaveShot(){const cleanup=shotCleanup;shotCleanup=null;if(cleanup)try{cleanup()}catch{}}
  const q=s=>(capture||root).querySelector(s),on=(s,fn)=>{const el=q(s);if(el)el.onclick=fn};
- function releaseCapture(){trainingScreen?.destroy();trainingScreen=null;capture=null}
+ function releaseCapture(){coach?.cancel();coach=null;trainingScreen?.destroy();trainingScreen=null;capture=null}
  function syncControls(){if(view&&capture)syncCameraControls(capture,view,tr)}
  function cameraUi(active){trainingScreen?.setActive(active);if(active)syncControls();else if(capture){q('#acZoom').disabled=false;q('#acFlip').disabled=false}}
- function stopCamera(){run++;cancelAnimationFrame(raf);raf=0;view?.stop();view=null;try{pose?.close()}catch{}try{detector?.close()}catch{}pose=detector=null;const video=q('video');if(video){video.pause();video.srcObject=null}if(speech&&'speechSynthesis' in window)window.speechSynthesis.cancel()}
+ function stopCamera(){coach?.cancel();audio.stop();run++;cancelAnimationFrame(raf);raf=0;view?.stop();view=null;try{pose?.close()}catch{}try{detector?.close()}catch{}pose=detector=null;const video=q('video');if(video){video.pause();video.srcObject=null}}
  const hidden=e=>{if(document.hidden||e?.type==='pagehide'){stopCamera();if(current)detail(current,true)}};
  document.addEventListener('visibilitychange',hidden);window.addEventListener('pagehide',hidden);
  stopCurrent=()=>{disposed=true;leaveShot();stopCamera();document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pagehide',hidden);releaseCapture();root.replaceChildren()};
  function persist(){try{const dates=Object.keys(data).sort();for(const d of dates.slice(0,Math.max(0,dates.length-365)))delete data[d];localStorage.setItem(key,JSON.stringify(data))}catch{}}
- function speak(str){if(!speech||!('speechSynthesis'in window)||performance.now()-lastSpeech<1800)return;lastSpeech=performance.now();try{const u=new SpeechSynthesisUtterance(str);u.lang=en?'en-GB':'de-DE';const voice=window.speechSynthesis.getVoices().find(v=>v.localService&&v.lang.toLowerCase().startsWith(en?'en':'de'));if(!voice)return;u.voice=voice;window.speechSynthesis.speak(u)}catch{}}
  // On every course start and periodically during use an online server-side entitlement must still exist.
  async function check(){if(disposed)return false;try{const permitted=await authorized();if(!permitted&&!disposed){stopCamera();back();return false}lastCheck=performance.now();return permitted&&!disposed}catch{if(!disposed){stopCamera();back()}return false}}
  const reasonText={
@@ -78,7 +79,7 @@ export function mountAcademy({root,user,language,back,authorized}){
   if(disposed||shotOpening||shotCleanup)return;shotOpening=true;const button=q('#acShotTracker');if(button)button.disabled=true;
   try{
    if(!await check()||disposed||!button?.isConnected)return;
-   const {mountShotTracker}=await import('./shot-tracker.mjs?v=136');
+   const {mountShotTracker}=await import('./shot-tracker.mjs?v=137');
    const createDetector=async(options)=>{const m=await import('./hybrid-detector.mjs?v=134');return m.createDetector(options)};
    if(disposed||!button.isConnected)return;
    shotCleanup=mountShotTracker({language,back:map,authorized:check,detectorFactory:createDetector});
@@ -92,11 +93,11 @@ export function mountAcademy({root,user,language,back,authorized}){
    metrics:'<div class="ac-capture-meter"><div class="ac-target"><b id="acPercent">'+Math.round(session.count/l.goal*100)+'%</b><span id="acCount">'+Math.min(session.count,l.goal)+' / '+l.goal+'</span></div><div class="ac-progress"><i id="acBar" style="width:'+clamp(session.count/l.goal*100,0,100)+'%"></i></div></div>',
    help:'<p class="ac-instruction">'+l[lang][1]+'</p><div class="ac-angle">📷 '+l[lang][2]+'</div>'+((l.id==='shot'||l.id==='layup')?'<div class="ac-hand"><label>'+tr('Wurfhand','Shooting hand')+' <select id="acHand"><option value="right">'+tr('Rechts','Right')+'</option><option value="left">'+tr('Links','Left')+'</option></select></label></div>':'')+'<p class="ac-note">'+tr('Testregeln, keine Trainerbewertung. Es zählen nur deutlich beobachtete Bewegungen. Keine Aussage über Korberfolg.','Experimental rules, not a coach assessment. Only clearly observed movements count. No claim about made baskets.')+'</p>',
    feedback:resume?tr('Kamera pausiert. Starte sie erneut.','Camera paused. Start it again.'):tr('Die Kamera wird erst nach deinem Start eingeschaltet.','Your camera only starts when you choose.'),
-   extraActions:'<label class="ac-voice"><input type="checkbox" id="acVoice" '+(speech?'checked':'')+'> <span>'+tr('Sprachhinweise (Gerätestimme)','Voice cues (device voice)')+'</span></label>'});
-  capture=trainingScreen.screen;
+   extraActions:''});
+  capture=trainingScreen.screen;coach=createTrainingCoach({screen:capture,tr,language:lang,id:l.id,audio});
 
-  if(q('#acHand')){q('#acHand').value=selectedHand;q('#acHand').onchange=e=>{selectedHand=e.target.value;session=fresh();session.count=dayState(data,activeDay)[l.id]}}
-  q('#acVoice').onchange=e=>speech=e.target.checked;q('#acZoom').oninput=e=>{if(view){view.setZoom(e.target.value);syncControls()}};on('.ac-back',map);on('#acStart',()=>start(l));on('#acStop',()=>detail(l,true));q('.ac-back').focus({preventScroll:true});
+  if(q('#acHand')){q('#acHand').value=selectedHand;q('#acHand').onchange=e=>{selectedHand=e.target.value;if(view)coach?.setGuide(view.facing,selectedHand);session=fresh();session.count=dayState(data,activeDay)[l.id]}}
+  q('#acZoom').oninput=e=>{if(view){view.setZoom(e.target.value);syncControls()}};on('.ac-back',map);on('#acStart',()=>start(l));on('#acStop',()=>detail(l,true));q('.ac-back').focus({preventScroll:true});
  }
  function draw(camera,landmarks,ball){
   camera.present((ctx,w,h)=>{
@@ -105,7 +106,7 @@ export function mountAcademy({root,user,language,back,authorized}){
   });
  }
  async function start(l){
-  if(disposed||current!==l)return;const startButton=q('#acStart');startButton.disabled=true;
+  if(disposed||current!==l)return;audio.unlock(l.id);const startButton=q('#acStart');startButton.disabled=true;
   const feedback=q('#acFeedback');feedback.textContent=tr('Zugriff wird geprüft…','Checking access…');
   if(!await check()||current!==l||!startButton.isConnected)return;
   if(!navigator.mediaDevices?.getUserMedia){feedback.textContent=tr('Kamera benötigt HTTPS und einen kompatiblen Browser.','Camera needs HTTPS and a supported browser.');startButton.disabled=false;return}
@@ -114,18 +115,21 @@ export function mountAcademy({root,user,language,back,authorized}){
    feedback.textContent=tr('Kamerazugriff erlauben.','Allow camera access.');
    await camera.start('environment');
    if(disposed||token!==run||!qvideo.isConnected){camera.stop();return}
-   cameraUi(true);feedback.textContent=tr('KI wird lokal geladen…','Loading on-device AI…');
+   cameraUi(true);coach?.setGuide(camera.facing,selectedHand);feedback.textContent=tr('KI wird lokal geladen…','Loading on-device AI…');
    q('#acFlip').disabled=true;q('#acZoom').disabled=true;
    let m=await models(l.ball);
    if(disposed||token!==run){m.pose.close();m.detector?.close();return}
-   pose=m.pose;detector=m.detector;q('#acFlip').disabled=false;q('#acZoom').disabled=false;
+   pose=m.pose;detector=m.detector;
+   feedback.textContent=tr('Stell dich in die Silhouette.','Stand inside the outline.');
+   if(!await coach.countdown({facing:camera.facing,hand:selectedHand})||disposed||token!==run)return;
+   q('#acFlip').disabled=false;q('#acZoom').disabled=false;
    session=fresh();session.count=dayState(data,activeDay)[l.id];if(session.count>=l.goal)session.count=0;if(l.id==='stance')session.held=session.count*1000;
    let last=0,lastVideo=-1,lastCount=session.count,interval=82,frameRevision=-1,switching=false;
    q('#acFlip').onclick=async()=>{
     if(switching||disposed||token!==run)return;
     const flip=q('#acFlip');switching=true;flip.disabled=true;
     feedback.textContent=tr('Kamera wird gewechselt…','Switching camera…');
-    try{if(!await check()||disposed||token!==run)return;await camera.start(camera.facing==='user'?'environment':'user');if(disposed||token!==run)return;lastVideo=-1;syncControls();feedback.textContent=reasonText.frame}
+    try{if(!await check()||disposed||token!==run)return;await camera.start(camera.facing==='user'?'environment':'user');if(disposed||token!==run)return;lastVideo=-1;syncControls();feedback.textContent=tr('Stell dich in die Silhouette.','Stand inside the outline.');await coach.countdown({facing:camera.facing,hand:selectedHand,voice:false});if(disposed||token!==run)return;feedback.textContent=reasonText.frame}
     catch(error){if(disposed||token!==run)return;stopCamera();feedback.textContent=tr('Kamerawechsel nicht möglich. Starte die Kamera erneut.','Camera switch failed. Restart the camera.');startButton.disabled=false;cameraUi(false)}
     finally{switching=false;if(flip.isConnected)flip.disabled=false}
    };
@@ -138,7 +142,7 @@ export function mountAcademy({root,user,language,back,authorized}){
     try{
      const started=performance.now(),frame=camera.capture();if(!frame){raf=requestAnimationFrame(tick);return}
      if(camera.revision!==frameRevision){frameRevision=camera.revision;session={...fresh(),count:session.count,held:session.held,lastRep:session.lastRep,last:now}}
-     const {landmarks,count:poseCount}=readPose(pose,frame,now);
+     const {landmarks,count:poseCount}=readPose(pose,frame,now);coach?.bodyFound(!!landmarks);
      let ball=null;
      if(detector&&landmarks){const results=detector.detectForVideo(frame,now).detections||[];const candidates=results.filter(d=>d.categories?.some(c=>c.categoryName==='sports ball'&&c.score>=.30)).map(d=>({box:d.boundingBox,x:(d.boundingBox.originX+d.boundingBox.width/2)/frame.width,y:(d.boundingBox.originY+d.boundingBox.height/2)/frame.height,score:d.categories[0].score}));const hip=(landmarks[23].x+landmarks[24].x)/2;ball=candidates.filter(b=>Math.abs(b.x-hip)<.42).sort((a,b)=>Math.abs(a.x-hip)-Math.abs(b.x-hip)||b.score-a.score)[0]||null;}
      // The model sees only the displayed crop; still reject required points against its edges.
@@ -149,9 +153,9 @@ export function mountAcademy({root,user,language,back,authorized}){
      const result=update(session,l.id,f,framed.ball,now,selectedHand),n=clamp(result.count,0,l.goal),pct=Math.round(n/l.goal*100);
      q('#acPercent').textContent=pct+'%';q('#acCount').textContent=n+' / '+l.goal;q('#acBar').style.width=pct+'%';
      const msg=reasonText[poseCount>1?'multi':framed.cropped?'crop':result.reason];feedback.textContent=msg;
-     if(n>lastCount){data=record(data,l.id,n,activeDay);persist();lastCount=n;q('.ac-xp').textContent='⚡ '+dayXP(data)+' XP';speak(reasonText.good)}
+     if(n>lastCount){data=record(data,l.id,n,activeDay);persist();lastCount=n;q('.ac-xp').textContent='⚡ '+dayXP(data)+' XP';if(n<l.goal){if(l.id==='stance')audio.beep(1);else coach.bingo()}}
      if(n>=l.goal){
-      stopCamera();releaseCapture();current=null;data=record(data,l.id,n,activeDay);persist();
+      stopCamera();releaseCapture();current=null;data=record(data,l.id,n,activeDay);persist();audio.wow();
       root.innerHTML=titlebar(tr('Geschafft!','Challenge complete!'))+'<div class="ac-win"><span>🏆</span><h2>'+tr('100% geschafft!','100% complete!')+'</h2><p>'+tr('Deine Übung ist abgeschlossen. Tagespunkte werden nur einmal vergeben.','Your drill is complete. Daily points are awarded only once.')+'</p><div class="ac-xp">⚡ '+dayXP(data)+' XP</div><button class="ac-primary" id="acNext">'+tr('Weiter zur Academy','Back to Academy')+'</button></div>';
       on('#acNext',map);on('.ac-back',map);return
      }

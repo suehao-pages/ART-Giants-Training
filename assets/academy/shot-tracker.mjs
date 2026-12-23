@@ -2,6 +2,7 @@
  * Detector coordinates are normalized center x/y, width/height in the source video.
  * No 3-D/depth, release pose, or distance inference is claimed. */
 import {createCameraView} from './camera-view.mjs?v=136';
+import {createTrainingAudio,createTrainingCoach} from './training-coach.mjs?v=137';
 const finite=n=>Number.isFinite(n);
 import {createTrainingScreen,createPose,readPose,drawSkeleton,syncCameraControls} from './training-screen.mjs?v=136';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -86,11 +87,11 @@ export function mountShotTracker({language='de',back=()=>{},authorized=()=>Promi
   options:`<label class="hs-shot-mode"><span>${tr('Ring-Erkennung','Rim detection')}</span><select class="hs-shot-rim-mode"><option value="manual">${tr('Manuell · empfohlen','Manual · recommended')}</option><option value="auto">${tr('Automatisch · Beta','Automatic · beta')}</option></select></label>`,
   feedback:tr('Die Kamera wird erst nach deinem Start eingeschaltet.','Your camera only starts when you choose.'),
   extraActions:`<div class="hs-shot-actions">`+`<button class="hs-shot-manual" hidden>${tr('Ring markieren','Mark rim')}</button><button class="hs-shot-auto" hidden>${tr('Auto','Auto')}</button><button class="hs-shot-confirm" hidden>${tr('Ring bestätigen','Confirm rim')}</button><button class="hs-shot-reset">${tr('Neu','Reset')}</button>`+'</div>'});
- const element=shell.screen;
+ const element=shell.screen;const audio=createTrainingAudio(language),coach=createTrainingCoach({screen:element,tr,language,id:'tracker',audio});
  const q=s=>element.querySelector(s),video=q('video'),canvas=q('canvas'),stage=q('.hs-shot-stage'),status=q('.hs-shot-rimstatus'),feedback=q('.hs-shot-feedback'),primary=q('.hs-shot-primary'),pause=q('.hs-shot-pause'),manualBtn=q('.hs-shot-manual'),autoBtn=q('.hs-shot-auto'),confirmBtn=q('.hs-shot-confirm'),cal=q('.hs-shot-calibration');
  const poseError=q('.hs-shot-pose-error');
  const camera=createCameraView({video,canvas,stage}),zoomInput=q(".camera-zoom"),zoomVal=q(".camera-zoom-val"),flipBtn=q(".camera-flip");
- let disposed=false,running=false,detector=null,pose=null,run=0,raf=0,authTimer=0,timer=0,started=0,elapsed=0,s=createShotState(),autoRim=null,rimCandidate=null,rimVotes=0,lastRimSeen=0,manualRim=null,manualOnly=false,autoConfirmed=false,taps=[],calibrating=false,lastVideoTime=-1,lastBall=null,lastCue=null,frameEpoch=0,cameraRevision=null,lastSnapshot=null,lastPoseTime=0,flipping=false,zooming=false,zoomTimer=0,cameraFacing="environment",manualCalibration=false;
+ let disposed=false,running=false,detector=null,pose=null,run=0,raf=0,authTimer=0,timer=0,started=0,elapsed=0,s=createShotState(),autoRim=null,rimCandidate=null,rimVotes=0,lastRimSeen=0,manualRim=null,manualOnly=false,autoConfirmed=false,taps=[],calibrating=false,lastVideoTime=-1,lastBall=null,lastCue=null,frameEpoch=0,cameraRevision=null,lastSnapshot=null,lastPoseTime=0,flipping=false,zooming=false,zoomTimer=0,cameraFacing="environment",manualCalibration=false,countdownReady=false,countdownRun=0;
  const cue=txt=>{if(lastCue!==txt){feedback.textContent=txt;lastCue=txt}};
  const clock=()=>Math.floor((elapsed+(running&&started?performance.now()-started:0))/1000);
  function refresh(){
@@ -101,7 +102,14 @@ export function mountShotTracker({language='de',back=()=>{},authorized=()=>Promi
  function clearCanvas(){canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height)}
  function reflectControls(){syncCameraControls(element,camera,tr);zoomInput.disabled=!running||flipping;flipBtn.disabled=flipping||(!running&&primary.disabled)}
 
+ function invalidateCountdown(){countdownRun++;countdownReady=false;coach.cancel()}
+ async function beginTrackedSession(){
+  const id=++countdownRun;countdownReady=false;started=0;audio.stop();
+  cue(tr('Mach dich bereit!','Get ready!'));
+  if(await coach.countdown({facing:camera.facing,voice:false})&&running&&!disposed&&id===countdownRun){countdownReady=true;s.recent=[];s.last=null;started=performance.now();cue(tr('Bereit. Wirf zum Korb.','Ready. Shoot at the hoop.'))}
+ }
  function loseCalibration(reason){
+  invalidateCountdown();
   frameEpoch++;if(started){elapsed+=performance.now()-started;started=0}closePendingShot(s,performance.now());
   s.phase='ready';s.recent=[];s.last=null;s.rim=null;lastBall=null;lastSnapshot=null;autoRim=manualRim=null;autoConfirmed=false;rimCandidate=null;rimVotes=0;lastRimSeen=0;
   confirmBtn.hidden=autoBtn.hidden=true;calibrating=false;taps=[];cal.hidden=true;
@@ -120,7 +128,7 @@ export function mountShotTracker({language='de',back=()=>{},authorized=()=>Promi
   if(manualOnly||manualCalibration){manualBtn.click()}else{autoBtn.click()}
  }
  function stop(reason){
-  run++;frameEpoch++;if(running&&started)elapsed+=performance.now()-started;started=0;running=false;closePendingShot(s,performance.now());cancelAnimationFrame(raf);clearInterval(timer);clearInterval(authTimer);clearTimeout(zoomTimer);zooming=flipping=false;camera.stop();cameraRevision=null;lastSnapshot=null;
+  invalidateCountdown();run++;frameEpoch++;if(running&&started)elapsed+=performance.now()-started;started=0;running=false;closePendingShot(s,performance.now());cancelAnimationFrame(raf);clearInterval(timer);clearInterval(authTimer);clearTimeout(zoomTimer);zooming=flipping=false;camera.stop();cameraRevision=null;lastSnapshot=null;
   try{Promise.resolve(detector?.close?.()).catch(()=>{})}catch{}detector=null;try{pose?.close?.()}catch{}pose=null;shell.setActive(false);primary.disabled=false;q('.hs-shot-rim-mode').disabled=false;primary.textContent=tr('Kamera starten','Start camera');pause.hidden=true;manualBtn.hidden=autoBtn.hidden=confirmBtn.hidden=true;cal.hidden=true;calibrating=false;taps=[];clearCanvas();refresh();reflectControls();
   if(reason)cue(reason);status.textContent=tr('Kamera gestoppt','Camera stopped')
  }
@@ -130,26 +138,26 @@ export function mountShotTracker({language='de',back=()=>{},authorized=()=>Promi
  document.addEventListener('visibilitychange',hidden);window.addEventListener('pagehide',hidden);
  q('.hs-shot-back').onclick=leave;pause.onclick=()=>stop(tr('Einheit beendet. Unklare Würfe bleiben separat.','Session stopped. Unknown attempts remain separate.'));
  q('.hs-shot-reset').onclick=()=>{if(running)stop();s=createShotState();elapsed=0;refresh();cue(tr('Neue Einheit.','New session.'))};
- manualBtn.onclick=()=>{manualCalibration=true;detector?.stopHoopSearch?.();if(started){elapsed+=performance.now()-started;started=0}autoConfirmed=false;confirmBtn.hidden=true;closePendingShot(s,performance.now());taps=[];calibrating=true;cal.hidden=false;status.textContent=tr('Tippe auf linken und rechten Rand des Korbrings','Tap left and right edges of the rim');cue(tr('Markiere nur den Ring, nicht das Brett.','Mark the rim itself, not the backboard.'))};
- autoBtn.onclick=()=>{manualCalibration=false;detector?.resetHoop?.();if(started){elapsed+=performance.now()-started;started=0}autoConfirmed=false;confirmBtn.hidden=true;closePendingShot(s,performance.now());manualRim=null;autoRim=null;rimCandidate=null;rimVotes=0;calibrating=false;taps=[];cal.hidden=true;autoBtn.hidden=true;status.textContent=tr('Suche Korb…','Finding hoop…')};
- confirmBtn.onclick=()=>{if(!running||!autoRim||manualRim)return;autoConfirmed=true;confirmBtn.hidden=true;s.recent=[];s.last=null;if(!started)started=performance.now();cue(tr('Bereit. Wirf zum Korb.','Ready. Shoot at the hoop.'))};
+ manualBtn.onclick=()=>{invalidateCountdown();manualCalibration=true;detector?.stopHoopSearch?.();if(started){elapsed+=performance.now()-started;started=0}autoConfirmed=false;confirmBtn.hidden=true;closePendingShot(s,performance.now());taps=[];calibrating=true;cal.hidden=false;status.textContent=tr('Tippe auf linken und rechten Rand des Korbrings','Tap left and right edges of the rim');cue(tr('Markiere nur den Ring, nicht das Brett.','Mark the rim itself, not the backboard.'))};
+ autoBtn.onclick=()=>{invalidateCountdown();manualCalibration=false;detector?.resetHoop?.();if(started){elapsed+=performance.now()-started;started=0}autoConfirmed=false;confirmBtn.hidden=true;closePendingShot(s,performance.now());manualRim=null;autoRim=null;rimCandidate=null;rimVotes=0;calibrating=false;taps=[];cal.hidden=true;autoBtn.hidden=true;status.textContent=tr('Suche Korb…','Finding hoop…')};
+ confirmBtn.onclick=()=>{if(!running||!autoRim||manualRim)return;autoConfirmed=true;confirmBtn.hidden=true;s.recent=[];s.last=null;beginTrackedSession()};
  cal.onclick=e=>{
   if(!calibrating||!running||flipping||zooming||!lastSnapshot)return;const p=camera.mapPoint(e.clientX,e.clientY);if(!p||!finite(p.x)||!finite(p.y))return;const x=clamp(p.x/lastSnapshot.width,0,1),y=clamp(p.y/lastSnapshot.height,0,1);taps.push({x,y});
   if(taps.length===1){status.textContent=tr('Jetzt anderen Ringrand antippen','Now tap the other rim edge');return}
   const a=taps[0],b=taps[1],w=Math.abs(a.x-b.x);
   if(w<.012||Math.abs(a.y-b.y)>.07){taps=[];status.textContent=tr('Ringkante zu klein oder schräg. Erneut markieren.','Rim edges too small or tilted. Mark again.');return}
-  manualRim={label:'hoop',x:(a.x+b.x)/2,y:(a.y+b.y)/2,width:w,height:Math.max(.009,Math.abs(a.y-b.y)*2),score:1};calibrating=false;cal.hidden=true;autoBtn.hidden=manualOnly;if(!started)started=performance.now();s.recent=[];s.last=null;status.textContent=tr('Korbring manuell markiert','Rim marked manually');
+  manualRim={label:'hoop',x:(a.x+b.x)/2,y:(a.y+b.y)/2,width:w,height:Math.max(.009,Math.abs(a.y-b.y)*2),score:1};calibrating=false;cal.hidden=true;autoBtn.hidden=manualOnly;s.recent=[];s.last=null;status.textContent=tr('Korbring manuell markiert','Rim marked manually');beginTrackedSession();
  };
  async function stillAuthorized(){try{return !!(await authorized())}catch{return false}}
  async function start(){
-  if(running||primary.disabled||disposed)return;primary.disabled=true;poseError.hidden=true;q('.hs-shot-rim-mode').disabled=true;reflectControls();const token=++run;
+  if(running||primary.disabled||disposed)return;audio.unlock('tracker');primary.disabled=true;poseError.hidden=true;q('.hs-shot-rim-mode').disabled=true;reflectControls();const token=++run;
   if(!await stillAuthorized()){if(token===run&&!disposed)leave();return}if(disposed||token!==run)return;
   if(!navigator.mediaDevices?.getUserMedia||typeof detectorFactory!=='function'){primary.disabled=false;q('.hs-shot-rim-mode').disabled=false;reflectControls();cue(tr('Lokales Erkennungsmodell oder Kamera nicht verfügbar.','Local detector or camera unavailable.'));return}
   cue(tr('Kamera wird geöffnet…','Opening camera…'));
   try{
    const media=await camera.start(cameraFacing);
    if(disposed||token!==run||document.hidden){media?.getTracks?.().forEach(t=>t.stop());return}
-   cameraFacing=camera.facing;shell.setActive(true);reflectControls();
+   cameraFacing=camera.facing;shell.setActive(true);coach.setGuide(camera.facing);reflectControls();
    cue(tr('Lokale Modelle werden geladen…','Loading local models…'));
    const manual=q('.hs-shot-rim-mode').value==='manual';
    const model=await detectorFactory({manual});
@@ -163,7 +171,7 @@ export function mountShotTracker({language='de',back=()=>{},authorized=()=>Promi
    manualOnly=model.manualHoop===true;manualCalibration=manual||manualOnly;running=true;started=0;autoConfirmed=false;confirmBtn.hidden=true;lastVideoTime=-1;lastBall=null;autoRim=manualRim=null;rimCandidate=null;rimVotes=0;lastRimSeen=0;s.phase='ready';s.recent=[];s.last=null;s.rim=null;shell.setActive(true);manualBtn.hidden=false;autoBtn.hidden=true;cameraRevision=null;lastSnapshot=null;reflectControls();
    authTimer=setInterval(async()=>{if(!await stillAuthorized()&&running&&token===run)leave()},30000);
    timer=setInterval(refresh,200);status.textContent=manualOnly?tr('Ballmodell aktiv · Ring manuell markieren','Ball model active · mark rim manually'):tr('Suche Korb · Modell wird beim ersten Mal geladen…','Finding hoop · model downloads on first use…');if(manualCalibration){manualBtn.click()}
-   loop(token)
+   coach.setGuide(camera.facing);audio.instruction('tracker');loop(token)
   }catch(e){if(token===run&&!disposed){stop(tr('Kamera oder Modell konnte nicht gestartet werden.','Camera or detector could not start.'))}}
  }
  primary.onclick=start;
@@ -217,13 +225,14 @@ export function mountShotTracker({language='de',back=()=>{},authorized=()=>Promi
   const revision=camera.revision;
   if(cameraRevision!==null&&revision!==cameraRevision&&!zooming){loseCalibration(tr('Bildausrichtung geändert · Ring neu markieren','Frame orientation changed · recalibrate rim'));reacquire()}
   cameraRevision=revision;lastSnapshot={width:frame.width,height:frame.height};
+  if((manualRim||autoConfirmed)&&!countdownReady&&!calibrating){draw(null,manualRim||autoRim,null);raf=requestAnimationFrame(()=>loop(token));return}
   if(zooming){draw(null,null,null);raf=requestAnimationFrame(()=>loop(token));return}
   const frameId=frameEpoch;
   try{
    const t=performance.now();let landmarks=null;
    if(pose)try{
     lastPoseTime=Math.max(t,lastPoseTime+.01);
-    landmarks=readPose(pose,frame,lastPoseTime).landmarks
+    landmarks=readPose(pose,frame,lastPoseTime).landmarks;coach.bodyFound(!!landmarks)
    }catch{try{pose.close()}catch{}pose=null;poseError.hidden=false}
    draw(null,manualRim||autoRim,landmarks);
    const expiry=setTimeout(()=>{if(!disposed&&running&&token===run&&frameId===frameEpoch)draw(null,manualRim||autoRim,null)},300);
@@ -234,9 +243,10 @@ export function mountShotTracker({language='de',back=()=>{},authorized=()=>Promi
    const all=Array.isArray(boxes)?boxes:[],rim=chooseRim(all,t),ball=chooseBall(all);if(ball)lastBall=ball;
    const timely=performance.now()-t<300;
    if(!calibrating){
-    const finished=s.makes+s.misses+s.unknown;const ready=!!manualRim||autoConfirmed;
-    if(ready)stepShot(s,ball,rim,t);refresh();draw(timely?ball:null,rim,timely?landmarks:null);
+    const finished=s.makes+s.misses+s.unknown;const madeBefore=s.makes;const calibrated=!!manualRim||autoConfirmed;const ready=calibrated&&countdownReady;
+    if(ready)stepShot(s,ball,rim,t);if(s.makes>madeBefore)coach.bingo();refresh();draw(timely?ball:null,rim,timely?landmarks:null);
     confirmBtn.hidden=!rim||!!manualRim||autoConfirmed;
+    if(calibrated&&!countdownReady){raf=requestAnimationFrame(()=>loop(token));return}
     if(!rim){status.textContent=manualOnly?tr('Ballmodell aktiv · Ring manuell markieren','Ball model active · mark rim manually'):tr('Korb nicht eindeutig erkannt · Ring markieren','Hoop not clear · mark rim');cue(tr('Halte Ring und Ballflug sichtbar.','Keep rim and ball flight visible.'))}
     else if(!ready){status.textContent=tr('KI-Vorschlag · Ring visuell bestätigen','AI suggestion · confirm rim visually');cue(tr('Prüfe, ob die grüne Linie genau am Korbring liegt.','Check that the green line is exactly on the rim.'))}
     else{status.textContent=manualRim?tr('Ring manuell markiert','Rim manually marked'):tr('Automatischer Ring bestätigt (Beta)','Automatic rim confirmed (beta)');
