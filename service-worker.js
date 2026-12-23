@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoopslot-pwa-v135-camera-compositor';
+const CACHE_NAME = 'hoopslot-pwa-v136-training-camera';
 const PUSH_DEVICE_CACHE = 'hoopslot-push-device-v1';
 const DESIGN_FILES = [
   "./assets/coaches/mia.webp",
