@@ -31,7 +31,7 @@ export function createTrainingScreen({tr,title,badge='',metrics='',help='',optio
  const screen=document.createElement('section');
  screen.className='ac-capture training-camera-screen'+(shot?' hs-shot-screen':'');
  screen.setAttribute('role','dialog');screen.setAttribute('aria-modal','true');screen.setAttribute('aria-labelledby','acCaptureTitle');
- screen.innerHTML=`<div class="ac-stage${shot?' hs-shot-stage':''}"><video playsinline muted autoplay></video><canvas></canvas><div class="ac-camera-placeholder" id="acPlaceholder"><span>📷</span><strong>${tr('Bereit für dein Training?','Ready to train?')}</strong></div>${extraStage}</div>
+ screen.innerHTML=`<div class="ac-stage${shot?' hs-shot-stage':''}"><video playsinline muted autoplay></video><canvas></canvas><div class="ac-camera-placeholder" id="acPlaceholder"><span aria-hidden="true">📷</span><strong id="acCameraState"></strong></div>${extraStage}</div>
  <div class="ac-capture-top">
  <div class="ac-top"><button class="ac-back${shot?' hs-shot-back':''}" type="button" aria-label="${tr('Zurück zur Academy','Back to Academy')}">‹</button><div><h2 id="acCaptureTitle">${title}</h2></div>${badge}</div>
  ${metrics}
@@ -41,17 +41,29 @@ export function createTrainingScreen({tr,title,badge='',metrics='',help='',optio
  <div class="ac-capture-bottom">${options}
  <div class="camera-controls" hidden><label class="camera-zoom-label"><span>Zoom</span><input id="acZoom" class="camera-zoom" type="range" min="1" max="4" step="0.1" value="1" aria-label="Zoom"><output class="camera-zoom-val" id="acZoomValue">1.0×</output></label><button class="camera-flip" id="acFlip" type="button" aria-label="${cameraText(tr,'environment')}">↺ <span>${tr('Kamera','Camera')}</span></button></div>
  <p class="ac-feedback${shot?' hs-shot-feedback':''}" id="acFeedback" role="status">${feedback}</p>
- <div class="ac-capture-actions">${extraActions}<button class="ac-primary${shot?' hs-shot-primary':''}" id="acStart" type="button">${tr('Kamera starten','Start camera')}</button><button class="ac-secondary${shot?' hs-shot-pause':''}" id="acStop" type="button" hidden>${tr('Pause','Pause')}</button></div>
+ <div class="ac-capture-actions">${extraActions}<button class="ac-camera-retry" id="acRetryCamera" type="button">${tr('📷 Kamera öffnen','📷 Open camera')}</button><button class="ac-primary${shot?' hs-shot-primary':''}" id="acStart" type="button">${tr('Starten','Start')}</button><button class="ac-secondary${shot?' hs-shot-pause':''}" id="acStop" type="button" hidden>${tr('Pause','Pause')}</button></div>
  </div>`;
  const app=document.getElementById('app'),wasInert=!!app?.inert;
  document.body.append(screen);document.documentElement.classList.add('ac-capture-open');if(app)app.inert=true;
  screen.querySelector('.ac-back').onclick=back;
  screen.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();back();return}if(e.key==='Tab'){const focusable=[...screen.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),summary')].filter(el=>el.getClientRects().length);if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
  let destroyed=false;
- function setActive(active){
-  screen.classList.toggle('is-capturing',active);screen.querySelector('#acStart').hidden=active;screen.querySelector('#acStop').hidden=!active;screen.querySelector('#acPlaceholder').hidden=active;screen.querySelector('.camera-controls').hidden=!active;
-  if(active)screen.querySelector('.ac-capture-help').open=false;
+ function setPhase(phase){
+  const live=phase==='preview'||phase==='loading'||phase==='training';
+  const capturing=phase==='loading'||phase==='training';
+  screen.dataset.cameraPhase=phase;screen.classList.toggle('is-capturing',capturing);screen.classList.toggle('has-camera',live);
+  screen.querySelector('#acStart').hidden=capturing;screen.querySelector('#acStart').disabled=phase!=='preview';
+  screen.querySelector('#acStop').hidden=!capturing;
+  screen.querySelector('#acRetryCamera').hidden=live;screen.querySelector('#acRetryCamera').disabled=phase==='requesting';
+  screen.querySelector('#acRetryCamera').textContent=phase==='error'?tr('📷 Kamera erneut öffnen','📷 Retry camera'):tr('📷 Kamera öffnen','📷 Open camera');
+  screen.querySelector('#acPlaceholder').hidden=live;
+  screen.querySelector('#acCameraState').textContent=phase==='requesting'?tr('Kamera wird geöffnet…','Opening camera…'):'';
+  screen.querySelector('.camera-controls').hidden=!live;
+  screen.querySelector('#acZoom').disabled=!live;screen.querySelector('#acFlip').disabled=!live;
+  if(capturing)screen.querySelector('.ac-capture-help').open=false;
  }
+ function setActive(active){setPhase(active?'training':'idle')}
+ setPhase('idle');
  function destroy(){if(destroyed)return;destroyed=true;screen.remove();document.documentElement.classList.remove('ac-capture-open');if(app)app.inert=wasInert;}
- return {screen,setActive,destroy};
+ return {screen,setPhase,setActive,destroy};
 }

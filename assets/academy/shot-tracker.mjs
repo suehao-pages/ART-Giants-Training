@@ -1,10 +1,11 @@
 /* HoopSlot Shooting Lab Beta — local-only video, conservative visible-trajectory estimator.
  * Detector coordinates are normalized center x/y, width/height in the source video.
  * No 3-D/depth, release pose, or distance inference is claimed. */
-import {createCameraView} from './camera-view.mjs?v=136';
-import {createTrainingAudio,createTrainingCoach} from './training-coach.mjs?v=137';
+import {createCameraView} from './camera-view.mjs?v=138';
+import {createCameraPreview} from './camera-preview.mjs?v=138';
+import {createTrainingAudio,createTrainingCoach} from './training-coach.mjs?v=138';
 const finite=n=>Number.isFinite(n);
-import {createTrainingScreen,createPose,readPose,drawSkeleton,syncCameraControls} from './training-screen.mjs?v=136';
+import {createTrainingScreen,createPose,readPose,drawSkeleton,syncCameraControls} from './training-screen.mjs?v=138';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const isHoop=b=>/^(hoop|rim|basket|basketball[ _-]?(hoop|rim)|korb)$/i.test(String(b?.label||'').trim());
 const isBall=b=>/^(ball|basketball|sports[ _-]?ball|basketball[ _-]?ball)$/i.test(String(b?.label||'').trim());
@@ -85,13 +86,13 @@ export function mountShotTracker({language='de',back=()=>{},authorized=()=>Promi
   extraStage:'<div class="hs-shot-calibration" hidden></div>',
   extraTop:`<div class="hs-shot-pose-error" role="status" hidden>${tr('Skelett nicht verfügbar.','Skeleton unavailable.')}</div><div class="hs-shot-rimstatus">${tr('Kamera noch nicht gestartet','Camera not started')}</div>`,
   options:`<label class="hs-shot-mode"><span>${tr('Ring-Erkennung','Rim detection')}</span><select class="hs-shot-rim-mode"><option value="manual">${tr('Manuell · empfohlen','Manual · recommended')}</option><option value="auto">${tr('Automatisch · Beta','Automatic · beta')}</option></select></label>`,
-  feedback:tr('Die Kamera wird erst nach deinem Start eingeschaltet.','Your camera only starts when you choose.'),
+  feedback:tr('Kamera wird geöffnet…','Opening camera…'),
   extraActions:`<div class="hs-shot-actions">`+`<button class="hs-shot-manual" hidden>${tr('Ring markieren','Mark rim')}</button><button class="hs-shot-auto" hidden>${tr('Auto','Auto')}</button><button class="hs-shot-confirm" hidden>${tr('Ring bestätigen','Confirm rim')}</button><button class="hs-shot-reset">${tr('Neu','Reset')}</button>`+'</div>'});
  const element=shell.screen;const audio=createTrainingAudio(language),coach=createTrainingCoach({screen:element,tr,language,id:'tracker',audio});
  const q=s=>element.querySelector(s),video=q('video'),canvas=q('canvas'),stage=q('.hs-shot-stage'),status=q('.hs-shot-rimstatus'),feedback=q('.hs-shot-feedback'),primary=q('.hs-shot-primary'),pause=q('.hs-shot-pause'),manualBtn=q('.hs-shot-manual'),autoBtn=q('.hs-shot-auto'),confirmBtn=q('.hs-shot-confirm'),cal=q('.hs-shot-calibration');
  const poseError=q('.hs-shot-pose-error');
  const camera=createCameraView({video,canvas,stage}),zoomInput=q(".camera-zoom"),zoomVal=q(".camera-zoom-val"),flipBtn=q(".camera-flip");
- let disposed=false,running=false,detector=null,pose=null,run=0,raf=0,authTimer=0,timer=0,started=0,elapsed=0,s=createShotState(),autoRim=null,rimCandidate=null,rimVotes=0,lastRimSeen=0,manualRim=null,manualOnly=false,autoConfirmed=false,taps=[],calibrating=false,lastVideoTime=-1,lastBall=null,lastCue=null,frameEpoch=0,cameraRevision=null,lastSnapshot=null,lastPoseTime=0,flipping=false,zooming=false,zoomTimer=0,cameraFacing="environment",manualCalibration=false,countdownReady=false,countdownRun=0;
+ let preview=null,previewAuth=0,loading=false,disposed=false,running=false,detector=null,pose=null,run=0,raf=0,authTimer=0,timer=0,started=0,elapsed=0,s=createShotState(),autoRim=null,rimCandidate=null,rimVotes=0,lastRimSeen=0,manualRim=null,manualOnly=false,autoConfirmed=false,taps=[],calibrating=false,lastVideoTime=-1,lastBall=null,lastCue=null,frameEpoch=0,cameraRevision=null,lastSnapshot=null,lastPoseTime=0,flipping=false,zooming=false,zoomTimer=0,cameraFacing="environment",manualCalibration=false,countdownReady=false,countdownRun=0;
  const cue=txt=>{if(lastCue!==txt){feedback.textContent=txt;lastCue=txt}};
  const clock=()=>Math.floor((elapsed+(running&&started?performance.now()-started:0))/1000);
  function refresh(){
@@ -100,7 +101,7 @@ export function mountShotTracker({language='de',back=()=>{},authorized=()=>Promi
   q('[data-stat="accuracy"]').textContent=st.accuracy===null?'—':st.accuracy+'%';
  }
  function clearCanvas(){canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height)}
- function reflectControls(){syncCameraControls(element,camera,tr);zoomInput.disabled=!running||flipping;flipBtn.disabled=flipping||(!running&&primary.disabled)}
+ function reflectControls(){syncCameraControls(element,camera,tr);zoomInput.disabled=!preview?.live||flipping;flipBtn.disabled=!preview?.live||flipping}
 
  function invalidateCountdown(){countdownRun++;countdownReady=false;coach.cancel()}
  async function beginTrackedSession(){
@@ -127,22 +128,28 @@ export function mountShotTracker({language='de',back=()=>{},authorized=()=>Promi
   if(!running||disposed||flipping||zooming)return;
   if(manualOnly||manualCalibration){manualBtn.click()}else{autoBtn.click()}
  }
- function stop(reason){
-  invalidateCountdown();run++;frameEpoch++;if(running&&started)elapsed+=performance.now()-started;started=0;running=false;closePendingShot(s,performance.now());cancelAnimationFrame(raf);clearInterval(timer);clearInterval(authTimer);clearTimeout(zoomTimer);zooming=flipping=false;camera.stop();cameraRevision=null;lastSnapshot=null;
-  try{Promise.resolve(detector?.close?.()).catch(()=>{})}catch{}detector=null;try{pose?.close?.()}catch{}pose=null;shell.setActive(false);primary.disabled=false;q('.hs-shot-rim-mode').disabled=false;primary.textContent=tr('Kamera starten','Start camera');pause.hidden=true;manualBtn.hidden=autoBtn.hidden=confirmBtn.hidden=true;cal.hidden=true;calibrating=false;taps=[];clearCanvas();refresh();reflectControls();
-  if(reason)cue(reason);status.textContent=tr('Kamera gestoppt','Camera stopped')
+ function stopAnalysis(reason,keepPreview=true){
+  invalidateCountdown();run++;frameEpoch++;if(running&&started)elapsed+=performance.now()-started;started=0;running=false;loading=false;closePendingShot(s,performance.now());cancelAnimationFrame(raf);clearInterval(timer);clearInterval(authTimer);clearTimeout(zoomTimer);zooming=flipping=false;cameraRevision=null;lastSnapshot=null;
+  try{Promise.resolve(detector?.close?.()).catch(()=>{})}catch{}detector=null;try{pose?.close?.()}catch{}pose=null;q('.hs-shot-rim-mode').disabled=false;manualBtn.hidden=autoBtn.hidden=confirmBtn.hidden=true;cal.hidden=true;calibrating=false;taps=[];clearCanvas();refresh();
+  if(keepPreview&&preview?.live){shell.setPhase('preview');coach.setGuide(camera.facing);reflectControls();status.textContent=tr('Kamera bereit','Camera ready');cue(reason||tr('Richte die Kamera aus und tippe Starten.','Frame yourself and tap Start.'))}
+  else if(reason)cue(reason);
  }
- function destroy(){if(disposed)return;stop();disposed=true;document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pagehide',hidden);observer?.disconnect();shell.destroy();}
+ function stop(reason){stopAnalysis(reason,false);clearInterval(previewAuth);previewAuth=0;preview?.stop();status.textContent=tr('Kamera gestoppt','Camera stopped')}
+ function destroy(){if(disposed)return;stop();disposed=true;preview?.dispose();document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pagehide',hidden);observer?.disconnect();shell.destroy();}
  function leave(){destroy();back()}
  const hidden=e=>{if(document.hidden||e?.type==='pagehide')stop(tr('Kamera pausiert.','Camera paused.'))};
  document.addEventListener('visibilitychange',hidden);window.addEventListener('pagehide',hidden);
- q('.hs-shot-back').onclick=leave;pause.onclick=()=>stop(tr('Einheit beendet. Unklare Würfe bleiben separat.','Session stopped. Unknown attempts remain separate.'));
- q('.hs-shot-reset').onclick=()=>{if(running)stop();s=createShotState();elapsed=0;refresh();cue(tr('Neue Einheit.','New session.'))};
- manualBtn.onclick=()=>{invalidateCountdown();manualCalibration=true;detector?.stopHoopSearch?.();if(started){elapsed+=performance.now()-started;started=0}autoConfirmed=false;confirmBtn.hidden=true;closePendingShot(s,performance.now());taps=[];calibrating=true;cal.hidden=false;status.textContent=tr('Tippe auf linken und rechten Rand des Korbrings','Tap left and right edges of the rim');cue(tr('Markiere nur den Ring, nicht das Brett.','Mark the rim itself, not the backboard.'))};
- autoBtn.onclick=()=>{invalidateCountdown();manualCalibration=false;detector?.resetHoop?.();if(started){elapsed+=performance.now()-started;started=0}autoConfirmed=false;confirmBtn.hidden=true;closePendingShot(s,performance.now());manualRim=null;autoRim=null;rimCandidate=null;rimVotes=0;calibrating=false;taps=[];cal.hidden=true;autoBtn.hidden=true;status.textContent=tr('Suche Korb…','Finding hoop…')};
+ q('.hs-shot-back').onclick=leave;pause.onclick=()=>stopAnalysis(tr('Einheit pausiert. Unklare Würfe bleiben separat.','Session paused. Unknown attempts remain separate.'));
+ q('.hs-shot-reset').onclick=()=>{if(running||loading)stopAnalysis();s=createShotState();elapsed=0;refresh();cue(tr('Neue Einheit.','New session.'))};
+ manualBtn.onclick=()=>{invalidateCountdown();frameEpoch++;manualCalibration=true;detector?.stopHoopSearch?.();if(started){elapsed+=performance.now()-started;started=0}autoConfirmed=false;confirmBtn.hidden=true;closePendingShot(s,performance.now());taps=[];calibrating=true;cal.hidden=false;status.textContent=tr('Tippe auf linken und rechten Rand des Korbrings','Tap left and right edges of the rim');cue(tr('Markiere nur den Ring, nicht das Brett.','Mark the rim itself, not the backboard.'))};
+ autoBtn.onclick=()=>{invalidateCountdown();frameEpoch++;manualCalibration=false;detector?.resetHoop?.();if(started){elapsed+=performance.now()-started;started=0}autoConfirmed=false;confirmBtn.hidden=true;closePendingShot(s,performance.now());manualRim=null;autoRim=null;rimCandidate=null;rimVotes=0;calibrating=false;taps=[];cal.hidden=true;autoBtn.hidden=true;status.textContent=tr('Suche Korb…','Finding hoop…')};
  confirmBtn.onclick=()=>{if(!running||!autoRim||manualRim)return;autoConfirmed=true;confirmBtn.hidden=true;s.recent=[];s.last=null;beginTrackedSession()};
  cal.onclick=e=>{
-  if(!calibrating||!running||flipping||zooming||!lastSnapshot)return;const p=camera.mapPoint(e.clientX,e.clientY);if(!p||!finite(p.x)||!finite(p.y))return;const x=clamp(p.x/lastSnapshot.width,0,1),y=clamp(p.y/lastSnapshot.height,0,1);taps.push({x,y});
+  if(!calibrating||!running||flipping||zooming)return;
+  // Rim marking uses normalized viewport coordinates directly. A resize/zoom
+  // may temporarily invalidate a detector snapshot, but the live video is ready.
+  const rect=stage.getBoundingClientRect();if(!(rect.width>0&&rect.height>0))return;
+  const nx=clamp((e.clientX-rect.left)/rect.width,0,1),x=camera.facing==='user'?1-nx:nx,y=clamp((e.clientY-rect.top)/rect.height,0,1);if(!finite(x)||!finite(y))return;taps.push({x,y});
   if(taps.length===1){status.textContent=tr('Jetzt anderen Ringrand antippen','Now tap the other rim edge');return}
   const a=taps[0],b=taps[1],w=Math.abs(a.x-b.x);
   if(w<.012||Math.abs(a.y-b.y)>.07){taps=[];status.textContent=tr('Ringkante zu klein oder schräg. Erneut markieren.','Rim edges too small or tilted. Mark again.');return}
@@ -150,15 +157,11 @@ export function mountShotTracker({language='de',back=()=>{},authorized=()=>Promi
  };
  async function stillAuthorized(){try{return !!(await authorized())}catch{return false}}
  async function start(){
-  if(running||primary.disabled||disposed)return;audio.unlock('tracker');primary.disabled=true;poseError.hidden=true;q('.hs-shot-rim-mode').disabled=true;reflectControls();const token=++run;
-  if(!await stillAuthorized()){if(token===run&&!disposed)leave();return}if(disposed||token!==run)return;
-  if(!navigator.mediaDevices?.getUserMedia||typeof detectorFactory!=='function'){primary.disabled=false;q('.hs-shot-rim-mode').disabled=false;reflectControls();cue(tr('Lokales Erkennungsmodell oder Kamera nicht verfügbar.','Local detector or camera unavailable.'));return}
-  cue(tr('Kamera wird geöffnet…','Opening camera…'));
+  if(running||loading||!preview?.live||disposed)return;audio.unlock('tracker');preview.gestureRotation();loading=true;poseError.hidden=true;q('.hs-shot-rim-mode').disabled=true;shell.setPhase('loading');const token=++run;
+  if(!await stillAuthorized()){if(token===run&&!disposed)leave();return}if(disposed||token!==run||!preview.live)return;
+  if(typeof detectorFactory!=='function'){stopAnalysis(tr('Lokales Erkennungsmodell nicht verfügbar.','Local detector unavailable.'));return}
+  cue(tr('Lokale Modelle werden geladen…','Loading local models…'));
   try{
-   const media=await camera.start(cameraFacing);
-   if(disposed||token!==run||document.hidden){media?.getTracks?.().forEach(t=>t.stop());return}
-   cameraFacing=camera.facing;shell.setActive(true);coach.setGuide(camera.facing);reflectControls();
-   cue(tr('Lokale Modelle werden geladen…','Loading local models…'));
    const manual=q('.hs-shot-rim-mode').value==='manual';
    const model=await detectorFactory({manual});
    if(disposed||token!==run){try{Promise.resolve(model?.close?.()).catch(()=>{})}catch{}return}
@@ -168,30 +171,24 @@ export function mountShotTracker({language='de',back=()=>{},authorized=()=>Promi
    const poseModel=await createPose().catch(()=>null);
    if(disposed||token!==run){try{poseModel?.close()}catch{}return}
    pose=poseModel;poseError.hidden=!!pose;lastPoseTime=0;cancelAnimationFrame(raf);
-   manualOnly=model.manualHoop===true;manualCalibration=manual||manualOnly;running=true;started=0;autoConfirmed=false;confirmBtn.hidden=true;lastVideoTime=-1;lastBall=null;autoRim=manualRim=null;rimCandidate=null;rimVotes=0;lastRimSeen=0;s.phase='ready';s.recent=[];s.last=null;s.rim=null;shell.setActive(true);manualBtn.hidden=false;autoBtn.hidden=true;cameraRevision=null;lastSnapshot=null;reflectControls();
-   authTimer=setInterval(async()=>{if(!await stillAuthorized()&&running&&token===run)leave()},30000);
+   manualOnly=model.manualHoop===true;manualCalibration=manual||manualOnly;loading=false;running=true;started=0;autoConfirmed=false;confirmBtn.hidden=true;lastVideoTime=-1;lastBall=null;autoRim=manualRim=null;rimCandidate=null;rimVotes=0;lastRimSeen=0;s.phase='ready';s.recent=[];s.last=null;s.rim=null;shell.setPhase('training');manualBtn.hidden=false;autoBtn.hidden=true;cameraRevision=null;lastSnapshot=null;reflectControls();
+   
    timer=setInterval(refresh,200);status.textContent=manualOnly?tr('Ballmodell aktiv · Ring manuell markieren','Ball model active · mark rim manually'):tr('Suche Korb · Modell wird beim ersten Mal geladen…','Finding hoop · model downloads on first use…');if(manualCalibration){manualBtn.click()}
    coach.setGuide(camera.facing);audio.instruction('tracker');loop(token)
-  }catch(e){if(token===run&&!disposed){stop(tr('Kamera oder Modell konnte nicht gestartet werden.','Camera or detector could not start.'))}}
+  }catch(e){if(token===run&&!disposed){stopAnalysis(tr('Modell konnte nicht gestartet werden. Tippe erneut Starten.','Detector could not start. Tap Start again.'))}}
  }
  primary.onclick=start;
  zoomInput.oninput=()=>{
-  if(!running||flipping)return;const prior=camera.zoom,actual=camera.setZoom(Number(zoomInput.value));reflectControls();
+  if(!preview?.live||flipping)return;const prior=camera.zoom,actual=camera.setZoom(Number(zoomInput.value));reflectControls();
+  if(!running)return;
   if(Math.abs(actual-prior)<.001)return;
   if(!zooming)loseCalibration(tr('Zoom geändert · Ring neu markieren','Zoom changed · recalibrate rim'));else frameEpoch++;
   zooming=true;clearTimeout(zoomTimer);zoomTimer=setTimeout(()=>{if(!running||disposed)return;zooming=false;cameraRevision=null;reacquire()},220)
  };
- flipBtn.onclick=async()=>{
-  if(disposed||flipping)return;
-  const target=cameraFacing==='user'?'environment':'user';
-  if(!running){cameraFacing=target;reflectControls();return}
-  clearTimeout(zoomTimer);zooming=false;flipping=true;cameraFacing=target;loseCalibration(tr('Kamera gewechselt · Ring neu markieren','Camera changed · recalibrate rim'));reflectControls();const token=run;
-  try{
-   // Shared start replaces the old tracks without dropping the active orientation exception.
-   const media=await camera.start(cameraFacing);
-   if(disposed||token!==run||document.hidden){media?.getTracks?.().forEach(t=>t.stop());return}
-   cameraFacing=camera.facing;flipping=false;cameraRevision=null;lastSnapshot=null;lastVideoTime=-1;reflectControls();reacquire()
-  }catch{if(token===run&&!disposed)stop(tr('Kamera konnte nicht gewechselt werden.','Unable to switch camera.'))}
+ flipBtn.onclick=()=>{
+  if(disposed||!preview?.live||flipping)return;preview.gestureRotation();
+  const target=camera.facing==='user'?'environment':'user';
+  stopAnalysis(null,false);preview.request(target);
  };
  function chooseBall(boxes){const balls=boxes.filter(b=>validBox(b)&&isBall(b)&&visible(b));if(!balls.length)return null;
   if(balls.length>1){if(!lastBall)return null;balls.sort((a,b)=>normDist(a,lastBall)-normDist(b,lastBall));if(normDist(balls[0],lastBall)>.22||normDist(balls[1],lastBall)-normDist(balls[0],lastBall)<.025)return null}
@@ -220,7 +217,7 @@ export function mountShotTracker({language='de',back=()=>{},authorized=()=>Promi
   if(disposed||!running||token!==run||document.hidden)return;
   if(flipping||video.readyState<2||video.currentTime===lastVideoTime){raf=requestAnimationFrame(()=>loop(token));return}
   lastVideoTime=video.currentTime;
-  let frame;try{frame=camera.capture()}catch{if(token===run&&!disposed)stop(tr('Erkennung unterbrochen. Bitte neu starten.','Detection interrupted. Please restart.'));return}
+  let frame;try{frame=camera.capture()}catch{if(token===run&&!disposed)stopAnalysis(tr('Erkennung unterbrochen. Bitte Starten tippen.','Detection interrupted. Tap Start.'));return}
   if(!frame){raf=requestAnimationFrame(()=>loop(token));return}
   const revision=camera.revision;
   if(cameraRevision!==null&&revision!==cameraRevision&&!zooming){loseCalibration(tr('Bildausrichtung geändert · Ring neu markieren','Frame orientation changed · recalibrate rim'));reacquire()}
@@ -256,8 +253,13 @@ export function mountShotTracker({language='de',back=()=>{},authorized=()=>Promi
      else if(s.phase==='ready')cue(tr('Bereit. Wirf zum Korb.','Ready. Shoot at the hoop.'))
     }
    }else draw(timely?ball:null,manualRim||autoRim,timely?landmarks:null);
-  }catch{if(token===run&&!disposed)stop(tr('Erkennung unterbrochen. Bitte neu starten.','Detection interrupted. Please restart.'));return}
+  }catch{if(token===run&&!disposed)stopAnalysis(tr('Erkennung unterbrochen. Bitte Starten tippen.','Detection interrupted. Tap Start.'));return}
   raf=requestAnimationFrame(()=>loop(token))
  }
- refresh();reflectControls();q('.hs-shot-back').focus({preventScroll:true});return destroy
+ preview=createCameraPreview({shell,camera,tr,language,authorized:stillAuthorized,onDenied:leave,onReady:()=>{
+  cameraFacing=camera.facing;coach.setGuide(camera.facing);status.textContent=tr('Kamera bereit','Camera ready');reflectControls();clearInterval(previewAuth);
+  previewAuth=setInterval(async()=>{if(!await stillAuthorized()&&!disposed)leave()},60000)
+ },onError:()=>{stopAnalysis(null,false);clearInterval(previewAuth);previewAuth=0;status.textContent=tr('Kamera nicht verfügbar','Camera unavailable')}});
+ q('#acRetryCamera').onclick=()=>preview.request();
+ refresh();q('.hs-shot-back').focus({preventScroll:true});preview.request('environment');return destroy
 }

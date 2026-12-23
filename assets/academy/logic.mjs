@@ -1,3 +1,4 @@
+import {updateDribble} from './dribble-assist.mjs?v=138';
 /* HoopSlot Academy experimental observation rules. Not clinical or coach-certified metrics. */
 export const LESSONS = [
  {id:'stance',icon:'🛡️',goal:5,xp:10,unit:'seconds',ball:false,angle:'front',de:['Bereit zum Spiel','Gehe bequem in die Basketball-Grundstellung. Halte den ganzen Körper im Bild und bleibe fünf Sekunden stabil.','Vorne • ganzer Körper'],en:['Ready stance','Get into a comfortable basketball stance. Keep your entire body in frame and hold for five seconds.','Front • full body']},
@@ -28,6 +29,7 @@ export function fresh(){return {count:0,held:0,last:0,stage:'start',since:0,low:
 export function update(s,id,f,ball,now,hand='right'){
  const dt=s.last?Math.min(180,Math.max(0,now-s.last)):0;s.last=now;
  const fail=(reason)=>{if(s.since&&now-s.since>1000){s.stage='start';s.ready=false;s.steps=0;s.lifted=-1;s.lastFoot=-1;s.previousSide=0;s.previousBall=null}return {count:s.count,reason}};
+ if(id.startsWith('bounce'))return updateDribble(s,id,f,ball,now);
  if(!f)return fail('frame');
  const {hips,should,torso,feet,ankle,knee,kneeL,kneeR,wrists,elbows,p,aspect}=f;
  const handIdx=hand==='left'?0:1,idx=id==='bounceL'?0:id==='bounceR'?1:handIdx;
@@ -38,19 +40,9 @@ export function update(s,id,f,ball,now,hand='right'){
   if(ok)s.held+=dt;
   s.count=Math.floor(s.held/1000);return {count:s.count,reason:ok?'good':'stance'};
  }
- if(id.startsWith('bounce')||id==='cross'){
+ if(id==='cross'){
   if(!ball||!Number.isFinite(ball.x)||!Number.isFinite(ball.y))return fail('ball');
   const b={x:ball.x*aspect,y:ball.y},near=(w)=>w&&dist(w,b)<torso*.62;
-  if(id.startsWith('bounce')){
-   if(!wrists[idx])return fail('frame');
-   const upper=b.y<hips.y+torso*.40&&near(wrists[idx]);
-   const lower=b.y>Math.max(knee[0].y,knee[1].y)-torso*.12&&b.y<feet.y+torso*.45;
-   if(s.stage==='start'&&upper){s.stage='down';s.since=now}
-   if(s.stage==='down'&&lower&&now-s.since>100){s.stage='up';s.since=now}
-   if(s.stage==='up'&&upper&&now-s.since>100){rep();s.stage='down';s.since=now;return {count:s.count,reason:'good'}}
-   if(s.since&&now-s.since>1800){s.stage='start'}
-   return {count:s.count,reason:'bounce'};
-  }
   // Low crossover candidate. No claim about occluded depth or actual through-leg trajectory.
   if(!wrists[0]||!wrists[1])return fail('frame');
   const side=b.x<hips.x-torso*.18?-1:b.x>hips.x+torso*.18?1:0;

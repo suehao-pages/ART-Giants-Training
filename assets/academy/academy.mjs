@@ -1,7 +1,10 @@
-import {createCameraView} from './camera-view.mjs?v=136';
-import {createTrainingAudio,createTrainingCoach} from './training-coach.mjs?v=137';
-import {createTrainingScreen,visionRuntime,createPose,readPose,drawSkeleton,syncCameraControls} from './training-screen.mjs?v=136';
-import {LESSONS,DAY_BONUS,dailyDay,dayState,dayXP,record,fresh,features,update,clamp} from './logic.mjs';
+import {createCameraView} from './camera-view.mjs?v=138';
+import {createCameraPreview} from './camera-preview.mjs?v=138';
+import {mountShotTracker} from './shot-tracker.mjs?v=138';
+import {createTrainingAudio,createTrainingCoach} from './training-coach.mjs?v=138';
+import {createTrainingScreen,visionRuntime,createPose,readPose,drawSkeleton,syncCameraControls} from './training-screen.mjs?v=138';
+import {LESSONS,DAY_BONUS,dailyDay,dayState,dayXP,record,fresh,features,update,clamp} from './logic.mjs?v=138';
+import {chooseDribbleBall,dribbleROI} from './dribble-assist.mjs?v=138';
 let stopCurrent=()=>{};
 export function closeAcademy(){stopCurrent()}
 const mediaBase=new URL('.',import.meta.url);
@@ -45,13 +48,18 @@ export function mountAcademy({root,user,language,back,authorized}){
  const en=language==='en',tr=(de,english)=>en?english:de,lang=en?'en':'de',key='hoopslot:academy-beta:v132:'+user;
  const audio=createTrainingAudio(lang);let coach=null;
  let data=safeJSON(key),run=0,view=null,pose=null,detector=null,raf=0,disposed=false,current=null,session=null,activeDay=dailyDay(),selectedHand='right',checking=false,lastCheck=0,freePractice=false;
- let capture=null,trainingScreen=null,shotCleanup=null,shotOpening=false;
+ let capture=null,trainingScreen=null,shotCleanup=null,shotOpening=false,preview=null,previewAuth=0,analyzing=false;
  function leaveShot(){const cleanup=shotCleanup;shotCleanup=null;if(cleanup)try{cleanup()}catch{}}
  const q=s=>(capture||root).querySelector(s),on=(s,fn)=>{const el=q(s);if(el)el.onclick=fn};
  function releaseCapture(){coach?.cancel();coach=null;trainingScreen?.destroy();trainingScreen=null;capture=null}
  function syncControls(){if(view&&capture)syncCameraControls(capture,view,tr)}
- function cameraUi(active){trainingScreen?.setActive(active);if(active)syncControls();else if(capture){q('#acZoom').disabled=false;q('#acFlip').disabled=false}}
- function stopCamera(){coach?.cancel();audio.stop();run++;cancelAnimationFrame(raf);raf=0;view?.stop();view=null;try{pose?.close()}catch{}try{detector?.close()}catch{}pose=detector=null;const video=q('video');if(video){video.pause();video.srcObject=null}}
+ function stopAnalysis(keepPreview=true){
+  analyzing=false;run++;cancelAnimationFrame(raf);raf=0;coach?.cancel();audio.stop();
+  try{pose?.close()}catch{}try{detector?.close()}catch{}pose=detector=null;
+  try{view?.present()}catch{}
+  if(keepPreview&&preview?.live&&capture){trainingScreen.setPhase('preview');syncControls();coach?.setGuide(view.facing,selectedHand);q('#acFeedback').textContent=tr('Richte die Kamera aus und tippe Starten.','Frame yourself and tap Start.')}
+ }
+ function stopCamera(){stopAnalysis(false);clearInterval(previewAuth);previewAuth=0;preview?.dispose();preview=null;view=null;}
  const hidden=e=>{if(document.hidden||e?.type==='pagehide'){stopCamera();if(current)detail(current,true)}};
  document.addEventListener('visibilitychange',hidden);window.addEventListener('pagehide',hidden);
  stopCurrent=()=>{disposed=true;leaveShot();stopCamera();document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pagehide',hidden);releaseCapture();root.replaceChildren()};
@@ -75,13 +83,11 @@ export function mountAcademy({root,user,language,back,authorized}){
   root.innerHTML=titlebar('Academy')+'<section class="ac-hero"><strong>'+complete+' / '+LESSONS.length+' '+tr('Challenges','challenges')+'</strong><div class="ac-progress"><i style="width:'+Math.round(complete/LESSONS.length*100)+'%"></i></div><div class="ac-bonus">🏆 '+tr('Tagesbonus','Daily bonus')+' +'+DAY_BONUS+' XP · '+dayXP(data)+'/'+total+' XP</div></section><button type="button" class="ac-shot-launch" id="acShotTracker"><span class="ac-medal">🏀</span><span><b>'+tr('Wurf-Tracker','Shot tracker')+'</b></span><i>›</i></button><button class="ac-secondary ac-free" id="acFree" type="button">'+(freePractice?tr('✓ Alle Kurse testbar','✓ All lessons testable'):tr('Alle Kurse frei testen','Test any lesson'))+'</button><div class="ac-path">'+LESSONS.map((l,i)=>{const done=d[l.id]>=l.goal,unlocked=freePractice||i===0||d[LESSONS[i-1].id]>=LESSONS[i-1].goal||done;return '<button class="ac-node '+(done?'done':unlocked?'ready':'locked')+'" data-course="'+l.id+'" '+(unlocked?'':'disabled')+'><span class="ac-medal">'+(done?'✓':unlocked?l.icon:'🔒')+'</span><span class="ac-node-copy">'+(l.id==='cross'||l.id==='layup'?'<small>EXPERIMENTAL</small>':'')+'<b>'+l[lang][0]+'</b><span>'+d[l.id]+'/'+l.goal+' '+(l.unit==='seconds'?tr('Sek.','sec.'):tr('Bewegungen','moves'))+' · +'+l.xp+' XP</span></span><i>›</i></button>'}).join('')+'</div><p class="ac-note">'+tr('Lokales Testtraining · Kamera nur bei aktiver Übung · Keine Videos gespeichert.','Local test training · Camera only while practising · No videos saved.')+'</p>';
   on('.ac-back',back);on('#acShotTracker',openShot);on('#acFree',()=>{freePractice=!freePractice;map()});for(const b of root.querySelectorAll('[data-course]:not(:disabled)'))b.onclick=()=>detail(LESSONS.find(l=>l.id===b.dataset.course));
  }
- async function openShot(){
+ function openShot(){
   if(disposed||shotOpening||shotCleanup)return;shotOpening=true;const button=q('#acShotTracker');if(button)button.disabled=true;
   try{
-   if(!await check()||disposed||!button?.isConnected)return;
-   const {mountShotTracker}=await import('./shot-tracker.mjs?v=137');
    const createDetector=async(options)=>{const m=await import('./hybrid-detector.mjs?v=134');return m.createDetector(options)};
-   if(disposed||!button.isConnected)return;
+   // Tracker is statically available; open directly in the card click gesture.
    shotCleanup=mountShotTracker({language,back:map,authorized:check,detectorFactory:createDetector});
   }catch(e){if(!disposed&&button?.isConnected){button.disabled=false;const label=button.querySelector('b');if(label)label.textContent=tr('MODELL NICHT VERFÜGBAR · ERNEUT VERSUCHEN','MODEL UNAVAILABLE · RETRY')}}
   finally{shotOpening=false}
@@ -92,12 +98,23 @@ export function mountAcademy({root,user,language,back,authorized}){
    badge:'<div class="ac-xp">⚡ '+dayXP(data)+' XP</div>',
    metrics:'<div class="ac-capture-meter"><div class="ac-target"><b id="acPercent">'+Math.round(session.count/l.goal*100)+'%</b><span id="acCount">'+Math.min(session.count,l.goal)+' / '+l.goal+'</span></div><div class="ac-progress"><i id="acBar" style="width:'+clamp(session.count/l.goal*100,0,100)+'%"></i></div></div>',
    help:'<p class="ac-instruction">'+l[lang][1]+'</p><div class="ac-angle">📷 '+l[lang][2]+'</div>'+((l.id==='shot'||l.id==='layup')?'<div class="ac-hand"><label>'+tr('Wurfhand','Shooting hand')+' <select id="acHand"><option value="right">'+tr('Rechts','Right')+'</option><option value="left">'+tr('Links','Left')+'</option></select></label></div>':'')+'<p class="ac-note">'+tr('Testregeln, keine Trainerbewertung. Es zählen nur deutlich beobachtete Bewegungen. Keine Aussage über Korberfolg.','Experimental rules, not a coach assessment. Only clearly observed movements count. No claim about made baskets.')+'</p>',
-   feedback:resume?tr('Kamera pausiert. Starte sie erneut.','Camera paused. Start it again.'):tr('Die Kamera wird erst nach deinem Start eingeschaltet.','Your camera only starts when you choose.'),
+   feedback:resume?tr('Kamera pausiert. Tippe auf Kamera öffnen.','Camera paused. Tap Open camera.'):tr('Kamera wird geöffnet…','Opening camera…'),
    extraActions:''});
   capture=trainingScreen.screen;coach=createTrainingCoach({screen:capture,tr,language:lang,id:l.id,audio});
 
   if(q('#acHand')){q('#acHand').value=selectedHand;q('#acHand').onchange=e=>{selectedHand=e.target.value;if(view)coach?.setGuide(view.facing,selectedHand);session=fresh();session.count=dayState(data,activeDay)[l.id]}}
-  q('#acZoom').oninput=e=>{if(view){view.setZoom(e.target.value);syncControls()}};on('.ac-back',map);on('#acStart',()=>start(l));on('#acStop',()=>detail(l,true));q('.ac-back').focus({preventScroll:true});
+  view=createCameraView({video:q('video'),canvas:q('canvas'),stage:q('.ac-stage')});
+  preview=createCameraPreview({shell:trainingScreen,camera:view,tr,language:lang,authorized:check,onReady:()=>{
+   if(disposed||current!==l)return;coach?.setGuide(view.facing,selectedHand);clearInterval(previewAuth);
+   previewAuth=setInterval(()=>{if(!document.hidden&&!checking){checking=true;check().finally(()=>checking=false)}},60000);
+  },onError:()=>{stopAnalysis(false);clearInterval(previewAuth);previewAuth=0}});
+  q('#acZoom').oninput=e=>{if(preview?.live&&view){view.setZoom(e.target.value);syncControls()}};
+  on('#acFlip',()=>{if(!preview?.live)return;preview.gestureRotation();stopAnalysis(false);preview.request(view.facing==='user'?'environment':'user')});
+  on('#acRetryCamera',()=>preview?.request());
+  on('.ac-back',map);on('#acStart',()=>start(l));on('#acStop',()=>stopAnalysis(true));q('.ac-back').focus({preventScroll:true});
+  // No await before the first getUserMedia call. Only this user-selected card opens the camera.
+  if(!resume)preview.request('environment');
+
  }
  function draw(camera,landmarks,ball){
   camera.present((ctx,w,h)=>{
@@ -106,45 +123,52 @@ export function mountAcademy({root,user,language,back,authorized}){
   });
  }
  async function start(l){
-  if(disposed||current!==l)return;audio.unlock(l.id);const startButton=q('#acStart');startButton.disabled=true;
-  const feedback=q('#acFeedback');feedback.textContent=tr('Zugriff wird geprüft…','Checking access…');
-  if(!await check()||current!==l||!startButton.isConnected)return;
-  if(!navigator.mediaDevices?.getUserMedia){feedback.textContent=tr('Kamera benötigt HTTPS und einen kompatiblen Browser.','Camera needs HTTPS and a supported browser.');startButton.disabled=false;return}
-  stopCamera();const token=run,qvideo=q('video'),canvas=q('canvas'),camera=createCameraView({video:qvideo,canvas,stage:q('.ac-stage')});view=camera;
+  if(disposed||current!==l||!preview?.live||analyzing)return;
+  audio.unlock(l.id);preview.gestureRotation();
+  const camera=view,qvideo=q('video'),feedback=q('#acFeedback');analyzing=true;const token=++run;
+  trainingScreen.setPhase('loading');feedback.textContent=tr('KI wird lokal geladen…','Loading on-device AI…');
   try{
-   feedback.textContent=tr('Kamerazugriff erlauben.','Allow camera access.');
-   await camera.start('environment');
-   if(disposed||token!==run||!qvideo.isConnected){camera.stop();return}
-   cameraUi(true);coach?.setGuide(camera.facing,selectedHand);feedback.textContent=tr('KI wird lokal geladen…','Loading on-device AI…');
-   q('#acFlip').disabled=true;q('#acZoom').disabled=true;
+   if(!await check()||disposed||token!==run||!preview?.live)return;
    let m=await models(l.ball);
    if(disposed||token!==run){m.pose.close();m.detector?.close();return}
    pose=m.pose;detector=m.detector;
    feedback.textContent=tr('Stell dich in die Silhouette.','Stand inside the outline.');
    if(!await coach.countdown({facing:camera.facing,hand:selectedHand})||disposed||token!==run)return;
-   q('#acFlip').disabled=false;q('#acZoom').disabled=false;
+   trainingScreen.setPhase('training');
    session=fresh();session.count=dayState(data,activeDay)[l.id];if(session.count>=l.goal)session.count=0;if(l.id==='stance')session.held=session.count*1000;
-   let last=0,lastVideo=-1,lastCount=session.count,interval=82,frameRevision=-1,switching=false;
-   q('#acFlip').onclick=async()=>{
-    if(switching||disposed||token!==run)return;
-    const flip=q('#acFlip');switching=true;flip.disabled=true;
-    feedback.textContent=tr('Kamera wird gewechselt…','Switching camera…');
-    try{if(!await check()||disposed||token!==run)return;await camera.start(camera.facing==='user'?'environment':'user');if(disposed||token!==run)return;lastVideo=-1;syncControls();feedback.textContent=tr('Stell dich in die Silhouette.','Stand inside the outline.');await coach.countdown({facing:camera.facing,hand:selectedHand,voice:false});if(disposed||token!==run)return;feedback.textContent=reasonText.frame}
-    catch(error){if(disposed||token!==run)return;stopCamera();feedback.textContent=tr('Kamerawechsel nicht möglich. Starte die Kamera erneut.','Camera switch failed. Restart the camera.');startButton.disabled=false;cameraUi(false)}
-    finally{switching=false;if(flip.isConnected)flip.disabled=false}
-   };
+   const dribble=l.id==='bounceR'||l.id==='bounceL';const roiCanvas=document.createElement('canvas'),roiContext=roiCanvas.getContext('2d',{alpha:false});
+   let last=0,lastVideo=-1,lastCount=session.count,interval=65,frameRevision=-1,frameGap=0;
    const tick=now=>{
     if(disposed||token!==run||current!==l||document.hidden)return;
     if(activeDay!==dailyDay()){map();return}
     if(now-lastCheck>60000&&!checking){checking=true;check().finally(()=>checking=false)}
-    if(switching||now-last<interval||qvideo.readyState<2||qvideo.currentTime===lastVideo){raf=requestAnimationFrame(tick);return}
-    last=now;lastVideo=qvideo.currentTime;
+    if(now-last<interval||qvideo.readyState<2||qvideo.currentTime===lastVideo){raf=requestAnimationFrame(tick);return}
+    frameGap=last?(frameGap*.7+(now-last)*.3):0;last=now;lastVideo=qvideo.currentTime;
     try{
      const started=performance.now(),frame=camera.capture();if(!frame){raf=requestAnimationFrame(tick);return}
      if(camera.revision!==frameRevision){frameRevision=camera.revision;session={...fresh(),count:session.count,held:session.held,lastRep:session.lastRep,last:now}}
      const {landmarks,count:poseCount}=readPose(pose,frame,now);coach?.bodyFound(!!landmarks);
      let ball=null;
-     if(detector&&landmarks){const results=detector.detectForVideo(frame,now).detections||[];const candidates=results.filter(d=>d.categories?.some(c=>c.categoryName==='sports ball'&&c.score>=.30)).map(d=>({box:d.boundingBox,x:(d.boundingBox.originX+d.boundingBox.width/2)/frame.width,y:(d.boundingBox.originY+d.boundingBox.height/2)/frame.height,score:d.categories[0].score}));const hip=(landmarks[23].x+landmarks[24].x)/2;ball=candidates.filter(b=>Math.abs(b.x-hip)<.42).sort((a,b)=>Math.abs(a.x-hip)-Math.abs(b.x-hip)||b.score-a.score)[0]||null;}
+     if(detector&&landmarks){
+      const f=features(landmarks,frame.width/frame.height);
+      const roi=dribble&&f?dribbleROI(landmarks,frame.width,frame.height):null;
+      let input=frame,offsetX=0,offsetY=0;
+      // Give a small distant ball more pixels in the detector's 320px input.
+      // Keep pose and ball on the exact same camera snapshot.
+      if(roi&&roiContext){
+       if(roiCanvas.width!==roi.width||roiCanvas.height!==roi.height){roiCanvas.width=roi.width;roiCanvas.height=roi.height}
+       roiContext.drawImage(frame,roi.x,roi.y,roi.width,roi.height,0,0,roi.width,roi.height);input=roiCanvas;offsetX=roi.x;offsetY=roi.y
+      }
+      const results=detector.detectForVideo(input,now).detections||[];
+      const candidates=results.flatMap(d=>{
+       const c=d.categories?.find(c=>c.categoryName==='sports ball'&&c.score>=.30),b=d.boundingBox;if(!c||!b)return [];
+       if(roi&&(b.originX<2||b.originY<2||b.originX+b.width>input.width-2||b.originY+b.height>input.height-2))return [];
+       const box={originX:b.originX+offsetX,originY:b.originY+offsetY,width:b.width,height:b.height};
+       return [{box,x:(box.originX+box.width/2)/frame.width,y:(box.originY+box.height/2)/frame.height,score:c.score}]
+      });
+      if(dribble)ball=chooseDribbleBall(candidates,f,l.id,session,now);
+      else{const hip=(landmarks[23].x+landmarks[24].x)/2;ball=candidates.filter(b=>Math.abs(b.x-hip)<.42).sort((a,b)=>Math.abs(a.x-hip)-Math.abs(b.x-hip)||b.score-a.score)[0]||null}
+     }
      // The model sees only the displayed crop; still reject required points against its edges.
      const framed=frameForCover(landmarks,ball,{left:0,right:1,top:0,bottom:1},frame.width,frame.height,l.id,selectedHand);
      if(framed.cropped){session={...fresh(),count:session.count,held:session.held,lastRep:session.lastRep,last:now}}
@@ -152,19 +176,19 @@ export function mountAcademy({root,user,language,back,authorized}){
      const f=framed.cropped?null:features(framed.landmarks,frame.width/frame.height);
      const result=update(session,l.id,f,framed.ball,now,selectedHand),n=clamp(result.count,0,l.goal),pct=Math.round(n/l.goal*100);
      q('#acPercent').textContent=pct+'%';q('#acCount').textContent=n+' / '+l.goal;q('#acBar').style.width=pct+'%';
-     const msg=reasonText[poseCount>1?'multi':framed.cropped?'crop':result.reason];feedback.textContent=msg;
+     const msg=reasonText[poseCount>1?'multi':framed.cropped?'crop':result.reason];feedback.textContent=dribble&&frameGap>300&&result.reason==='bounce'?tr('Langsamer dribbeln · Erkennung ','Dribble slower · detection ')+Math.max(1,Math.round(1000/frameGap))+' FPS':msg;
      if(n>lastCount){data=record(data,l.id,n,activeDay);persist();lastCount=n;q('.ac-xp').textContent='⚡ '+dayXP(data)+' XP';if(n<l.goal){if(l.id==='stance')audio.beep(1);else coach.bingo()}}
      if(n>=l.goal){
       stopCamera();releaseCapture();current=null;data=record(data,l.id,n,activeDay);persist();audio.wow();
       root.innerHTML=titlebar(tr('Geschafft!','Challenge complete!'))+'<div class="ac-win"><span>🏆</span><h2>'+tr('100% geschafft!','100% complete!')+'</h2><p>'+tr('Deine Übung ist abgeschlossen. Tagespunkte werden nur einmal vergeben.','Your drill is complete. Daily points are awarded only once.')+'</p><div class="ac-xp">⚡ '+dayXP(data)+' XP</div><button class="ac-primary" id="acNext">'+tr('Weiter zur Academy','Back to Academy')+'</button></div>';
       on('#acNext',map);on('.ac-back',map);return
      }
-     interval=clamp(Math.max(82,(performance.now()-started)*1.25),82,250);
-    }catch(error){stopCamera();feedback.textContent=tr('Analyse unterbrochen. Versuche es erneut oder nutze einen anderen Browser.','Analysis interrupted. Retry or use another browser.');startButton.disabled=false;cameraUi(false);return}
+     const spent=performance.now()-started;interval=dribble?clamp(Math.max(50,spent*.90),50,250):clamp(Math.max(82,spent*1.25),82,250);
+    }catch(error){stopAnalysis(true);feedback.textContent=tr('Analyse unterbrochen. Tippe erneut Starten.','Analysis interrupted. Tap Start again.');return}
     raf=requestAnimationFrame(tick);
    };
    feedback.textContent=reasonText.frame;raf=requestAnimationFrame(tick);
-  }catch(error){if(disposed||token!==run)return;stopCamera();feedback.textContent=error?.name==='NotAllowedError'?tr('Kamera nicht erlaubt. Bitte erlaube den Zugriff in den Einstellungen.','Camera permission denied. Allow it in your settings.'):tr('Kamera oder Modell konnte nicht gestartet werden. Erneut versuchen.','Camera or model could not start. Try again.');startButton.disabled=false;cameraUi(false)}
+  }catch(error){if(disposed||token!==run)return;stopAnalysis(true);feedback.textContent=tr('KI konnte nicht gestartet werden. Tippe erneut Starten.','AI could not start. Tap Start again.')}
  }
  map();
 }
