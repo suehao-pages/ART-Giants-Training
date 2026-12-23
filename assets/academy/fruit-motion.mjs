@@ -1,0 +1,26 @@
+/* Fruit Ninja motion rules. All inputs are current on-device pose landmarks;
+ * coordinates are mapped from the exact visible camera crop to displayed pixels. */
+export const ROUND_SECONDS=60;
+const times=[1,4.6,8.0,11.3,14.4,17.4,20.2,22.9,25.5,28,30.4,32.7,34.9,37,39,40.9,42.7,44.4,46,47.5,48.9,50.2,51.4,52.5,53.55,54.55,55.5,56.4];
+export const FRUIT_SCHEDULE=Object.freeze(times.map(t=>Object.freeze({t,stage:t<20?1:t<40?2:3,fall:5.4-2*t/60})));
+export const FRUIT_TOTAL=FRUIT_SCHEDULE.length;
+export const grade=(hits,total=FRUIT_TOTAL)=>{const x=total?Math.max(0,Math.min(1,hits/total)):0;return x===1?'SSS':x>=.95?'SS':x>=.85?'S':x>=.70?'A':x>=.50?'B':'C'};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const mid=(a,b,k=.5)=>({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k});
+export function distanceToSegment(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,z=dx*dx+dy*dy;const u=z?clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/z,0,1):0;return Math.hypot(p.x-a.x-u*dx,p.y-a.y-u*dy)}
+const ok=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&(p.visibility??1)>=.56&&(p.presence??1)>=.52&&p.x>.015&&p.x<.985&&p.y>.015&&p.y<.985;
+export function displayPose(raw,w,h,mirror=false){if(!raw||!(w>0&&h>0)||![11,12,23,24].every(i=>ok(raw[i])))return null;const p=raw.map(x=>ok(x)?{x:(mirror?1-x.x:x.x)*w,y:x.y*h}:null),should=mid(p[11],p[12]),hips=mid(p[23],p[24]),scale=d(should,hips);if(scale<h*.12||hips.y-should.y<h*.08||d(p[11],p[12])<w*.035)return null;const arms=[0,1].map(i=>p[13+i]&&p[15+i]?{shoulder:p[11+i],elbow:p[13+i],wrist:p[15+i],hand:i?'right':'left'}:null);if(!arms.some(Boolean))return null;return {p,should,hips,scale,arms,w,h};}
+export function reachZone(p){const {w,h,should,hips,scale,arms}=p,r=clamp(scale*.21,19,43);const lengths=arms.filter(Boolean).map(a=>d(a.shoulder,a.elbow)+d(a.elbow,a.wrist));const arm=clamp(Math.max(...lengths,scale*.95),scale*.8,scale*1.35);const rx=clamp(d(p.p[11],p.p[12])*.5+arm*.78,scale*.7,w*.43);const minX=clamp(should.x-rx,r+6,w-r-6),maxX=clamp(should.x+rx,r+6,w-r-6);const top=clamp(should.y-scale*.53,r+2,h-r-2),bottom=clamp(hips.y-scale*.05,top+Math.min(scale*.5,h*.13),h-r-2);if(maxX-minX<r*1.5||bottom-top<r)return null;return {minX,maxX,top,bottom,r};}
+/* Reject low mostly vertical dribbling, stationary or whole-body translation, lost
+ * landmarks, implausible tracking jumps. Either hand can make a real high swipe.
+ * This does not claim to identify which hand holds/dribbles a ball. */
+export function armSwipes(previous,current,dt){if(!previous||!current||dt<28||dt>340)return [];const s=Math.min(previous.scale,current.scale),movingBody={x:current.should.x-previous.should.x,y:current.should.y-previous.should.y};if(Math.hypot(movingBody.x,movingBody.y)>s*.72)return [];const eligible=[];
+ for(let i=0;i<2;i++){const a=previous.arms[i],b=current.arms[i];if(!a||!b)continue;const dx=b.wrist.x-a.wrist.x-movingBody.x,dy=b.wrist.y-a.wrist.y-movingBody.y,dist=Math.hypot(dx,dy);if(dist<s*.095||dist>s*1.65||dist/(dt/1000)<s*.55||Math.abs(dx)<s*.065||Math.abs(dx)<Math.abs(dy)*.38)continue;
+  if(Math.min(a.wrist.y,b.wrist.y)>Math.min(previous.hips.y,current.hips.y)+s*.02||b.wrist.y>current.hips.y+s*.22||Math.max(d(a.wrist,a.shoulder),d(b.wrist,b.shoulder))<s*.25)continue;
+  const paths=[{a:a.wrist,b:b.wrist},{a:mid(a.elbow,a.wrist),b:mid(b.elbow,b.wrist)}].filter(p=>d(p.a,p.b)>=s*.045);
+  if(paths.length)eligible.push({hand:b.hand,paths,strength:dist});
+ }
+ // A single strongest deliberate swing per frame; simultaneous hand jitter cannot double-count.
+ return eligible.sort((a,b)=>b.strength-a.strength).slice(0,1);
+}

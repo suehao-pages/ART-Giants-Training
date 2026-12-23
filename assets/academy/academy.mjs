@@ -1,3 +1,4 @@
+import {mountFruitNinja} from './fruit-ninja.mjs?v=141';
 import {createCameraView} from './camera-view.mjs?v=139';
 import {createCameraPreview} from './camera-preview.mjs?v=139';
 import {mountShotTracker} from './shot-tracker.mjs?v=139';
@@ -49,8 +50,9 @@ export function mountAcademy({root,user,language,back,authorized}){
  const en=language==='en',tr=(de,english)=>en?english:de,lang=en?'en':'de',key='hoopslot:academy-beta:v132:'+user;
  const audio=createTrainingAudio(lang);let coach=null;
  let data=safeJSON(key),run=0,view=null,pose=null,detector=null,raf=0,disposed=false,current=null,session=null,activeDay=dailyDay(),selectedHand='right',checking=false,lastCheck=0,freePractice=false;
- let capture=null,trainingScreen=null,shotCleanup=null,shotOpening=false,preview=null,previewAuth=0,analyzing=false,bounceAudio=null;
+ let capture=null,trainingScreen=null,shotCleanup=null,shotOpening=false,fruitCleanup=null,preview=null,previewAuth=0,analyzing=false,bounceAudio=null;
  const isBounce=id=>id==='bounceR'||id==='bounceL';
+ function leaveFruit(){const cleanup=fruitCleanup;fruitCleanup=null;if(cleanup)try{cleanup()}catch{}}
  function leaveShot(){const cleanup=shotCleanup;shotCleanup=null;if(cleanup)try{cleanup()}catch{}}
  const q=s=>(capture||root).querySelector(s),on=(s,fn)=>{const el=q(s);if(el)el.onclick=fn};
  function releaseCapture(){bounceAudio?.stop();bounceAudio=null;coach?.cancel();coach=null;trainingScreen?.destroy();trainingScreen=null;capture=null}
@@ -64,7 +66,7 @@ export function mountAcademy({root,user,language,back,authorized}){
  function stopCamera(){stopAnalysis(false);clearInterval(previewAuth);previewAuth=0;preview?.dispose();preview=null;view=null;}
  const hidden=e=>{if(document.hidden||e?.type==='pagehide'){stopCamera();if(current)detail(current,true)}};
  document.addEventListener('visibilitychange',hidden);window.addEventListener('pagehide',hidden);
- stopCurrent=()=>{disposed=true;leaveShot();stopCamera();document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pagehide',hidden);releaseCapture();root.replaceChildren()};
+ stopCurrent=()=>{disposed=true;leaveFruit();leaveShot();stopCamera();document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pagehide',hidden);releaseCapture();root.replaceChildren()};
  function persist(){try{const dates=Object.keys(data).sort();for(const d of dates.slice(0,Math.max(0,dates.length-365)))delete data[d];localStorage.setItem(key,JSON.stringify(data))}catch{}}
  // On every course start and periodically during use an online server-side entitlement must still exist.
  async function check(){if(disposed)return false;try{const permitted=await authorized();if(!permitted&&!disposed){stopCamera();back();return false}lastCheck=performance.now();return permitted&&!disposed}catch{if(!disposed){stopCamera();back()}return false}}
@@ -81,12 +83,13 @@ export function mountAcademy({root,user,language,back,authorized}){
  good:tr('Gut gemacht! Weiter so!','Nice work! Keep going!')
  };
  function titlebar(sub){return '<div class="ac-top"><button class="ac-back" type="button" aria-label="'+tr('Zurück','Back')+'">‹</button><div><h2>'+sub+'</h2></div><div class="ac-xp">⚡ '+dayXP(data)+' XP</div></div>'}
- function map(){if(disposed)return;leaveShot();stopCamera();releaseCapture();current=null;activeDay=dailyDay();const d=dayState(data,activeDay),complete=LESSONS.filter(l=>d[l.id]>=l.goal).length;const total=LESSONS.reduce((s,l)=>s+l.xp,0)+DAY_BONUS;
-  root.innerHTML=titlebar('Academy')+'<section class="ac-hero"><strong>'+complete+' / '+LESSONS.length+' '+tr('Challenges','challenges')+'</strong><div class="ac-progress"><i style="width:'+Math.round(complete/LESSONS.length*100)+'%"></i></div><div class="ac-bonus">🏆 '+tr('Tagesbonus','Daily bonus')+' +'+DAY_BONUS+' XP · '+dayXP(data)+'/'+total+' XP</div></section><button type="button" class="ac-shot-launch" id="acShotTracker"><span class="ac-medal">🏀</span><span><b>'+tr('Wurf-Tracker','Shot tracker')+'</b></span><i>›</i></button><button class="ac-secondary ac-free" id="acFree" type="button">'+(freePractice?tr('✓ Alle Kurse testbar','✓ All lessons testable'):tr('Alle Kurse frei testen','Test any lesson'))+'</button><div class="ac-path">'+LESSONS.map((l,i)=>{const done=d[l.id]>=l.goal,unlocked=freePractice||i===0||d[LESSONS[i-1].id]>=LESSONS[i-1].goal||done;return '<button class="ac-node '+(done?'done':unlocked?'ready':'locked')+'" data-course="'+l.id+'" '+(unlocked?'':'disabled')+'><span class="ac-medal">'+(done?'✓':unlocked?l.icon:'🔒')+'</span><span class="ac-node-copy">'+(l.id==='cross'||l.id==='layup'?'<small>EXPERIMENTAL</small>':'')+'<b>'+l[lang][0]+'</b><span>'+d[l.id]+'/'+l.goal+' '+(l.unit==='seconds'?tr('Sek.','sec.'):tr('Bewegungen','moves'))+' · +'+l.xp+' XP</span></span><i>›</i></button>'}).join('')+'</div><p class="ac-note">'+tr('Lokales Testtraining · Kamera nur bei aktiver Übung · Keine Videos gespeichert.','Local test training · Camera only while practising · No videos saved.')+'</p>';
-  on('.ac-back',back);on('#acShotTracker',openShot);on('#acFree',()=>{freePractice=!freePractice;map()});for(const b of root.querySelectorAll('[data-course]:not(:disabled)'))b.onclick=()=>detail(LESSONS.find(l=>l.id===b.dataset.course));
+ function map(){if(disposed)return;leaveFruit();leaveShot();stopCamera();releaseCapture();current=null;activeDay=dailyDay();const d=dayState(data,activeDay),complete=LESSONS.filter(l=>d[l.id]>=l.goal).length;const total=LESSONS.reduce((s,l)=>s+l.xp,0)+DAY_BONUS;
+  root.innerHTML=titlebar('Academy')+'<section class="ac-hero"><strong>'+complete+' / '+LESSONS.length+' '+tr('Challenges','challenges')+'</strong><div class="ac-progress"><i style="width:'+Math.round(complete/LESSONS.length*100)+'%"></i></div><div class="ac-bonus">🏆 '+tr('Tagesbonus','Daily bonus')+' +'+DAY_BONUS+' XP · '+dayXP(data)+'/'+total+' XP</div></section><button type="button" class="ac-shot-launch" id="acShotTracker"><span class="ac-medal">🏀</span><span><b>'+tr('Wurf-Tracker','Shot tracker')+'</b></span><i>›</i></button><button type="button" class="ac-shot-launch" id="acFruitNinja"><span class="ac-medal">🍉</span><span><b>Fruit Ninja</b></span><i>›</i></button><button class="ac-secondary ac-free" id="acFree" type="button">'+(freePractice?tr('✓ Alle Kurse testbar','✓ All lessons testable'):tr('Alle Kurse frei testen','Test any lesson'))+'</button><div class="ac-path">'+LESSONS.map((l,i)=>{const done=d[l.id]>=l.goal,unlocked=freePractice||i===0||d[LESSONS[i-1].id]>=LESSONS[i-1].goal||done;return '<button class="ac-node '+(done?'done':unlocked?'ready':'locked')+'" data-course="'+l.id+'" '+(unlocked?'':'disabled')+'><span class="ac-medal">'+(done?'✓':unlocked?l.icon:'🔒')+'</span><span class="ac-node-copy">'+(l.id==='cross'||l.id==='layup'?'<small>EXPERIMENTAL</small>':'')+'<b>'+l[lang][0]+'</b><span>'+d[l.id]+'/'+l.goal+' '+(l.unit==='seconds'?tr('Sek.','sec.'):tr('Bewegungen','moves'))+' · +'+l.xp+' XP</span></span><i>›</i></button>'}).join('')+'</div><p class="ac-note">'+tr('Lokales Testtraining · Kamera nur bei aktiver Übung · Keine Videos gespeichert.','Local test training · Camera only while practising · No videos saved.')+'</p>';
+  on('.ac-back',back);on('#acShotTracker',openShot);on('#acFruitNinja',openFruit);on('#acFree',()=>{freePractice=!freePractice;map()});for(const b of root.querySelectorAll('[data-course]:not(:disabled)'))b.onclick=()=>detail(LESSONS.find(l=>l.id===b.dataset.course));
  }
+ function openFruit(){if(disposed||fruitCleanup||shotCleanup||shotOpening)return;try{fruitCleanup=mountFruitNinja({language:lang,user,back:map,authorized:check})}catch{if(!disposed)map()}}
  function openShot(){
-  if(disposed||shotOpening||shotCleanup)return;shotOpening=true;const button=q('#acShotTracker');if(button)button.disabled=true;
+  if(disposed||shotOpening||shotCleanup||fruitCleanup)return;shotOpening=true;const button=q('#acShotTracker');if(button)button.disabled=true;
   try{
    const createDetector=async(options)=>{const m=await import('./hybrid-detector.mjs?v=134');return m.createDetector(options)};
    // Tracker is statically available; open directly in the card click gesture.
