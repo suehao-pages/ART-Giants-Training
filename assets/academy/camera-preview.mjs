@@ -1,8 +1,8 @@
 /* One gesture-driven live preview lifecycle for all Academy cards. The first
  * camera call is made synchronously on the actual card/retry/flip click;
  * online Testzugang is checked in parallel and any revoked stream is stopped. */
-import * as cameraModule from './camera-view.mjs?v=138';
-import {syncCameraControls} from './training-screen.mjs?v=138';
+import * as cameraModule from './camera-view.mjs?v=139';
+import {syncCameraControls} from './training-screen.mjs?v=139';
 const fallbackMessage=(err,language)=>{
  const en=language==='en',tr=(d,e)=>en?e:d;
  if(err?.name==='NotAllowedError'||err?.name==='SecurityError'||err?.name==='PermissionDeniedError')return tr('Kamera blockiert. Erlaube den Kamerazugriff in den Android/iOS- und Website-Einstellungen (art-giants-training.de). Tippe dann erneut auf Kamera öffnen.','Camera blocked. Allow camera in your phone and website settings (art-giants-training.de), then tap Retry camera.');

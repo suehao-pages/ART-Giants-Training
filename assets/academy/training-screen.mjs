@@ -39,8 +39,9 @@ export function createTrainingScreen({tr,title,badge='',metrics='',help='',optio
  ${extraTop}
  </div>
  <div class="ac-capture-bottom">${options}
+ <div class="ac-prompt-stack"><p class="ac-feedback${shot?' hs-shot-feedback':''}" id="acFeedback" role="status">${feedback}</p></div>
  <div class="camera-controls" hidden><label class="camera-zoom-label"><span>Zoom</span><input id="acZoom" class="camera-zoom" type="range" min="1" max="4" step="0.1" value="1" aria-label="Zoom"><output class="camera-zoom-val" id="acZoomValue">1.0×</output></label><button class="camera-flip" id="acFlip" type="button" aria-label="${cameraText(tr,'environment')}">↺ <span>${tr('Kamera','Camera')}</span></button></div>
- <p class="ac-feedback${shot?' hs-shot-feedback':''}" id="acFeedback" role="status">${feedback}</p>
+ 
  <div class="ac-capture-actions">${extraActions}<button class="ac-camera-retry" id="acRetryCamera" type="button">${tr('📷 Kamera öffnen','📷 Open camera')}</button><button class="ac-primary${shot?' hs-shot-primary':''}" id="acStart" type="button">${tr('Starten','Start')}</button><button class="ac-secondary${shot?' hs-shot-pause':''}" id="acStop" type="button" hidden>${tr('Pause','Pause')}</button></div>
  </div>`;
  const app=document.getElementById('app'),wasInert=!!app?.inert;

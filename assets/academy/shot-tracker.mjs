@@ -1,11 +1,11 @@
 /* HoopSlot Shooting Lab Beta — local-only video, conservative visible-trajectory estimator.
  * Detector coordinates are normalized center x/y, width/height in the source video.
  * No 3-D/depth, release pose, or distance inference is claimed. */
-import {createCameraView} from './camera-view.mjs?v=138';
-import {createCameraPreview} from './camera-preview.mjs?v=138';
-import {createTrainingAudio,createTrainingCoach} from './training-coach.mjs?v=138';
+import {createCameraView} from './camera-view.mjs?v=139';
+import {createCameraPreview} from './camera-preview.mjs?v=139';
+import {createTrainingAudio,createTrainingCoach} from './training-coach.mjs?v=139';
 const finite=n=>Number.isFinite(n);
-import {createTrainingScreen,createPose,readPose,drawSkeleton,syncCameraControls} from './training-screen.mjs?v=138';
+import {createTrainingScreen,createPose,readPose,drawSkeleton,syncCameraControls} from './training-screen.mjs?v=139';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const isHoop=b=>/^(hoop|rim|basket|basketball[ _-]?(hoop|rim)|korb)$/i.test(String(b?.label||'').trim());
 const isBall=b=>/^(ball|basketball|sports[ _-]?ball|basketball[ _-]?ball)$/i.test(String(b?.label||'').trim());

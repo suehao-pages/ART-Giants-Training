@@ -2,8 +2,8 @@
  * German/English cues. No camera data or prompts leave the browser. */
 const text={
  stance:['Knie leicht beugen · 5 Sekunden halten','Bend knees · hold 5 seconds'],
- bounceR:['Mit rechts kontrolliert dribbeln','Dribble with your right hand'],
- bounceL:['Mit links kontrolliert dribbeln','Dribble with your left hand'],
+ bounceR:['100 × rechts dribbeln','100 right-hand bounces'],
+ bounceL:['100 × links dribbeln','100 left-hand bounces'],
  cross:['Ball tief von Hand zu Hand wechseln','Switch the ball low from hand to hand'],
  shot:['Knie beugen · Wurfarm nach oben','Bend knees · shooting arm up'],
  layup:['Zwei Schritte · Knie und Wurfarm hoch','Two steps · knee and shooting arm up'],
@@ -14,7 +14,7 @@ const STORE='hoopslot:academy:audio-enabled';
 function getSound(){try{return localStorage.getItem(STORE)!=='0'}catch{return true}}
 let ctx=null,enabled=getSound();
 const buffers=new Map();
-const urlFor=name=>new URL('audio/'+name+'.mp3',import.meta.url).href;
+const urlFor=name=>new URL('audio/'+name+'.mp3?v=139',import.meta.url).href;
 function audioContext(){if(!ctx||ctx.state==='closed'){const C=globalThis.AudioContext||globalThis.webkitAudioContext;if(C)ctx=new C()}return ctx}
 function load(name){
  if(!buffers.has(name)){
@@ -81,7 +81,7 @@ export function createTrainingCoach({screen,tr,language,id,audio}){
  task.className='ac-task-prompt';task.textContent=taskPrompt(id,language);
  reward.className='ac-reward';reward.hidden=true;reward.setAttribute('aria-hidden','true');
  stage.append(guide,count,reward);
- const top=screen.querySelector('.ac-capture-top'),help=top.querySelector('.ac-capture-help');top.insertBefore(task,help);
+ const prompts=screen.querySelector('.ac-prompt-stack');prompts.prepend(task);
  const sound=document.createElement('button');sound.className='ac-sound-toggle';sound.type='button';
  const actions=screen.querySelector('.ac-capture-actions');actions.insertBefore(sound,screen.querySelector('#acStart'));
  function soundLabel(){sound.textContent=audio.enabled?tr('🔊 Ton an','🔊 Sound on'):tr('🔇 Ton aus','🔇 Sound off');sound.setAttribute('aria-pressed',String(audio.enabled))}
