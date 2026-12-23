@@ -11,13 +11,13 @@ const mid=(a,b,k=.5)=>({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k});
 export function distanceToSegment(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,z=dx*dx+dy*dy;const u=z?clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/z,0,1):0;return Math.hypot(p.x-a.x-u*dx,p.y-a.y-u*dy)}
 const ok=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&(p.visibility??1)>=.56&&(p.presence??1)>=.52&&p.x>.015&&p.x<.985&&p.y>.015&&p.y<.985;
 export function displayPose(raw,w,h,mirror=false){if(!raw||!(w>0&&h>0)||![11,12,23,24].every(i=>ok(raw[i])))return null;const p=raw.map(x=>ok(x)?{x:(mirror?1-x.x:x.x)*w,y:x.y*h}:null),should=mid(p[11],p[12]),hips=mid(p[23],p[24]),scale=d(should,hips);if(scale<h*.12||hips.y-should.y<h*.08||d(p[11],p[12])<w*.035)return null;const arms=[0,1].map(i=>p[13+i]&&p[15+i]?{shoulder:p[11+i],elbow:p[13+i],wrist:p[15+i],hand:i?'right':'left'}:null);if(!arms.some(Boolean))return null;return {p,should,hips,scale,arms,w,h};}
-export function reachZone(p){const {w,h,should,hips,scale,arms}=p,r=clamp(scale*.21,19,43);const lengths=arms.filter(Boolean).map(a=>d(a.shoulder,a.elbow)+d(a.elbow,a.wrist));const arm=clamp(Math.max(...lengths,scale*.95),scale*.8,scale*1.35);const rx=clamp(d(p.p[11],p.p[12])*.5+arm*.78,scale*.7,w*.43);const minX=clamp(should.x-rx,r+6,w-r-6),maxX=clamp(should.x+rx,r+6,w-r-6);const top=clamp(should.y-scale*.53,r+2,h-r-2),bottom=clamp(hips.y-scale*.05,top+Math.min(scale*.5,h*.13),h-r-2);if(maxX-minX<r*1.5||bottom-top<r)return null;return {minX,maxX,top,bottom,r};}
+export function reachZone(p){const {w,h,should,hips,scale,arms}=p,r=clamp(h*.085,23,46);const lengths=arms.filter(Boolean).map(a=>d(a.shoulder,a.elbow)+d(a.elbow,a.wrist));const arm=clamp(Math.max(...lengths,scale*.95),scale*.8,scale*1.35);const rx=clamp(d(p.p[11],p.p[12])*.5+arm*.78,scale*.7,w*.43);const minX=clamp(should.x-rx,r+6,w-r-6),maxX=clamp(should.x+rx,r+6,w-r-6);if(maxX-minX<r*1.5)return null;return {minX,maxX,top:-r-4,bottom:h+r*1.25+5,r};}
 /* Reject low mostly vertical dribbling, stationary or whole-body translation, lost
  * landmarks, implausible tracking jumps. Either hand can make a real high swipe.
  * This does not claim to identify which hand holds/dribbles a ball. */
 export function armSwipes(previous,current,dt){if(!previous||!current||dt<28||dt>340)return [];const s=Math.min(previous.scale,current.scale),movingBody={x:current.should.x-previous.should.x,y:current.should.y-previous.should.y};if(Math.hypot(movingBody.x,movingBody.y)>s*.72)return [];const eligible=[];
  for(let i=0;i<2;i++){const a=previous.arms[i],b=current.arms[i];if(!a||!b)continue;const dx=b.wrist.x-a.wrist.x-movingBody.x,dy=b.wrist.y-a.wrist.y-movingBody.y,dist=Math.hypot(dx,dy);if(dist<s*.095||dist>s*1.65||dist/(dt/1000)<s*.55||Math.abs(dx)<s*.065||Math.abs(dx)<Math.abs(dy)*.38)continue;
-  if(Math.min(a.wrist.y,b.wrist.y)>Math.min(previous.hips.y,current.hips.y)+s*.02||b.wrist.y>current.hips.y+s*.22||Math.max(d(a.wrist,a.shoulder),d(b.wrist,b.shoulder))<s*.25)continue;
+  if(Math.max(d(a.wrist,a.shoulder),d(b.wrist,b.shoulder))<s*.25)continue;
   const paths=[{a:a.wrist,b:b.wrist},{a:mid(a.elbow,a.wrist),b:mid(b.elbow,b.wrist)}].filter(p=>d(p.a,p.b)>=s*.045);
   if(paths.length)eligible.push({hand:b.hand,paths,strength:dist});
  }
@@ -43,14 +43,10 @@ export function dualHandPoses(raw,w,h,mirror=false,divider=w/2){
 }
 export const DUAL_TRACK_GRACE_MS=750;
 function handZone(p,i,boundary){
- const {w,h,wrists}=p,r=clamp(h*.065,16,34);
- // Fixed lane width, ample vertical reach based on hands at calibration.
- const centerY=(wrists[0].y+wrists[1].y)/2;
- const top=clamp(centerY-h*.31,r+4,h-r-4-h*.35);
- const bottom=clamp(centerY+h*.31,top+h*.35,h-r-4);
+ const {w,h}=p,r=clamp(h*.085,23,46);
  const minX=i===0?r+8:boundary+r+8,maxX=i===0?boundary-r-8:w-r-8;
- if(maxX-minX<r||bottom-top<r)return null;
- return {minX,maxX,top,bottom,r};
+ if(maxX-minX<r)return null;
+ return {minX,maxX,top:-r-4,bottom:h+r*1.25+5,r};
 }
 export function wristSwipes(previous,current,dt){
  if(!previous||!current||dt<28||dt>340)return [];
@@ -77,3 +73,28 @@ export function playerLayout(raw,w,h,mirror,players,divider=null){
 }
 export function roundFruitIds(index,players){return Array.from({length:players},(_,p)=>({player:p,id:index*players+p}))}
 export function scoreSummary(mode,counts){const players=modePlayers(mode),hits=Array.from({length:players},(_,i)=>clamp(Math.floor(Number(counts?.[i])||0),0,FRUIT_TOTAL)),total=modeTotal(mode),sum=hits.reduce((a,b)=>a+b,0);return {hits,total,sum,missed:total-sum,points:sum*100,percent:Math.round(sum/total*100),rank:grade(sum,total),winner:mode==='duel'?(hits[0]===hits[1]?-1:hits[0]>hits[1]?0:1):null,individual:hits.map(n=>({hits:n,missed:FRUIT_TOTAL-n,points:n*100,percent:Math.round(n/FRUIT_TOTAL*100),rank:grade(n)}))}}
+
+/* The fruit centre travels from just outside the top to entirely outside
+ * the bottom. Its remaining visible edge is hittable up to the exit time. */
+export function fruitPosition(z,f,elapsed){
+ if(!z||elapsed<f.t||elapsed>=f.t+f.fall)return null;
+ const p=clamp((elapsed-f.t)/f.fall,0,1);
+ return {x:z.minX+(z.maxX-z.minX)*f.lane,y:z.top+(z.bottom-z.top)*p,r:z.r};
+}
+export const COMET_MS=240;
+export function appendComet(old,wrist,now,h){
+ if(!wrist)return [];
+ const fresh=(old||[]).filter(p=>now-p.t<=COMET_MS);
+ const last=fresh.at(-1),point={x:wrist.x,y:wrist.y,t:now};
+ if(!last||now-last.t>COMET_MS||d(last,point)>h*.65)return [point];
+ if(d(last,point)<2)return fresh;
+ const points=[...fresh,point].slice(-6);
+ // Cap the luminous tail at 23% of viewport height, not an entire arm swing.
+ let length=0;
+ for(let i=points.length-1;i>0;i--){
+  const step=d(points[i],points[i-1]);
+  if(length+step>h*.23){const f=(h*.23-length)/step;return [{...mid(points[i],points[i-1],f),t:points[i-1].t},...points.slice(i)]}
+  length+=step;
+ }
+ return points;
+}

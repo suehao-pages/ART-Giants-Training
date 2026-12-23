@@ -92,7 +92,7 @@ export function mountShotTracker({language='de',back=()=>{},authorized=()=>Promi
  const q=s=>element.querySelector(s),video=q('video'),canvas=q('canvas'),stage=q('.hs-shot-stage'),status=q('.hs-shot-rimstatus'),feedback=q('.hs-shot-feedback'),primary=q('.hs-shot-primary'),pause=q('.hs-shot-pause'),manualBtn=q('.hs-shot-manual'),autoBtn=q('.hs-shot-auto'),confirmBtn=q('.hs-shot-confirm'),cal=q('.hs-shot-calibration');
  const poseError=q('.hs-shot-pose-error');
  const camera=createCameraView({video,canvas,stage}),zoomInput=q(".camera-zoom"),zoomVal=q(".camera-zoom-val"),flipBtn=q(".camera-flip");
- let preview=null,previewAuth=0,loading=false,disposed=false,running=false,detector=null,pose=null,run=0,raf=0,authTimer=0,timer=0,started=0,elapsed=0,s=createShotState(),autoRim=null,rimCandidate=null,rimVotes=0,lastRimSeen=0,manualRim=null,manualOnly=false,autoConfirmed=false,taps=[],calibrating=false,lastVideoTime=-1,lastBall=null,lastCue=null,frameEpoch=0,cameraRevision=null,lastSnapshot=null,lastPoseTime=0,flipping=false,zooming=false,zoomTimer=0,cameraFacing="environment",manualCalibration=false,countdownReady=false,countdownRun=0;
+ let preview=null,loading=false,disposed=false,running=false,detector=null,pose=null,run=0,raf=0,authTimer=0,timer=0,started=0,elapsed=0,s=createShotState(),autoRim=null,rimCandidate=null,rimVotes=0,lastRimSeen=0,manualRim=null,manualOnly=false,autoConfirmed=false,taps=[],calibrating=false,lastVideoTime=-1,lastBall=null,lastCue=null,frameEpoch=0,cameraRevision=null,lastSnapshot=null,lastPoseTime=0,flipping=false,zooming=false,zoomTimer=0,cameraFacing="environment",manualCalibration=false,countdownReady=false,countdownRun=0;
  const cue=txt=>{if(lastCue!==txt){feedback.textContent=txt;lastCue=txt}};
  const clock=()=>Math.floor((elapsed+(running&&started?performance.now()-started:0))/1000);
  function refresh(){
@@ -134,7 +134,7 @@ export function mountShotTracker({language='de',back=()=>{},authorized=()=>Promi
   if(keepPreview&&preview?.live){shell.setPhase('preview');coach.setGuide(camera.facing);reflectControls();status.textContent=tr('Kamera bereit','Camera ready');cue(reason||tr('Richte die Kamera aus und tippe Starten.','Frame yourself and tap Start.'))}
   else if(reason)cue(reason);
  }
- function stop(reason){stopAnalysis(reason,false);clearInterval(previewAuth);previewAuth=0;preview?.stop();status.textContent=tr('Kamera gestoppt','Camera stopped')}
+ function stop(reason){stopAnalysis(reason,false);preview?.stop();status.textContent=tr('Kamera gestoppt','Camera stopped')}
  function destroy(){if(disposed)return;stop();disposed=true;preview?.dispose();document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pagehide',hidden);observer?.disconnect();shell.destroy();}
  function leave(){destroy();back()}
  const hidden=e=>{if(document.hidden||e?.type==='pagehide')stop(tr('Kamera pausiert.','Camera paused.'))};
@@ -257,9 +257,9 @@ export function mountShotTracker({language='de',back=()=>{},authorized=()=>Promi
   raf=requestAnimationFrame(()=>loop(token))
  }
  preview=createCameraPreview({shell,camera,tr,language,authorized:stillAuthorized,onDenied:leave,onReady:()=>{
-  cameraFacing=camera.facing;coach.setGuide(camera.facing);status.textContent=tr('Kamera bereit','Camera ready');reflectControls();clearInterval(previewAuth);
-  previewAuth=setInterval(async()=>{if(!await stillAuthorized()&&!disposed)leave()},60000)
- },onError:()=>{stopAnalysis(null,false);clearInterval(previewAuth);previewAuth=0;status.textContent=tr('Kamera nicht verfügbar','Camera unavailable')}});
+  cameraFacing=camera.facing;coach.setGuide(camera.facing);status.textContent=tr('Kamera bereit','Camera ready');reflectControls();
+
+ },onError:()=>{stopAnalysis(null,false);status.textContent=tr('Kamera nicht verfügbar','Camera unavailable')}});
  q('#acRetryCamera').onclick=()=>preview.request();
  refresh();q('.hs-shot-back').focus({preventScroll:true});preview.request('environment');return destroy
 }

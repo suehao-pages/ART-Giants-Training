@@ -1,7 +1,7 @@
-import {mountFruitNinja} from './fruit-ninja.mjs?v=143';
+import {mountFruitNinja} from './fruit-ninja.mjs?v=144';
 import {createCameraView} from './camera-view.mjs?v=139';
 import {createCameraPreview} from './camera-preview.mjs?v=139';
-import {mountShotTracker} from './shot-tracker.mjs?v=139';
+import {mountShotTracker} from './shot-tracker.mjs?v=144';
 import {createTrainingAudio,createTrainingCoach} from './training-coach.mjs?v=139';
 import {createTrainingScreen,visionRuntime,createPose,readPose,drawSkeleton,syncCameraControls} from './training-screen.mjs?v=139';
 import {LESSONS,DAY_BONUS,dailyDay,dayState,dayXP,record,fresh,features,update,clamp} from './logic.mjs?v=139';
@@ -49,8 +49,8 @@ export function mountAcademy({root,user,language,back,authorized}){
  closeAcademy();
  const en=language==='en',tr=(de,english)=>en?english:de,lang=en?'en':'de',key='hoopslot:academy-beta:v132:'+user;
  const audio=createTrainingAudio(lang);let coach=null;
- let data=safeJSON(key),run=0,view=null,pose=null,detector=null,raf=0,disposed=false,current=null,session=null,activeDay=dailyDay(),selectedHand='right',checking=false,lastCheck=0,freePractice=false;
- let capture=null,trainingScreen=null,shotCleanup=null,shotOpening=false,fruitCleanup=null,preview=null,previewAuth=0,analyzing=false,bounceAudio=null;
+ let data=safeJSON(key),run=0,view=null,pose=null,detector=null,raf=0,disposed=false,current=null,session=null,activeDay=dailyDay(),selectedHand='right',freePractice=false;
+ let capture=null,trainingScreen=null,shotCleanup=null,shotOpening=false,fruitCleanup=null,preview=null,analyzing=false,bounceAudio=null;
  const isBounce=id=>id==='bounceR'||id==='bounceL';
  function leaveFruit(){const cleanup=fruitCleanup;fruitCleanup=null;if(cleanup)try{cleanup()}catch{}}
  function leaveShot(){const cleanup=shotCleanup;shotCleanup=null;if(cleanup)try{cleanup()}catch{}}
@@ -63,13 +63,13 @@ export function mountAcademy({root,user,language,back,authorized}){
   try{view?.present()}catch{}
   if(keepPreview&&preview?.live&&capture){trainingScreen.setPhase('preview');syncControls();coach?.setGuide(view.facing,selectedHand);q('#acFeedback').textContent=tr('Richte die Kamera aus und tippe Starten.','Frame yourself and tap Start.')}
  }
- function stopCamera(){stopAnalysis(false);clearInterval(previewAuth);previewAuth=0;preview?.dispose();preview=null;view=null;}
+ function stopCamera(){stopAnalysis(false);preview?.dispose();preview=null;view=null;}
  const hidden=e=>{if(document.hidden||e?.type==='pagehide'){stopCamera();if(current)detail(current,true)}};
  document.addEventListener('visibilitychange',hidden);window.addEventListener('pagehide',hidden);
  stopCurrent=()=>{disposed=true;leaveFruit();leaveShot();stopCamera();document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pagehide',hidden);releaseCapture();root.replaceChildren()};
  function persist(){try{const dates=Object.keys(data).sort();for(const d of dates.slice(0,Math.max(0,dates.length-365)))delete data[d];localStorage.setItem(key,JSON.stringify(data))}catch{}}
- // On every course start and periodically during use an online server-side entitlement must still exist.
- async function check(){if(disposed)return false;try{const permitted=await authorized();if(!permitted&&!disposed){stopCamera();back();return false}lastCheck=performance.now();return permitted&&!disposed}catch{if(!disposed){stopCamera();back()}return false}}
+ // The owning Academy session already verified entitlement once. Further checks are purely local.
+ async function check(){if(disposed)return false;try{const permitted=await authorized();if(!permitted&&!disposed){stopCamera();back();return false}return permitted&&!disposed}catch{if(!disposed){stopCamera();back()}return false}}
  const reasonText={
  frame:tr('Halte den ganzen Körper im Bild.','Keep your entire body in frame.'),
  crop:tr('Gehe etwas zurück. Körper und benötigter Ball müssen im sichtbaren Bild bleiben.','Step back a little. Keep your body and any required ball inside the visible frame.'),
@@ -120,9 +120,8 @@ export function mountAcademy({root,user,language,back,authorized}){
   if(q('#acHand')){q('#acHand').value=selectedHand;q('#acHand').onchange=e=>{selectedHand=e.target.value;if(view)coach?.setGuide(view.facing,selectedHand);session=fresh();session.count=dayState(data,activeDay)[l.id]}}
   view=createCameraView({video:q('video'),canvas:q('canvas'),stage:q('.ac-stage')});
   preview=createCameraPreview({shell:trainingScreen,camera:view,tr,language:lang,authorized:check,onReady:()=>{
-   if(disposed||current!==l)return;coach?.setGuide(view.facing,selectedHand);clearInterval(previewAuth);
-   previewAuth=setInterval(()=>{if(!document.hidden&&!checking){checking=true;check().finally(()=>checking=false)}},60000);
-  },onError:()=>{stopAnalysis(false);clearInterval(previewAuth);previewAuth=0}});
+   if(disposed||current!==l)return;coach?.setGuide(view.facing,selectedHand);
+  },onError:()=>{stopAnalysis(false);}});
   q('#acZoom').oninput=e=>{if(preview?.live&&view){view.setZoom(e.target.value);syncControls()}};
   on('#acFlip',()=>{if(!preview?.live)return;preview.gestureRotation();stopAnalysis(false);preview.request(view.facing==='user'?'environment':'user')});
   on('#acRetryCamera',()=>preview?.request());
@@ -156,7 +155,6 @@ export function mountAcademy({root,user,language,back,authorized}){
    const tick=now=>{
     if(disposed||token!==run||current!==l||document.hidden)return;
     if(activeDay!==dailyDay()){map();return}
-    if(now-lastCheck>60000&&!checking){checking=true;check().finally(()=>checking=false)}
     if(now-last<interval||qvideo.readyState<2||qvideo.currentTime===lastVideo){raf=requestAnimationFrame(tick);return}
     frameGap=last?(frameGap*.7+(now-last)*.3):0;last=now;lastVideo=qvideo.currentTime;
     try{
