@@ -1719,7 +1719,7 @@ async function acOpen(){
  if(acOpening||!acAllowed||APP_STATE.currentScreen!=='training')return;acOpening=true;const original=APP_STATE.userId,epoch=++acOpenEpoch;
  try{
   if(!await acRefresh()||original!==APP_STATE.userId||epoch!==acOpenEpoch)return;
-  acModule=await import('./assets/academy/academy.mjs?v=141');
+  acModule=await import('./assets/academy/academy.mjs?v=142');
   if(original!==APP_STATE.userId||!acAllowed||epoch!==acOpenEpoch||APP_STATE.currentScreen!=='training')return;
   nav('academy');
   acModule.mountAcademy({root:$('#acRoot'),user:original,language:APP_STATE.language,back:()=>nav('training'),authorized:async()=>APP_STATE.userId===original&&await acRefresh()});

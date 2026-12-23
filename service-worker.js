@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoopslot-pwa-v141-fruit-motion';
+const CACHE_NAME = 'hoopslot-pwa-v142-fruit-pair';
 const PUSH_DEVICE_CACHE = 'hoopslot-push-device-v1';
 const DESIGN_FILES = [
   "./assets/coaches/mia.webp",
