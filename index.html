@@ -1263,8 +1263,22 @@ html.hs-auth-visible #toast{top:max(12px,var(--safe-top));bottom:auto}
     document.documentElement.classList.toggle('android-standalone',ANDROID_STANDALONE);
     const SUPABASE_URL = window.AG_CONFIG?.supabaseUrl || "";
     const SUPABASE_ANON_KEY = window.AG_CONFIG?.supabaseAnonKey || "";
+    // Academy is a local-only activity after its one entry authorization.
+    // The fetch guard also prevents a late background continuation from starting new data traffic.
+    let acNetworkPaused=false,acAuthManual=false,acPauseTask=Promise.resolve();
+    const acHttpInFlight=new Set();
+    function acFetch(input,options){
+      if(acNetworkPaused){
+        const url=new URL(typeof input==='string'?input:input?.url||String(input),location.href);
+        // Keep abnormal auth/sign-out handling functional. The SDK's periodic refresh is stopped separately.
+        if(!url.pathname.startsWith('/auth/v1/'))return Promise.reject(new Error('Academy local mode'));
+      }
+      const pending=fetch(input,options);acHttpInFlight.add(pending);
+      const done=()=>acHttpInFlight.delete(pending);pending.then(done,done);
+      return pending;
+    }
     const db = SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY,{global:{fetch:acFetch}})
       : null;
     const AUTH_LINK_TYPE = new URLSearchParams(location.hash.slice(1)).get('type')
       || new URLSearchParams(location.search).get('type');
@@ -1351,6 +1365,7 @@ html.hs-auth-visible #toast{top:max(12px,var(--safe-top));bottom:auto}
       $('#weatherRange').textContent=`H: ${Number.isFinite(weather.maximum)?Math.round(weather.maximum)+'°':'–°'} · ${en?'L':'T'}: ${Number.isFinite(weather.minimum)?Math.round(weather.minimum)+'°':'–°'}`;
     }
     async function loadWeather(force=false){
+      if(acNetworkPaused)return;
       const target=weatherTarget(),weather=APP_STATE.weather,stillFresh=weather.targetKey===target.key&&Date.now()-weather.loadedAt<15*60*1000;
       if(!force&&stillFresh){renderWeather();return}
       const pending={...(weather.targetKey===target.key?weather:{}),status:'loading',city:target.city,targetKey:target.key};
@@ -1376,7 +1391,7 @@ html.hs-auth-visible #toast{top:max(12px,var(--safe-top));bottom:auto}
     function bindDateInputs(){$$('[data-date-entry]').forEach(input=>{input.oninput=()=>{const digits=input.value.replace(/\D/g,'').slice(0,8);if(APP_STATE.language==='en')input.value=[digits.slice(0,4),digits.slice(4,6),digits.slice(6,8)].filter(Boolean).join('/');else input.value=[digits.slice(0,2),digits.slice(2,4),digits.slice(4,8)].filter(Boolean).join('.')}})}
     function applyLanguage(){document.documentElement.lang=APP_STATE.language;$$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));$$('[data-i18n-html]').forEach(el=>el.innerHTML=t(el.dataset.i18nHtml));renderWeather();$('#languageValue').textContent=APP_STATE.language==='en'?'English':'Deutsch';$('nav').setAttribute('aria-label',APP_STATE.language==='en'?'Main navigation':'Hauptnavigation');$('#avatarEdit').setAttribute('aria-label',APP_STATE.language==='en'?'Change profile photo':'Profilfoto ändern');}
     function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300)}
-    function nav(name){if(name==='academy'&&!acAllowed)name='training';if(name!=='academy')acOpenEpoch++;if(APP_STATE.currentScreen==='academy'&&name!=='academy')acModule?.closeAcademy();APP_STATE.currentScreen=name;const academy=name==='academy',home=name==='training'||academy;$$('.screen').forEach(x=>x.classList.toggle('active',x.id===`screen-${name}`||(academy&&x.id==='screen-training')));$$('.navitem[data-screen]').forEach(x=>x.classList.toggle('active',x.dataset.screen===(home?'training':name)));const training=name==='training';$('#appHeader').classList.toggle('hidden',!home);acUI();if(name==='games')loadGames(true);resetStatsMotion(name);if(training)void syncNotice(true);
+    function nav(name){if(name==='academy'&&!acSessionValid())name='training';const leaving=name!=='academy'&&(APP_STATE.currentScreen==='academy'||acNetworkPaused);if(name!=='academy')acOpenEpoch++;if(leaving){acSessionUser=null;acModule?.closeAcademy()}APP_STATE.currentScreen=name;if(leaving)acResumeBackground(true);const academy=name==='academy',home=name==='training'||academy;$$('.screen').forEach(x=>x.classList.toggle('active',x.id===`screen-${name}`||(academy&&x.id==='screen-training')));$$('.navitem[data-screen]').forEach(x=>x.classList.toggle('active',x.dataset.screen===(home?'training':name)));const training=name==='training';$('#appHeader').classList.toggle('hidden',!home);acUI();if(name==='games')loadGames(true);resetStatsMotion(name);if(training)void syncNotice(true);
       if(name==='statistics')loadGames(true).then(()=>loadStatistics(true));if(name==='profile')refreshApprovalBadge();restScreen();if(!$('#loginOverlay').classList.contains('hidden')){window.hsSyncAuthViewport();window.scrollTo({top:0,behavior:'auto'})}else (ANDROID_STANDALONE?$('#app'):window).scrollTo({top:0,behavior:'smooth'})}
     function setRole(role, displayName){APP_STATE.role=role;const app=$("#app");app.className=`app role-${role}`;const labels={player:[displayName||(APP_STATE.language==='en'?"Player":"Spieler/in"),APP_STATE.language==='en'?"Player · U10-3":"Spieler/in · U10-3"],parent:[displayName||(APP_STATE.language==='en'?"Parent account":"Elternkonto"),APP_STATE.language==='en'?"Parent account · U10-3":"Elternkonto · U10-3"],trainer:[displayName||(APP_STATE.language==='en'?"Coach":"Trainer/in"),APP_STATE.language==='en'?"Coach · U10-3":"Trainer/in · U10-3"],admin:[displayName||"Admin",APP_STATE.language==='en'?"Administration":"Administration"]};const label=labels[role]||labels.parent;APP_STATE.accountName=label[0];$("#greetingName").textContent=label[0].split(' ')[0];$("#profileRole").textContent=label[1];updateQuickAction();void quietRefresh();$("#loginOverlay").classList.add('hidden');window.hsSyncAuthViewport();render();toast(APP_STATE.language==='en'?`Signed in as ${label[1]}`:`Angemeldet als ${label[1]}`)}
     function updateQuickAction(){
@@ -1689,7 +1704,46 @@ function renderRestWeek(){
 }
 
 // Beta capability is independent of underlying role. Access state is not stored in localStorage.
-let acAllowed=false,acIdentity=null,acRequest=0,acModule=null,acOpening=false,acOpenEpoch=0;
+let acAllowed=false,acIdentity=null,acRequest=0,acModule=null,acOpening=false,acOpenEpoch=0,acSessionUser=null;
+function acSessionValid(){return !!acSessionUser&&acSessionUser===APP_STATE.userId&&acNetworkPaused}
+async function acPauseBackground(epoch){
+ // Invalidate queued and in-flight sync results, without deleting local cache or any database rows.
+ acNetworkPaused=true;
+ clearTimeout(trainingSyncTimer);trainingSyncTimer=null;trainingPending.clear();trainingFullPending=true;
+ trainingLoadVersion++;trainingBusy=false;trainingLastFull=0;
+ clearTimeout(gameSyncTimer);gameSyncTimer=null;gameLoadVersion++;
+ const channels=[trainingChannel,gameChannel].filter(Boolean);trainingChannel=gameChannel=null;
+ const pending=[...acHttpInFlight];
+ if(typeof db?.auth?.stopAutoRefresh==='function'&&typeof db?.auth?.startAutoRefresh==='function'){
+  acAuthManual=true;pending.push(Promise.resolve().then(()=>db.auth.stopAutoRefresh()));
+ }
+ for(const channel of channels)pending.push(Promise.resolve().then(()=>db.removeChannel(channel)));
+ await Promise.allSettled(pending);
+ if(epoch!==acOpenEpoch||!acNetworkPaused)return false;
+ try{db?.realtime?.disconnect?.()}catch{}
+ return true;
+}
+async function acManageAuthVisibility(){
+ if(!acAuthManual||acNetworkPaused||!APP_STATE.userId)return;
+ try{await (document.hidden?db.auth.stopAutoRefresh():db.auth.startAutoRefresh())}catch{}
+}
+function acResumeBackground(refresh){
+ if(!acNetworkPaused)return;
+ acNetworkPaused=false;const user=APP_STATE.userId;
+ void acPauseTask.then(async()=>{
+  if(acNetworkPaused||user!==APP_STATE.userId||!user)return;
+  await acManageAuthVisibility();
+  if(!refresh||acNetworkPaused||user!==APP_STATE.userId)return;
+  // A long local session may have outlasted the access token; the normal SDK
+  // refresh is restarted, and getSession can refresh an expired token now.
+  if(typeof db?.auth?.getSession==='function'){
+   try{const result=await db.auth.getSession();if(acNetworkPaused||user!==APP_STATE.userId)return;if(result?.data?.session?.user?.id!==user){if(!result?.error)location.reload();return}}catch{return}
+  }
+  subscribeTrainings();subscribeGames();
+  trainingFullPending=true;void flushTrainingSync();queueGamesSync();
+ }).catch(()=>{});
+}
+
 const AC_TABLE='hoopslot_test_access_v132';
 function acUI(){
  const tabs=$('#acTabs'),head=$('#trainingPageHeading');if(!tabs||!head)return;
@@ -1703,9 +1757,11 @@ function acUI(){
   const button=document.getElementById(id);button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;
  }
 }
-function acReset(){acRequest++;acOpenEpoch++;acAllowed=false;acIdentity=null;acOpening=false;acModule?.closeAcademy();acUI()}
-async function acRefresh(){
+function acReset(){acRequest++;acOpenEpoch++;acAllowed=false;acIdentity=null;acSessionUser=null;acOpening=false;acModule?.closeAcademy();acResumeBackground(false);acUI()}
+async function acRefresh(entry=false){
  const user=APP_STATE.userId;if(!db||!user){acReset();return false}
+ if(acNetworkPaused)return acSessionValid();
+ if(acOpening&&!entry)return acAllowed;
  if(acIdentity!==user){acReset();acIdentity=user}
  const version=++acRequest;
  let allowed=false;
@@ -1718,12 +1774,15 @@ async function acRefresh(){
 async function acOpen(){
  if(acOpening||!acAllowed||APP_STATE.currentScreen!=='training')return;acOpening=true;const original=APP_STATE.userId,epoch=++acOpenEpoch;
  try{
-  if(!await acRefresh()||original!==APP_STATE.userId||epoch!==acOpenEpoch)return;
-  acModule=await import('./assets/academy/academy.mjs?v=143');
-  if(original!==APP_STATE.userId||!acAllowed||epoch!==acOpenEpoch||APP_STATE.currentScreen!=='training')return;
-  nav('academy');
-  acModule.mountAcademy({root:$('#acRoot'),user:original,language:APP_STATE.language,back:()=>nav('training'),authorized:async()=>APP_STATE.userId===original&&await acRefresh()});
- }catch{toast(APP_STATE.language==='en'?'Academy could not load':'Academy konnte nicht geladen werden');if(APP_STATE.currentScreen==='academy')nav('training')}
+  acModule=await import('./assets/academy/academy.mjs?v=144');
+  if(original!==APP_STATE.userId||epoch!==acOpenEpoch||APP_STATE.currentScreen!=='training')return;
+  // Exactly one fresh server entitlement query per entry. After that all course checks are local.
+  if(!await acRefresh(true)||original!==APP_STATE.userId||epoch!==acOpenEpoch||APP_STATE.currentScreen!=='training')return;
+  acPauseTask=acPauseBackground(epoch);
+  if(!await acPauseTask||original!==APP_STATE.userId||epoch!==acOpenEpoch||APP_STATE.currentScreen!=='training'){if(acNetworkPaused&&epoch===acOpenEpoch)acResumeBackground(true);return}
+  acSessionUser=original;nav('academy');
+  acModule.mountAcademy({root:$('#acRoot'),user:original,language:APP_STATE.language,back:()=>nav('training'),authorized:async()=>acSessionValid()&&acSessionUser===original&&acOpenEpoch===epoch&&APP_STATE.currentScreen==='academy'});
+ }catch{toast(APP_STATE.language==='en'?'Academy could not load':'Academy konnte nicht geladen werden');if(APP_STATE.currentScreen==='academy'||acNetworkPaused)nav('training')}
  finally{acOpening=false}
 }
 async function acAdminRows(){
@@ -1745,7 +1804,7 @@ async function acAdminRows(){
  }
 }
 $('#acEntry').onclick=acOpen;
-$('#acTrainingTab').onclick=()=>{if(APP_STATE.currentScreen==='academy')nav('training');else acOpenEpoch++};
+$('#acTrainingTab').onclick=()=>{if(APP_STATE.currentScreen==='academy'||acNetworkPaused)nav('training');else acOpenEpoch++};
 $('#acTabs').onkeydown=event=>{
  if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
  event.preventDefault();const academy=APP_STATE.currentScreen==='academy';
@@ -2003,7 +2062,7 @@ function render(){courtInit();acUI();
       }catch{return ''}
     }
     async function hydrateAvatars(rows,kind='player'){
-      const user=APP_STATE.userId;if(!db||!user)return rows;
+      const user=APP_STATE.userId;if(!db||!user||acNetworkPaused)return rows;
       prepareAvatarCache(user);const idOf=row=>kind==='player'?row.player_id:row.id;
       const missing=new Map(),pending=[];
       for(const row of rows){const id=idOf(row);if(!id)continue;const key=avatarKey(kind,id),version=row.avatar_version;
@@ -2035,6 +2094,7 @@ function render(){courtInit();acUI();
     }
     let trainingChannel=null,trainingSyncTimer=null,trainingLoadVersion=0,trainingPending=new Map(),trainingFullPending=false,trainingLastFull=0,trainingBusy=false;
     async function loadTrainings(force=false){
+      if(acNetworkPaused){trainingFullPending=true;return}
       if(!db){APP_STATE.currentDay=berlinDateKey();render();loadWeather();return}
       if(!APP_STATE.userId)return;
       if(APP_STATE.trainingsLoaded&&!force){render();loadWeather();return}
@@ -2059,11 +2119,11 @@ function render(){courtInit();acUI();
           const start=new Date(row.starts_at),end=new Date(row.ends_at),venue=venues.find(v=>v.id===row.venue_id),trainer=profiles.find(p=>p.id===row.trainer_id);
           return {id:row.id,date:berlinDateKey(start),day:new Intl.DateTimeFormat(locale(),{timeZone:'Europe/Berlin',weekday:'long'}).format(start),time:`${berlinTime(start)}–${berlinTime(end)}`,venue:venue?.code||'—',trainer:trainer?.display_name||'–',trainerAvatar:trainer?.avatar_url||'',status:row.status,count:0,note:row.note||''};
         });
-        applyTrainingRows(attendance);restLoadError=false;APP_STATE.trainingsLoaded=true;if(acAllowed&&APP_STATE.currentScreen!=='academy')void acRefresh();trainingLastFull=Date.now();APP_STATE.currentDay=berlinDateKey();render();loadWeather();
+        applyTrainingRows(attendance);restLoadError=false;APP_STATE.trainingsLoaded=true;trainingLastFull=Date.now();APP_STATE.currentDay=berlinDateKey();render();loadWeather();
       }catch(error){if(request===trainingLoadVersion&&user===APP_STATE.userId){restLoadError=true;if(!APP_STATE.trainingsLoaded)renderRestWeek();toast(APP_STATE.language==='en'?'Practices could not be synchronized':'Trainings konnten nicht synchronisiert werden')}}finally{if(request===trainingLoadVersion){trainingBusy=false;if(trainingPending.size||trainingFullPending)scheduleTrainingSync()}}
     }
     async function loadTrainingChanges(keys){
-      const user=APP_STATE.userId;if(!db||!user||!keys.length)return false;
+      const user=APP_STATE.userId;if(!db||!user||!keys.length||acNetworkPaused)return false;
       if(trainingBusy){keys.forEach(k=>trainingPending.set(trainingRsvpKey(k),k));scheduleTrainingSync();return false}
       const version=++trainingLoadVersion;trainingBusy=true;
       try{
@@ -2074,41 +2134,42 @@ function render(){courtInit();acUI();
       }finally{if(version===trainingLoadVersion){trainingBusy=false;if(trainingPending.size||trainingFullPending)scheduleTrainingSync()}}
     }
     function scheduleTrainingSync(){
-      if(!db||!APP_STATE.userId||document.hidden||trainingSyncTimer!==null)return;
+      if(!db||!APP_STATE.userId||document.hidden||acNetworkPaused||trainingSyncTimer!==null)return;
       // Fixed batch window, not debounce: ongoing traffic cannot postpone updates indefinitely.
       trainingSyncTimer=setTimeout(()=>{trainingSyncTimer=null;void flushTrainingSync()},RSVP_BATCH_MS);
     }
     async function flushTrainingSync(){
-      if(!db||!APP_STATE.userId||document.hidden)return;
+      if(!db||!APP_STATE.userId||document.hidden||acNetworkPaused)return;
       if(trainingBusy){scheduleTrainingSync();return}
       const keys=[...trainingPending.values()],full=trainingFullPending||!APP_STATE.trainingsLoaded;
       trainingPending.clear();trainingFullPending=false;
       try{if(full)await loadTrainings(true);else if(keys.length&&!await loadTrainingChanges(keys))keys.forEach(k=>trainingPending.set(trainingRsvpKey(k),k))}catch{trainingFullPending=true}
       if(trainingPending.size||trainingFullPending)scheduleTrainingSync();
     }
-    function queueTrainingSync(){trainingFullPending=true;scheduleTrainingSync()}
+    function queueTrainingSync(){trainingFullPending=true;if(!acNetworkPaused)scheduleTrainingSync()}
     function queueAttendanceChange(payload){
+      if(acNetworkPaused){trainingFullPending=true;return}
       const row=payload?.eventType==='DELETE'?payload.old:payload?.new;
       if(!row?.training_id||!row?.player_id){queueTrainingSync();return}
       const key={training_id:row.training_id,player_id:row.player_id};trainingPending.set(trainingRsvpKey(key),key);scheduleTrainingSync();
     }
     function subscribeTrainings(){
-      if(!db||!APP_STATE.userId||trainingChannel)return;
+      if(!db||!APP_STATE.userId||trainingChannel||acNetworkPaused)return;
       let joined=false;
       trainingChannel=db.channel('u10-3-training-updates').on('postgres_changes',{event:'*',schema:'public',table:'trainings'},queueTrainingSync).on('postgres_changes',{event:'*',schema:'public',table:'attendance'},queueAttendanceChange).on('postgres_changes',{event:'*',schema:'public',table:'training_breaks'},queueTrainingSync).subscribe(status=>{if(status==='SUBSCRIBED'){if(joined||!APP_STATE.trainingsLoaded)queueTrainingSync();joined=true}});
     }
     function resetTrainingSync(){clearTimeout(trainingSyncTimer);trainingSyncTimer=null;trainingPending.clear();trainingFullPending=false;trainingLoadVersion++;trainingBusy=false;trainingLastFull=0;clearAvatarCache()}
     let gameChannel=null,gameSyncTimer=null,gameLoadVersion=0;
     function queueGamesSync(){
-      if(!db||!APP_STATE.userId||!gameChannel||gameSyncTimer!==null||document.hidden)return;
+      if(!db||!APP_STATE.userId||!gameChannel||gameSyncTimer!==null||document.hidden||acNetworkPaused)return;
       const channel=gameChannel;
       gameSyncTimer=setTimeout(()=>{
         gameSyncTimer=null;
-        if(gameChannel===channel&&APP_STATE.userId&&!document.hidden)loadGames(true,{quiet:true});
+        if(gameChannel===channel&&APP_STATE.userId&&!document.hidden&&!acNetworkPaused)loadGames(true,{quiet:true});
       },120);
     }
     function subscribeGames(){
-      if(!db||!APP_STATE.userId||gameChannel)return;
+      if(!db||!APP_STATE.userId||gameChannel||acNetworkPaused)return;
       const channel=db.channel('u10-3-game-updates');
       gameChannel=channel;
       channel.on('postgres_changes',{event:'UPDATE',schema:'public',table:'games'},()=>{
@@ -2135,6 +2196,7 @@ function render(){courtInit();acUI();
       modal.scrollTop=scroll;
     }
     async function loadGames(force=false,{quiet=false}={}){
+      if(acNetworkPaused)return;
       if(APP_STATE.gamesLoaded&&!force){renderGames();return}
       const list=$('#gamesList');
       if(!quiet&&!APP_STATE.gamesLoaded)list.innerHTML='<div class="games-loading">Spiele werden geladen …</div>';
@@ -2163,10 +2225,10 @@ function render(){courtInit();acUI();
     }
     let gameRosterBusy=false;
     async function refreshGameRoster(){
-      if(!db||!APP_STATE.userId||!APP_STATE.gamesLoaded||gameRosterBusy||document.hidden)return;
+      if(!db||!APP_STATE.userId||!APP_STATE.gamesLoaded||gameRosterBusy||document.hidden||acNetworkPaused)return;
       const user=APP_STATE.userId,version=gameLoadVersion;gameRosterBusy=true;
       try{const [rsvps,rows]=await Promise.all([db.from('game_rsvps').select('game_id,user_id,status,note,updated_at'),db.rpc('hoopslot_game_rows_v129')]);
-        if(rsvps.error||rows.error)return;const attendees=await hydrateAvatars(rows.data||[]);
+        if(rsvps.error||rows.error||acNetworkPaused||version!==gameLoadVersion)return;const attendees=await hydrateAvatars(rows.data||[]);
         if(APP_STATE.userId!==user||version!==gameLoadVersion)return;
         APP_STATE.gameRsvps=rsvps.data||[];APP_STATE.gameAttendees=attendees;renderGames();
       }finally{gameRosterBusy=false}
@@ -2304,7 +2366,7 @@ function render(){courtInit();acUI();
       if(error){toast('Teilnahme konnte nicht gespeichert werden');return}
       const existing=rsvpFor(gameId);if(existing){existing.status=status;existing.note=note}else APP_STATE.gameRsvps.push({game_id:gameId,user_id:APP_STATE.userId,status,note});await loadGames(true);closeModal();renderGames();toast(APP_STATE.language==='en'?'Updated':'Aktualisiert');void hsAfter(APP_STATE.games.find(g=>g.id===gameId),status);
     }
-    async function loadStatistics(force=false){
+    async function loadStatistics(force=false){if(acNetworkPaused)return;
       if(APP_STATE.statisticsLoaded&&!force){renderStatistics();return}if(!APP_STATE.gamesLoaded)await loadGames();
       if(!db){APP_STATE.playerGameStats=JSON.parse(localStorage.getItem('ag-demo-player-stats')||'[]');APP_STATE.trainingAttendance=[];APP_STATE.statisticsLoaded=true;renderStatistics();return}
       const {data:gameStats,error:statsError}=await db.from('player_game_stats').select('game_id,points,shot_attempts,shots_made,assists,blocks,updated_at').eq('user_id',APP_STATE.userId);if(statsError){toast(APP_STATE.language==='en'?'Run game-stats-v19.sql first':'Bitte zuerst game-stats-v19.sql ausführen')};APP_STATE.playerGameStats=gameStats||[];
@@ -2571,6 +2633,7 @@ function render(){courtInit();acUI();
       }finally{trainingMutations.delete(key);if(APP_STATE.currentScreen==='signup'&&APP_STATE.sessions.some(r=>String(r.id)===String(APP_STATE.selectedSessionId)))renderTrainingPanel()}
     }
     function showModal(html,locked=false,gameDetailId=null){
+      if(APP_STATE.currentScreen==='academy'||acNetworkPaused)nav('training');
       delete $('#modalOverlay').dataset.trainingAutoToken;
       const overlay=$('#modalOverlay');
       if(gameDetailId===null)delete overlay.dataset.gameDetailId;
@@ -2609,7 +2672,7 @@ function hsCard(g){
 let hsVersion=0;
 async function hsSummaries(){
  const n=++hsVersion;
- if(!db||!document.querySelector('[data-supplies]'))return;
+ if(!db||acNetworkPaused||!document.querySelector('[data-supplies]'))return;
  try{const data=await hsCall('summary');if(n!==hsVersion)return;
  $$('[data-supplies]').forEach(b=>{const mine=data[b.dataset.supplies];b.firstElementChild.textContent=mine?.length?hs('Du bringst mit: ','You’re bringing: ')+mine.join(', '):hsLabel()})}catch{}
 }
@@ -2913,7 +2976,7 @@ function hsForm(sign,game=''){
         noticeOwner=user;noticeRow=null;noticeTime=0;noticeBusy=false;noticeSeq++;
       }
       paintNotice();
-      if(!db||!user||(!force&&(noticeBusy||Date.now()-noticeTime<60000)))return;
+      if(!db||!user||acNetworkPaused||(!force&&(noticeBusy||Date.now()-noticeTime<60000)))return;
       const seq=++noticeSeq;noticeBusy=true;noticeTime=Date.now();
       try{
         const {data,error}=await db.from('hoopslot_home_notice').select('mode,message,revision,push_token').eq('id',1).single();
@@ -2923,7 +2986,7 @@ function hsForm(sign,game=''){
       finally{if(seq===noticeSeq)noticeBusy=false}
     }
     setInterval(()=>{if(!document.hidden&&APP_STATE.currentScreen==='training')void syncNotice()},65000);
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden)void syncNotice(true)});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!acNetworkPaused)void syncNotice(true)});
     $('#noticeSettings').onclick=async()=>{
       if(!noticeStaff())return;
       const user=APP_STATE.userId;
@@ -3307,7 +3370,7 @@ function hsForm(sign,game=''){
       if(profileError){await db.auth.signOut();toast('Für dieses Konto fehlt noch ein Profil');submit.disabled=false;submit.textContent='Anmelden';return}
       if(profile.approval_status!=='approved'){submit.disabled=false;submit.textContent='Anmelden';await showPendingApproval();return}
       resetPersonalState(profile.display_name||'');APP_STATE.userId=data.user.id;APP_STATE.currentEmail=data.user.email||'';APP_STATE.gamesLoaded=false;
-      setRole(profile.role,profile.display_name);void pushAccountReady();await loadPlayerProfile(profile.avatar_url);await loadTrainings(true);await refreshApprovalBadge();subscribeTrainings();subscribeGames();openPushStartLink();submit.disabled=false;submit.textContent='Anmelden';
+      acReset();setRole(profile.role,profile.display_name);void acRefresh();void pushAccountReady();await loadPlayerProfile(profile.avatar_url);await loadTrainings(true);await refreshApprovalBadge();subscribeTrainings();subscribeGames();openPushStartLink();submit.disabled=false;submit.textContent='Anmelden';
     };
     $('#batchEdit').onclick=()=>openTrainingManagement();
     $('#modalOverlay').onclick=e=>{if(e.target.id==='modalOverlay')closeModal()};$('#addGameStats').onclick=()=>openStatsEditor();document.addEventListener('click',event=>{const button=event.target.closest('[data-copy-address]');if(button){event.preventDefault();event.stopPropagation();copyAddress(button.dataset.copyAddress)}});
@@ -3335,6 +3398,7 @@ function hsForm(sign,game=''){
     const accountInitials=name=>String(name||'?').split(/\s+/).filter(Boolean).map(part=>part[0]).join('').slice(0,2).toUpperCase();
     const accountRoleLabel=role=>APP_STATE.language==='en'?({parent:'Parent',trainer:'Coach',admin:'Admin',player:'Player'}[role]||role):({parent:'Eltern',trainer:'Trainer',admin:'Admin',player:'Spieler'}[role]||role);
     async function refreshApprovalBadge(){
+      if(acNetworkPaused)return;
       const badges=[$('#approvalBadge'),$('#profileNavBadge')].filter(Boolean);if(!badges.length)return;
       if(!db||!['trainer','admin'].includes(APP_STATE.role)){badges.forEach(badge=>badge.classList.add('hidden'));return}
       const {data,error}=await db.rpc('list_visible_team_accounts_v2');
@@ -3408,6 +3472,7 @@ function hsForm(sign,game=''){
     }
     let quietRequest=0,quietValue=null,quietOwner=null;
     async function quietRefresh(action='status'){
+      if(acNetworkPaused)return;
       const id=++quietRequest, user=APP_STATE.userId, button=$('#quietMode'), hint=$('#quietHint'), state=$('#quietState');
       quietOwner=user;quietValue=null;
       button.hidden=!(db&&user&&APP_STATE.role==='admin');
@@ -3432,7 +3497,7 @@ function hsForm(sign,game=''){
       if(quietValue===null||quietOwner!==APP_STATE.userId)return quietRefresh();
       if(confirm(quietValue?hs('Push für deine Änderungen wieder aktivieren?','Resume push from your changes?'):hs('Testmodus einschalten? Deine Änderungen bleiben für alle sichtbar. Nur direkte Push-Nachrichten deiner Änderungen entfallen. Erinnerungen laufen weiter.','Enable test mode? Your changes remain live. Only push from your edits is muted. Scheduled reminders continue.')))void quietRefresh(quietValue?'unmute':'mute');
     };
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&APP_STATE.role==='admin'&&!$('#quietMode').disabled)void quietRefresh()});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!acNetworkPaused&&APP_STATE.role==='admin'&&!$('#quietMode').disabled)void quietRefresh()});
     async function approveAccount(userId,returnView,button){
       if(!db||!['trainer','admin'].includes(APP_STATE.role))return;
       button.disabled=true;button.textContent=APP_STATE.language==='en'?'Approving…':'Wird freigegeben…';
@@ -3533,14 +3598,14 @@ function hsForm(sign,game=''){
       if(AUTH_LINK_TYPE==='invite'||AUTH_LINK_TYPE==='recovery'){showInitialPasswordSetup();return}
       await loadAuthenticatedUser();
     }
-    const foregroundAuthenticated=()=>!!db&&!!APP_STATE.userId&&!document.hidden;
+    const foregroundAuthenticated=()=>!!db&&!!APP_STATE.userId&&!document.hidden&&!acNetworkPaused;
     function refreshAfterResume(){
-      if(document.hidden)return;if(acAllowed)void acRefresh();
+      if(document.hidden||acNetworkPaused)return;
       if(berlinDateKey()!==APP_STATE.currentDay){APP_STATE.currentDay=berlinDateKey();render()}
       if(foregroundAuthenticated()){clearTimeout(trainingSyncTimer);trainingSyncTimer=null;trainingFullPending=true;void flushTrainingSync();queueGamesSync()}
     }
     window.addEventListener('online',refreshAfterResume);
-    document.addEventListener('visibilitychange',()=>{refreshAfterResume();if(document.hidden){restFinish()}else if(!restVisible)restScreen()});
+    document.addEventListener('visibilitychange',()=>{acManageAuthVisibility();refreshAfterResume();if(document.hidden){restFinish()}else if(!restVisible)restScreen()});
     setInterval(()=>{if(!document.hidden){const today=berlinDateKey();if(today!==APP_STATE.currentDay){APP_STATE.currentDay=today;render()}if(foregroundAuthenticated()&&Date.now()-trainingLastFull>=FULL_SYNC_MS){trainingFullPending=true;void flushTrainingSync()}}},60000);
     setInterval(()=>{if(foregroundAuthenticated()&&APP_STATE.currentScreen==='games')void refreshGameRoster()},RSVP_BATCH_MS);
     setInterval(()=>{if(foregroundAuthenticated()&&['games','statistics'].includes(APP_STATE.currentScreen)){loadGames(true,{quiet:true}).then(()=>{if(foregroundAuthenticated()&&APP_STATE.currentScreen==='statistics')loadStatistics(true)})}},FULL_SYNC_MS);
@@ -3605,6 +3670,17 @@ function hsForm(sign,game=''){
       $$('.screen').forEach(el=>screenChanges.observe(el,{attributes:true,attributeFilter:['class']}));
       schedule();
     })();
+    const acOriginalPushDestination=typeof openPushDestination==='function'?openPushDestination:null;
+    if(acOriginalPushDestination)openPushDestination=(kind,id)=>{
+      if(acNetworkPaused&&APP_STATE.userId&&PUSH_UUID.test(id||''))nav('training');
+      return acOriginalPushDestination(kind,id)
+    };
+    // A cross-tab logout/account switch invalidates local Academy state immediately; never inherit a grant.
+    db?.auth?.onAuthStateChange?.((event,session)=>{
+      if((acSessionUser||acOpening)&&APP_STATE.userId&&(event==='SIGNED_OUT'||(session&&session.user?.id!==APP_STATE.userId))){
+        acReset();setTimeout(()=>location.reload(),0)
+      }
+    });
     initPushUi();updateQuickAction();render();loadWeather();if(!db)loadGames(true).then(renderCalendar);restoreSession();
 
     // Keep the app shell installable while all Supabase requests stay online.
