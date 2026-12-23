@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" class="hs-auth-visible">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1055,7 +1055,58 @@ input.camera-zoom[type=range]{accent-color:#b8ef83;flex:1;min-width:48px;width:1
 .training-camera-screen .ac-pose-guide{color:#c8fafd;opacity:.76;filter:drop-shadow(0 1px 3px #000)}
 .training-camera-screen .ac-pose-guide.has-body{opacity:.22}
 @media(max-height:550px) and (orientation:landscape){.training-camera-screen .ac-camera-retry{min-height:33px;padding:5px 8px;font-size:11px}}
-</style></head>
+</style><style id="hoopslot-auth-viewport">
+/* Login is a normal document surface. Avoid two fixed/dynamic-height scrolling
+   layers fighting iOS Safari's visual viewport while the keyboard opens. */
+html.hs-auth-visible{
+  height:auto!important;min-height:100%;overflow-x:hidden!important;overflow-y:auto!important;
+  scroll-behavior:auto!important;overscroll-behavior-y:contain;background:#0b1528!important;
+}
+html.hs-auth-visible body{
+  position:static!important;height:auto!important;min-height:100%;padding:0!important;
+  overflow:visible!important;scroll-behavior:auto!important;background:linear-gradient(145deg,#080d17,#173864)!important;
+}
+html.hs-auth-visible #app,html.hs-auth-visible body>nav{display:none!important}
+html.hs-auth-visible #loginOverlay:not(.hidden),
+html.hs-auth-visible #modalOverlay:not(.hidden){
+  position:relative!important;inset:auto!important;z-index:auto;display:flex;
+  flex-direction:column;justify-content:flex-start;align-items:center;
+  min-height:100vh;min-height:100svh;height:auto;max-height:none;
+  padding:max(12px,var(--safe-top)) max(12px,var(--safe-right)) max(12px,var(--safe-bottom)) max(12px,var(--safe-left));
+  overflow:visible!important;overscroll-behavior:auto;touch-action:pan-y pinch-zoom;
+  -webkit-overflow-scrolling:auto;scroll-behavior:auto;transition:none!important;animation:none!important;
+}
+html.hs-auth-visible.hs-auth-modal #loginOverlay{display:none!important}
+html.hs-auth-visible #loginOverlay .loginbox,
+html.hs-auth-visible #modalOverlay .modal{
+  flex:0 0 auto;margin-block:auto;max-height:none!important;height:auto;overflow:visible!important;
+  -webkit-overflow-scrolling:auto;overscroll-behavior:auto;touch-action:pan-y pinch-zoom;
+  transition:none!important;animation:none!important;transform:none!important;
+}
+/* 16px form text prevents tiny inputs from forcing Safari's focus zoom.
+   Browser zoom itself remains available for accessibility. */
+html.hs-auth-visible :is(#loginOverlay,#modalOverlay) :is(input,textarea,select){font-size:16px!important}
+html.hs-auth-visible #toast{top:max(12px,var(--safe-top));bottom:auto}
+</style>
+<style id="hoopslot-v139-stable-training-cue">
+.training-camera-screen .ac-prompt-stack{display:grid;grid-template-rows:minmax(0,.92fr) minmax(0,1.08fr);gap:3px;box-sizing:border-box;height:82px;height:clamp(76px,14dvh,92px);padding:5px 8px;overflow:hidden;border-radius:16px;background:var(--ac-glass);border:1px solid var(--ac-outline);box-shadow:0 2px 15px #0003}
+.training-camera-screen .ac-prompt-stack:not(:has(.ac-task-prompt)){grid-template-rows:minmax(0,1fr)}
+.training-camera-screen .ac-prompt-stack :is(.ac-task-prompt,#acFeedback){box-sizing:border-box;min-width:0;width:100%;height:100%;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;scrollbar-width:thin;margin:0;padding:2px 5px;border:0;border-radius:0;background:transparent;box-shadow:none;font-size:clamp(14px,4vw,16px);line-height:1.16;font-weight:800;text-align:center}
+.training-camera-screen .ac-prompt-stack .ac-task-prompt{color:#edffb7}
+.training-camera-screen .ac-prompt-stack #acFeedback{color:#fff;border-top:1px solid #ffffff22;padding-top:4px}
+.training-camera-screen[data-camera-phase="error"] .ac-prompt-stack{grid-template-rows:minmax(0,.55fr) minmax(0,1.45fr)}
+.training-camera-screen[data-camera-phase="error"] .ac-prompt-stack #acFeedback{font-size:12px;line-height:1.25;max-height:none;text-align:left}
+.training-camera-screen .ac-capture-meter .ac-target{font-variant-numeric:tabular-nums}
+.training-camera-screen .ac-capture-meter .ac-progress{height:11px}
+.training-camera-screen .ac-capture-meter .ac-progress i{background:linear-gradient(90deg,#8fe06d,#d6f5b2)}
+.training-camera-screen #acBounceAudio{background:#ffffff18;color:#fff;border:1px solid #ffffff34;border-radius:11px;font-weight:800;min-height:44px;padding:8px 11px;font-size:13px}
+.training-camera-screen #acBounceAudio[aria-pressed=true]{color:#e4ffb2;border-color:#b8ef83;background:#b8ef8326}
+.training-camera-screen .ac-capture-actions:has(>#acBounceAudio:not([hidden])){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.training-camera-screen .ac-capture-actions:has(>#acBounceAudio:not([hidden]))>button:not([hidden]){box-sizing:border-box;width:100%;min-width:0;margin:0;padding:6px 4px;line-height:1.13;font-size:12px;white-space:normal;overflow-wrap:anywhere}
+@media(max-height:700px) and (orientation:portrait){.training-camera-screen .ac-prompt-stack{height:84px;padding:4px 6px}.training-camera-screen .ac-prompt-stack :is(.ac-task-prompt,#acFeedback){font-size:14px}}
+@media(max-height:550px) and (orientation:landscape){.training-camera-screen .ac-prompt-stack{height:76px;height:clamp(70px,24dvh,82px);padding:4px 5px;gap:2px}.training-camera-screen .ac-prompt-stack :is(.ac-task-prompt,#acFeedback){font-size:12px;padding:1px 3px}.training-camera-screen .ac-prompt-stack #acFeedback{padding-top:3px}.training-camera-screen .ac-capture-meter .ac-progress{height:9px}.training-camera-screen .ac-capture-actions:has(>#acBounceAudio:not([hidden]))>button:not([hidden]){min-height:33px;padding:4px 3px;font-size:11px}}
+</style>
+</head>
 <body>
   <div class="app role-parent" id="app">
     <header class="top" id="appHeader">
@@ -1181,6 +1232,28 @@ input.camera-zoom[type=range]{accent-color:#b8ef83;flex:1;min-width:48px;width:1
   <div class="overlay hidden" id="modalOverlay"><div class="modal" id="modal"></div></div>
   <div class="toast" id="toast"></div>
 
+<script>
+/* Change auth layout only when the login/modal state changes, never in
+   visualViewport.resize/scroll, keyboard focus or orientation resize loops. */
+(function authViewport(){
+ const root=document.documentElement,login=document.getElementById('loginOverlay'),modal=document.getElementById('modalOverlay');
+ let previousAuth=null,previousModal=null;
+ window.hsSyncAuthViewport=function(){
+  const auth=!login.classList.contains('hidden'),authModal=auth&&!modal.classList.contains('hidden');
+  if(auth===previousAuth&&authModal===previousModal)return;
+  root.classList.toggle('hs-auth-visible',auth);root.classList.toggle('hs-auth-modal',authModal);
+  if(auth&&(previousAuth!==auth||previousModal!==authModal)){
+   // Surface changes once, not every resize/scroll; the browser handles input focus.
+   document.scrollingElement.scrollTop=0;
+  }
+  previousAuth=auth;previousModal=authModal;
+ };
+ const observer=new MutationObserver(window.hsSyncAuthViewport);
+ observer.observe(login,{attributes:true,attributeFilter:['class']});
+ observer.observe(modal,{attributes:true,attributeFilter:['class']});
+ window.hsSyncAuthViewport();
+})();
+</script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./config.js"></script>
   <script src="./notifications.js?v=102"></script>
@@ -1304,8 +1377,8 @@ input.camera-zoom[type=range]{accent-color:#b8ef83;flex:1;min-width:48px;width:1
     function applyLanguage(){document.documentElement.lang=APP_STATE.language;$$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));$$('[data-i18n-html]').forEach(el=>el.innerHTML=t(el.dataset.i18nHtml));renderWeather();$('#languageValue').textContent=APP_STATE.language==='en'?'English':'Deutsch';$('nav').setAttribute('aria-label',APP_STATE.language==='en'?'Main navigation':'Hauptnavigation');$('#avatarEdit').setAttribute('aria-label',APP_STATE.language==='en'?'Change profile photo':'Profilfoto ändern');}
     function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300)}
     function nav(name){if(name==='academy'&&!acAllowed)name='training';if(name!=='academy')acOpenEpoch++;if(APP_STATE.currentScreen==='academy'&&name!=='academy')acModule?.closeAcademy();APP_STATE.currentScreen=name;const academy=name==='academy',home=name==='training'||academy;$$('.screen').forEach(x=>x.classList.toggle('active',x.id===`screen-${name}`||(academy&&x.id==='screen-training')));$$('.navitem[data-screen]').forEach(x=>x.classList.toggle('active',x.dataset.screen===(home?'training':name)));const training=name==='training';$('#appHeader').classList.toggle('hidden',!home);acUI();if(name==='games')loadGames(true);resetStatsMotion(name);if(training)void syncNotice(true);
-      if(name==='statistics')loadGames(true).then(()=>loadStatistics(true));if(name==='profile')refreshApprovalBadge();restScreen();(ANDROID_STANDALONE?$('#app'):window).scrollTo({top:0,behavior:'smooth'})}
-    function setRole(role, displayName){APP_STATE.role=role;const app=$("#app");app.className=`app role-${role}`;const labels={player:[displayName||(APP_STATE.language==='en'?"Player":"Spieler/in"),APP_STATE.language==='en'?"Player · U10-3":"Spieler/in · U10-3"],parent:[displayName||(APP_STATE.language==='en'?"Parent account":"Elternkonto"),APP_STATE.language==='en'?"Parent account · U10-3":"Elternkonto · U10-3"],trainer:[displayName||(APP_STATE.language==='en'?"Coach":"Trainer/in"),APP_STATE.language==='en'?"Coach · U10-3":"Trainer/in · U10-3"],admin:[displayName||"Admin",APP_STATE.language==='en'?"Administration":"Administration"]};const label=labels[role]||labels.parent;APP_STATE.accountName=label[0];$("#greetingName").textContent=label[0].split(' ')[0];$("#profileRole").textContent=label[1];updateQuickAction();void quietRefresh();$("#loginOverlay").classList.add('hidden');render();toast(APP_STATE.language==='en'?`Signed in as ${label[1]}`:`Angemeldet als ${label[1]}`)}
+      if(name==='statistics')loadGames(true).then(()=>loadStatistics(true));if(name==='profile')refreshApprovalBadge();restScreen();if(!$('#loginOverlay').classList.contains('hidden')){window.hsSyncAuthViewport();window.scrollTo({top:0,behavior:'auto'})}else (ANDROID_STANDALONE?$('#app'):window).scrollTo({top:0,behavior:'smooth'})}
+    function setRole(role, displayName){APP_STATE.role=role;const app=$("#app");app.className=`app role-${role}`;const labels={player:[displayName||(APP_STATE.language==='en'?"Player":"Spieler/in"),APP_STATE.language==='en'?"Player · U10-3":"Spieler/in · U10-3"],parent:[displayName||(APP_STATE.language==='en'?"Parent account":"Elternkonto"),APP_STATE.language==='en'?"Parent account · U10-3":"Elternkonto · U10-3"],trainer:[displayName||(APP_STATE.language==='en'?"Coach":"Trainer/in"),APP_STATE.language==='en'?"Coach · U10-3":"Trainer/in · U10-3"],admin:[displayName||"Admin",APP_STATE.language==='en'?"Administration":"Administration"]};const label=labels[role]||labels.parent;APP_STATE.accountName=label[0];$("#greetingName").textContent=label[0].split(' ')[0];$("#profileRole").textContent=label[1];updateQuickAction();void quietRefresh();$("#loginOverlay").classList.add('hidden');window.hsSyncAuthViewport();render();toast(APP_STATE.language==='en'?`Signed in as ${label[1]}`:`Angemeldet als ${label[1]}`)}
     function updateQuickAction(){
       const coach=['trainer','admin'].includes(APP_STATE.role),button=$('#quickAction');
       button.setAttribute('aria-label',coach?(APP_STATE.language==='en'?'Edit next practice':'Nächstes Training bearbeiten'):(APP_STATE.language==='en'?'Quick practice RSVP':'Schnell zum Training anmelden'));
@@ -1646,7 +1719,7 @@ async function acOpen(){
  if(acOpening||!acAllowed||APP_STATE.currentScreen!=='training')return;acOpening=true;const original=APP_STATE.userId,epoch=++acOpenEpoch;
  try{
   if(!await acRefresh()||original!==APP_STATE.userId||epoch!==acOpenEpoch)return;
-  acModule=await import('./assets/academy/academy.mjs?v=138');
+  acModule=await import('./assets/academy/academy.mjs?v=139');
   if(original!==APP_STATE.userId||!acAllowed||epoch!==acOpenEpoch||APP_STATE.currentScreen!=='training')return;
   nav('academy');
   acModule.mountAcademy({root:$('#acRoot'),user:original,language:APP_STATE.language,back:()=>nav('training'),authorized:async()=>APP_STATE.userId===original&&await acRefresh()});
