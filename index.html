@@ -920,7 +920,7 @@ html.ac-capture-open,html.ac-capture-open body{overflow:hidden!important;overscr
 .ac-capture .ac-top h2{color:#fff;font-size:clamp(17px,4vw,25px);line-height:1.04;margin:2px 0 0}
 .ac-capture .ac-kicker{color:#c8d3e2;font-size:9px}
 .ac-capture .ac-back,.ac-capture .ac-xp{background:#ffffff18;color:#fff;border-color:#ffffff30}
-.ac-capture .ac-back{width:42px;height:42px;flex-shrink:0}
+.ac-capture .ac-back{width:38px;height:38px;flex-shrink:0;border-radius:12px;padding:0;display:grid;place-items:center}
 .ac-capture .ac-xp{padding:9px;font-size:12px}
 .ac-capture-meter{padding:7px 12px}
 .ac-capture .ac-target{margin:0;line-height:1;align-items:center}
@@ -949,7 +949,7 @@ html.ac-capture-open,html.ac-capture-open body{overflow:hidden!important;overscr
  .ac-capture-top>*{max-width:380px;margin-left:0;margin-right:auto}
  .ac-capture-bottom>*{max-width:380px;margin-left:auto;margin-right:0}
  .ac-capture .ac-top{min-height:44px;padding:5px;gap:6px}
- .ac-capture .ac-back{width:34px;height:34px;font-size:24px}
+ .ac-capture .ac-back{width:38px;height:38px;font-size:24px}
  .ac-capture-help-body{max-height:23dvh}
  .ac-capture .ac-feedback{padding:6px;min-height:auto}
  .ac-capture .ac-camera-placeholder{inset:22% 0 20%}
@@ -1774,7 +1774,7 @@ async function acRefresh(entry=false){
 async function acOpen(){
  if(acOpening||!acAllowed||APP_STATE.currentScreen!=='training')return;acOpening=true;const original=APP_STATE.userId,epoch=++acOpenEpoch;
  try{
-  acModule=await import('./assets/academy/academy.mjs?v=146');
+  acModule=await import('./assets/academy/academy.mjs?v=147');
   if(original!==APP_STATE.userId||epoch!==acOpenEpoch||APP_STATE.currentScreen!=='training')return;
   // Exactly one fresh server entitlement query per entry. After that all course checks are local.
   if(!await acRefresh(true)||original!==APP_STATE.userId||epoch!==acOpenEpoch||APP_STATE.currentScreen!=='training')return;

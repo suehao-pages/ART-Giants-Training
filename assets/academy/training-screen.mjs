@@ -27,16 +27,17 @@ export function syncCameraControls(screen,camera,tr){
  const slider=screen.querySelector('input.camera-zoom'),value=screen.querySelector('.camera-zoom-val'),flip=screen.querySelector('.camera-flip');
  slider.value=String(camera.zoom);value.textContent=camera.zoom.toFixed(1)+'×';flip.setAttribute('aria-label',cameraText(tr,camera.facing));flip.title=cameraText(tr,camera.facing);
 }
-export function createTrainingScreen({tr,title,badge='',metrics='',help='',options='',extraStage='',extraTop='',extraActions='',feedback='',shot=false,back}){
+export function createTrainingScreen({tr,title,badge='',metrics='',help='',options='',extraStage='',extraTop='',extraActions='',feedback='',shot=false,helpAfterExtraTop=false,back}){
  const screen=document.createElement('section');
  screen.className='ac-capture training-camera-screen'+(shot?' hs-shot-screen':'');
  screen.setAttribute('role','dialog');screen.setAttribute('aria-modal','true');screen.setAttribute('aria-labelledby','acCaptureTitle');
  screen.innerHTML=`<div class="ac-stage${shot?' hs-shot-stage':''}"><video playsinline muted autoplay></video><canvas></canvas><div class="ac-camera-placeholder" id="acPlaceholder"><span aria-hidden="true">📷</span><strong id="acCameraState"></strong></div>${extraStage}</div>
  <div class="ac-capture-top">
- <div class="ac-top"><button class="ac-back${shot?' hs-shot-back':''}" type="button" aria-label="${tr('Zurück zur Academy','Back to Academy')}">‹</button><div><h2 id="acCaptureTitle">${title}</h2></div>${badge}</div>
+ <div class="ac-top"><button class="ac-back${shot?' hs-shot-back':''}" type="button" aria-label="${tr('Zurück zur Academy','Back to Academy')}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div><h2 id="acCaptureTitle">${title}</h2></div>${badge}</div>
  ${metrics}
+ ${helpAfterExtraTop?extraTop:''}
  <details class="ac-capture-help"><summary>${tr('Übungsanleitung','Instructions')}</summary><div class="ac-capture-help-body">${help}</div></details>
- ${extraTop}
+ ${helpAfterExtraTop?'':extraTop}
  </div>
  <div class="ac-capture-bottom">${options}
  <div class="ac-prompt-stack"><p class="ac-feedback${shot?' hs-shot-feedback':''}" id="acFeedback" role="status">${feedback}</p></div>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoopslot-pwa-v146-fruit-levels';
+const CACHE_NAME = 'hoopslot-pwa-v147-fruit-ready';
 const PUSH_DEVICE_CACHE = 'hoopslot-push-device-v1';
 const DESIGN_FILES = [
   "./assets/coaches/mia.webp",
