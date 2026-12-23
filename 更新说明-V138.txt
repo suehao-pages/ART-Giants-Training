@@ -1,0 +1,68 @@
+HoopSlot V138 · 相机预览、授权重试、人物轮廓、运球优化
+基于已经上线的 V137（2026-12-23）。
+
+一、更新功能
+1. 点击 Academy 任一可用课程 / Wurf-Tracker 卡片，立即打开相机。
+   不再显示 Bereit für dein Training?。首次权限询问由当前浏览器及系统显示。
+   权限被拒绝、无回应、设备忙时显示具体的德语/英语故障提示，以及
+   “Kamera erneut öffnen / Retry camera”按钮。每次主动点击重新请求一次，
+   不自动重复弹窗、不绕过用户拒绝、不访问麦克风。
+2. 相机预览阶段不运行运动识别、不计分；可调 1–4 倍数字变焦并反转前后镜头。
+   Starten 才加载/执行模型、语音、3/2/1/GO 并开始运动识别。
+   暂停训练返回相机预览；退出、切走 App 或后台停用时关闭相机。
+   投篮的篮筐确认后开始倒计时，倒计时结束才开始计时和计数；镜头变动、
+   缩放或方向变化需重新标记篮筐。
+3. 连贯的完整人物轮廓，运动方向和篮球使用黄色提示线。
+   轮廓只是站位示意，不限制 AI 的有效识别区域。
+4. 左/右手运球：拍摄目标 30fps（设备支持时），模型使用球员周围裁切，
+   保留同一帧的人体/球影像并把检测框映射回原图。减少推理空档；
+   用真实时间和同一手的上→下→上轨迹判断，而不是严格固定相邻帧。
+   无可靠球或人体识别时不自动计次，避免动作漏检时产生虚假数据。
+   识别帧率过低时提示放慢运球。实际手机效果与光线、距离、运动速度
+   和设备算力有关，仍需实体设备验证。
+5. 相机期间尝试解除 portrait-primary 限制，跟随设备原生方向。
+   若 Android 浏览器要求全屏，使用现有点击手势尝试全屏后重试方向 API。
+   仅相机期间开启；真正退出相机时恢复默认竖屏。
+   系统 Auto-Drehen 必须开启；不保证所有浏览器支持动态方向锁，无新增旋转按钮。
+
+二、三星 / 其他 Android 没有弹窗
+• Android 快捷设置：打开“Kamerazugriff / Camera access”和“Auto-Drehen”。
+• 在 Chrome 或 Samsung Internet 直接打开 https://art-giants-training.de，
+  检查网址旁的网站权限/页面信息 → Kamera → Zulassen；
+  Chrome：⋮ → Einstellungen → Website-Einstellungen → Kamera。
+  如果此前被永久阻止，先在该网站重置权限或改为允许。
+• Android 系统 Einstellungen → Apps → Chrome/Samsung Internet → Berechtigungen
+  → Kamera → Zulassen（使用期间）。
+• 关闭并重开 HoopSlot，进入课程后点击 Kamera erneut öffnen。
+  PWA 可能由浏览器托管，不一定在系统中显示独立相机权限入口。
+  浏览器已经允许时不会再次提示，永久拒绝时网站不能强制要求重新弹窗。
+• 现代 Chrome Android、Samsung Internet、Firefox Android、Safari iOS 的
+  getUserMedia API 支持相机，但实际提示由浏览器版本、系统隐私、既有授权、
+  安装模式或 WebView 决定。尚未物理测试所有品牌。小米/iPhone 为用户已实测。
+
+官方参考：
+https://support.google.com/chrome/answer/2693767?co=GENIE.Platform%3DAndroid&hl=en
+https://www.samsung.com/au/support/mobile-devices/green-camera-and-microphone-icon-appearing-on-screen/
+https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia
+https://developer.mozilla.org/en-US/docs/Web/API/ScreenOrientation/lock
+
+三、GitHub 手动更新
+ZIP 内保持原目录，先上传 assets/academy/：
+  academy.mjs
+  shot-tracker.mjs
+  camera-view.mjs
+  training-screen.mjs
+  training-coach.mjs
+  logic.mjs
+  camera-preview.mjs（新增）
+  dribble-assist.mjs（新增）
+再替换根目录的 index.html 和 service-worker.js。
+缓存名：hoopslot-pwa-v138-camera-preview。
+V137 的 audio 文件夹、原有模型/wasm/shot-model 和 manifest.webmanifest 保留原样。
+发布完成后关闭再打开 PWA 并刷新。无需 SQL、无需 Supabase 修改、无额外 Token。
+
+四、验证说明
+虚拟相机与模拟授权/姿态检测测试，已验证第一次拒绝后的主动重试、
+预览时不识别、镜头切换、缩放、Starten 倒计时、暂停及退出。
+运球算法合成样本测试覆盖左右手、快速轨迹、遮挡、静止球、
+错误手、只移动身体和球被手持等情况。设备实际动作识别率须实测。
