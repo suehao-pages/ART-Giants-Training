@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoopslot-pwa-v144-fullscreen-fruit';
+const CACHE_NAME = 'hoopslot-pwa-v145-fruit-courses';
 const PUSH_DEVICE_CACHE = 'hoopslot-push-device-v1';
 const DESIGN_FILES = [
   "./assets/coaches/mia.webp",
@@ -102,6 +102,32 @@ self.addEventListener('notificationclick',event=>{
   })());
 });
 
+// Lazy-load tutorial MP4s only when someone enters the course. iOS media
+// playback often requests byte ranges; serve proper 206 replies from a cached
+// full file rather than returning a mismatched 200/partial cache entry.
+const tutorialLoads=new Map();
+async function tutorialResponse(request,url){
+ const store=await caches.open(CACHE_NAME),key=new Request(url.href);
+ let full=await store.match(key);
+ if(!full){
+  if(!tutorialLoads.has(url.href))tutorialLoads.set(url.href,(async()=>{
+   const r=await fetch(key);if(!r.ok||r.status!==200)return r;
+   if(!/video\/|application\/octet-stream/i.test(r.headers.get('content-type')||''))return r;
+   try{await store.put(key,r.clone())}catch{}
+   return r
+  })().finally(()=>tutorialLoads.delete(url.href)));
+  full=(await tutorialLoads.get(url.href)).clone();
+ }
+ const range=request.headers.get('range');
+ if(!range||!full.ok||full.status!==200)return full;
+ const data=await full.arrayBuffer(),size=data.byteLength,match=/^bytes=(\d*)-(\d*)$/i.exec(range);
+ const invalid=()=>new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size,'Accept-Ranges':'bytes'}});
+ if(!match||(!match[1]&&!match[2])||!size)return invalid();
+ let start=match[1]?Number(match[1]):Math.max(0,size-Number(match[2])),end=match[1]&&match[2]?Math.min(size-1,Number(match[2])):size-1;
+ if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start>=size||start<0||end<start)return invalid();
+ return new Response(data.slice(start,end+1),{status:206,headers:{'Content-Type':full.headers.get('content-type')||'video/mp4','Content-Range':`bytes ${start}-${end}/${size}`,'Content-Length':String(end-start+1),'Accept-Ranges':'bytes'}});
+}
+
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
@@ -129,6 +155,10 @@ if(designURLs.has(url.href)){
       }finally{clearTimeout(timer)}
     })())
     return
+  }
+
+  if(/\/assets\/academy\/fruit-tutorial-(?:play|calibrate)\.mp4$/.test(url.pathname)){
+    event.respondWith(tutorialResponse(request,url).catch(()=>fetch(request)));return;
   }
 
   if(url.pathname.includes('/assets/academy/')){

@@ -1774,14 +1774,14 @@ async function acRefresh(entry=false){
 async function acOpen(){
  if(acOpening||!acAllowed||APP_STATE.currentScreen!=='training')return;acOpening=true;const original=APP_STATE.userId,epoch=++acOpenEpoch;
  try{
-  acModule=await import('./assets/academy/academy.mjs?v=144');
+  acModule=await import('./assets/academy/academy.mjs?v=145');
   if(original!==APP_STATE.userId||epoch!==acOpenEpoch||APP_STATE.currentScreen!=='training')return;
   // Exactly one fresh server entitlement query per entry. After that all course checks are local.
   if(!await acRefresh(true)||original!==APP_STATE.userId||epoch!==acOpenEpoch||APP_STATE.currentScreen!=='training')return;
   acPauseTask=acPauseBackground(epoch);
   if(!await acPauseTask||original!==APP_STATE.userId||epoch!==acOpenEpoch||APP_STATE.currentScreen!=='training'){if(acNetworkPaused&&epoch===acOpenEpoch)acResumeBackground(true);return}
   acSessionUser=original;nav('academy');
-  acModule.mountAcademy({root:$('#acRoot'),user:original,language:APP_STATE.language,back:()=>nav('training'),authorized:async()=>acSessionValid()&&acSessionUser===original&&acOpenEpoch===epoch&&APP_STATE.currentScreen==='academy'});
+  acModule.mountAcademy({root:$('#acRoot'),user:original,language:APP_STATE.language,hand:APP_STATE.profile.hand,back:()=>nav('training'),authorized:async()=>acSessionValid()&&acSessionUser===original&&acOpenEpoch===epoch&&APP_STATE.currentScreen==='academy'});
  }catch{toast(APP_STATE.language==='en'?'Academy could not load':'Academy konnte nicht geladen werden');if(APP_STATE.currentScreen==='academy'||acNetworkPaused)nav('training')}
  finally{acOpening=false}
 }
