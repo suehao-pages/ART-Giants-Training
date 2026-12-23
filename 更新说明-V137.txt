@@ -1,0 +1,42 @@
+HoopSlot V137 · Academy 游戏化语音、轮廓、倒计时
+基于已经上线的 V136（2026-12-23）
+
+功能
+• 每项课程开始时，自动播放德语/英语语音指令，屏幕同步显示加粗动作提示。
+• 中央人物轮廓按课程展示不同姿态；右/左手、前/后镜头的方向联动。
+  人物轮廓帮助站位和理解动作，不是硬性命中区域或额外的动作评分标准。
+• 模型就绪并播放语音后，屏幕正中央显示 3、2、1、LOS!/GO!。
+  倒计时完成前不记录课程动作、经验值或投篮次数；投篮计时在篮筐确认、
+  倒计时完成后启动。切换镜头、暂停、退出或篮筐需重新校准时重新引导。
+• 完成一次有效动作：BINGO! 动画及提示音。连续动作使用短提示音以免语音重叠。
+  100% 完成课程：独立 WOW! 音效。保持姿势课程每个有效秒为短音效，
+  达到目标播放 WOW!；Wurf-Tracker 无固定 100% 目标，只在确认进球时播放 Bingo。
+• 音效默认打开，Ton an / Ton aus（Sound on / Sound off）可一键切换。
+  手机媒体音量为 0 或浏览器禁用声音时需要打开音量。语音为本地预先生成
+  的合成德语/英语 MP3，不依赖手机有没有安装 TTS 语音。
+• 相机仍使用 V136 原生实时视频及透明骨骼层；仍仅在相机开启时请求旋转。
+  Testzugang、账户和 XP 逻辑不变。
+
+GitHub 手动更新方式
+1. 在 assets/academy/ 下新增 training-coach.mjs。
+2. 新建 audio 文件夹：在 assets/academy/ 点 Add file → Create new file，
+   文件名输入 audio/.gitkeep → Commit changes。进入 audio 文件夹，
+   Add file → Upload files，上传 ZIP 中 assets/academy/audio/ 的 16 个 MP3。
+3. 替换 assets/academy/academy.mjs、assets/academy/shot-tracker.mjs。
+4. 最后替换根目录的 index.html 和 service-worker.js。
+   Cache 名：hoopslot-pwa-v137-training-coach。
+5. GitHub Pages 发布完成后，关闭 PWA 再打开并刷新。
+   V136 的 camera-view.mjs、training-screen.mjs 以及其他所有模型、wasm、
+   原有资源保留，不需重新上传。
+
+不需要运行 SQL，不需要更改 Supabase 或支付 AI Token。
+16 个短音频一共约 210 KB，按需本地播放并由已有 PWA 缓存机制缓存。
+不保存或上传摄像头视频。
+
+建议真机验证
+在 Testzugang 中打开课程，点击 Kamera starten，确认媒体音量开启。
+检查动作语音、人物轮廓、醒目文字、3/2/1、有效动作 Bingo 以及课程 100% Wow。
+再测 Wurf-Tracker：先确认篮筐，倒计时之后才开始计时和计数。
+检查横屏仅在相机开启时有效、切换或关闭相机后没有残留语音。
+桌面自动化通过虚拟相机和模拟 AI 观察，真实动作识别准确率与手机扬声器
+音量需通过实际 Android 设备测试。
