@@ -24,19 +24,55 @@ export function armSwipes(previous,current,dt){if(!previous||!current||dt<28||dt
  // A single strongest deliberate swing per frame; simultaneous hand jitter cannot double-count.
  return eligible.sort((a,b)=>b.strength-a.strength).slice(0,1);
 }
-/* Screen-side player slots, never face recognition or model array index. If two
- * people overlap/leave their half there is no scoring until both are in frame. */
+/* Dual play: only the two wrist landmarks per player gate readiness. Hips,
+ * legs, head and elbows may be outside the camera crop. Optional shoulders
+ * improve screen-side ordering and subtract whole-body motion, never gate. */
+const handOK=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&(p.visibility??1)>=.48&&(p.presence??1)>=.48&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1;
+export function dualHandPoses(raw,w,h,mirror=false,divider=w/2){
+ if(!Array.isArray(raw)||!(w>0&&h>0))return [null,null];
+ const mapped=raw.map(p=>{
+  const pt=i=>handOK(p?.[i])?{x:(mirror?1-p[i].x:p[i].x)*w,y:p[i].y*h}:null;
+  const wrists=[pt(15),pt(16)],visible=wrists.filter(Boolean);if(!visible.length)return null;
+  const shoulders=[pt(11),pt(12)],should=shoulders.every(Boolean)?mid(...shoulders):null;
+  const center=should??(visible.length===2?mid(...visible):visible[0]);
+  return {wrists,should,center,w,h,complete:visible.length===2};
+ }).filter(Boolean).sort((a,b)=>a.center.x-b.center.x);
+ if(mapped.length===2)return mapped;
+ if(mapped.length===1)return mapped[0].center.x<divider?[mapped[0],null]:[null,mapped[0]];
+ return [null,null];
+}
+export const DUAL_TRACK_GRACE_MS=750;
+function handZone(p,i,boundary){
+ const {w,h,wrists}=p,r=clamp(h*.065,16,34);
+ // Fixed lane width, ample vertical reach based on hands at calibration.
+ const centerY=(wrists[0].y+wrists[1].y)/2;
+ const top=clamp(centerY-h*.31,r+4,h-r-4-h*.35);
+ const bottom=clamp(centerY+h*.31,top+h*.35,h-r-4);
+ const minX=i===0?r+8:boundary+r+8,maxX=i===0?boundary-r-8:w-r-8;
+ if(maxX-minX<r||bottom-top<r)return null;
+ return {minX,maxX,top,bottom,r};
+}
+export function wristSwipes(previous,current,dt){
+ if(!previous||!current||dt<28||dt>340)return [];
+ const s=current.h,body=previous.should&&current.should?{x:current.should.x-previous.should.x,y:current.should.y-previous.should.y}:{x:0,y:0};
+ if(Math.hypot(body.x,body.y)>s*.55)return [];
+ const eligible=[];
+ for(let i=0;i<2;i++){
+  const a=previous.wrists[i],b=current.wrists[i];if(!a||!b)continue;
+  const dx=b.x-a.x-body.x,dy=b.y-a.y-body.y,dist=Math.hypot(dx,dy);
+  if(dist<s*.027||Math.abs(dx)<s*.025||Math.abs(dx)<Math.abs(dy)*.38||dist>s*.78||dist/(dt/1000)<s*.18)continue;
+  eligible.push({hand:i?'right':'left',paths:[{a,b}],strength:dist});
+ }
+ return eligible.sort((a,b)=>b.strength-a.strength).slice(0,1);
+}
 export const modePlayers=mode=>mode==='team'||mode==='duel'?2:1;
 export const modeTotal=mode=>FRUIT_TOTAL*modePlayers(mode);
 export function playerLayout(raw,w,h,mirror,players,divider=null){
  if(!Array.isArray(raw)||raw.length!==players)return null;
- const poses=raw.map(p=>displayPose(p,w,h,mirror));if(poses.some(p=>!p))return null;
- if(players===1){const z=reachZone(poses[0]);return z?{poses,zones:[z],divider:null}:null}
- poses.sort((a,b)=>a.should.x-b.should.x);const [l,r]=poses,scale=Math.max(l.scale,r.scale);const boundary=divider??(l.should.x+r.should.x)/2;
- const gap=Math.max(15,scale*.20);if(r.should.x-l.should.x<scale*.95||l.should.x>boundary-gap||r.should.x<boundary+gap)return null;
- const zones=poses.map(reachZone);if(zones.some(z=>!z))return null;
- zones[0].maxX=Math.min(zones[0].maxX,boundary-zones[0].r-8);zones[1].minX=Math.max(zones[1].minX,boundary+zones[1].r+8);
- if(zones.some(z=>z.maxX-z.minX<z.r*1.35))return null;
+ if(players===1){const p=displayPose(raw[0],w,h,mirror);if(!p)return null;const z=reachZone(p);return z?{poses:[p],zones:[z],divider:null}:null}
+ const boundary=divider??w/2,poses=dualHandPoses(raw,w,h,mirror,boundary);
+ if(poses.some(p=>!p?.complete))return null;
+ const zones=poses.map((p,i)=>handZone(p,i,boundary));if(zones.some(z=>!z))return null;
  return {poses,zones,divider:boundary};
 }
 export function roundFruitIds(index,players){return Array.from({length:players},(_,p)=>({player:p,id:index*players+p}))}
