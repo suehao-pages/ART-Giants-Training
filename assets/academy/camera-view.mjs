@@ -1,6 +1,6 @@
-/* One on-device image compositor for Academy and the Shot Tracker.
- * The inferred input, visible camera and overlays share one exact cropped frame.
- * No recording, transmission or persistent storage. */
+/* Shared native video preview and transparent AI overlay. The AI input is
+ * a centered crop matching the visible zoom and aspect ratio.
+ * Native video is never hidden or painted through a GPU-backed canvas. */
 // Manifest keeps its portrait default. Only a live camera requests unrestricted orientation.
 // Serialize global orientation requests: a delayed lock cannot win over a later stop/close.
 let orientationOwner=null,orientationQueue=Promise.resolve(),orientationChanged=false;
@@ -29,13 +29,16 @@ globalThis.document?.addEventListener('visibilitychange',()=>{
 });
 export function createCameraView({video,canvas,stage}){
  if(!video||!canvas||!stage)throw new TypeError('Camera view requires video, canvas and stage');
- const source=document.createElement('canvas'),sourceCtx=source.getContext('2d',{alpha:false}),out=canvas.getContext('2d',{alpha:false});
+ const source=document.createElement('canvas'),sourceCtx=source.getContext('2d',{alpha:false}),out=canvas.getContext('2d',{alpha:true});
  const orientationToken={};let stream=null,generation=0,revision=0,zoom=1,facing='environment',signature='',ready=false;
  const abort=()=>new DOMException('Camera view changed','AbortError');
  const stopTracks=s=>s?.getTracks().forEach(t=>t.stop());
  function clear(){
   ready=false;
-  out.save();out.setTransform(1,0,0,1,0,0);out.fillStyle='#090e16';out.fillRect(0,0,canvas.width,canvas.height);out.restore();
+  out.save();out.setTransform(1,0,0,1,0,0);out.clearRect(0,0,canvas.width,canvas.height);out.restore();
+ }
+ function syncVideo(){
+  video.style.transform='scale('+zoom+')'+(facing==='user'?' scaleX(-1)':'');
  }
  function shutdown(restoreOrientation=true){
   generation++;if(restoreOrientation)cameraOrientation(orientationToken,false);stopTracks(stream);stream=null;
@@ -62,9 +65,9 @@ export function createCameraView({video,canvas,stage}){
    if(token!==generation){stopTracks(incoming);throw abort()}
    const actualFacing=track.getSettings?.().facingMode;
    if(actualFacing==='user'||actualFacing==='environment')facing=actualFacing;
-   video.srcObject=incoming;await video.play();
+   syncVideo();video.srcObject=incoming;await video.play();
    if(token!==generation){stopTracks(incoming);throw abort()}
-   cameraOrientation(orientationToken,true);if(capture())present();
+   cameraOrientation(orientationToken,true);
    return incoming;
   }catch(error){
    if(token===generation){cameraOrientation(orientationToken,false);stopTracks(incoming);stream=null;try{video.pause()}catch{}video.srcObject=null;ready=false;clear()}
@@ -74,7 +77,7 @@ export function createCameraView({video,canvas,stage}){
  }
  function setZoom(value){
   const n=Number(value),next=Number.isFinite(n)?Math.min(4,Math.max(1,n)):zoom;
-  if(next!==zoom){zoom=next;signature='';revision++}
+  if(next!==zoom){zoom=next;signature='';revision++;syncVideo();clear()}
   return zoom;
  }
  function geometry(){
@@ -84,7 +87,7 @@ export function createCameraView({video,canvas,stage}){
   const scale=Math.min(1,960/Math.max(baseW,baseH));
   const w=Math.max(2,Math.round(baseW*scale)),h=Math.max(2,Math.round(baseH*scale));
   const key=[sw,sh,Math.round(vw*10),Math.round(vh*10),zoom,facing,w,h].join(':');
-  if(key!==signature){signature=key;revision++}
+  if(key!==signature){signature=key;revision++;clear()}
   return {x:(sw-cropW)/2,y:(sh-cropH)/2,cropW,cropH,w,h};
  }
  function capture(){
@@ -101,8 +104,8 @@ export function createCameraView({video,canvas,stage}){
   out.save();
   try{
    out.setTransform(1,0,0,1,0,0);
+   out.clearRect(0,0,w,h);
    if(facing==='user'){out.translate(w,0);out.scale(-1,1)}
-   out.drawImage(source,0,0,w,h);
    drawOverlay?.(out,w,h);
   }finally{out.restore()}
  }
