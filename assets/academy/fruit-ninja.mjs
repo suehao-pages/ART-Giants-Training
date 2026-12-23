@@ -2,8 +2,8 @@
 import {createCameraView} from './camera-view.mjs?v=139';
 import {createCameraPreview} from './camera-preview.mjs?v=139';
 import {createTrainingScreen,createPose,readPose,drawSkeleton,syncCameraControls} from './training-screen.mjs?v=139';
-import {ROUND_SECONDS,FRUIT_SCHEDULE,FRUIT_TOTAL,grade,distanceToSegment,armSwipes,wristSwipes,dualHandPoses,DUAL_TRACK_GRACE_MS,fruitPosition,appendComet,COMET_MS,modePlayers,modeTotal,playerLayout,roundFruitIds,scoreSummary} from './fruit-motion.mjs?v=144';
-export {ROUND_SECONDS,FRUIT_SCHEDULE,FRUIT_TOTAL,grade,distanceToSegment} from './fruit-motion.mjs?v=144';
+import {ROUND_SECONDS,FRUIT_SCHEDULE,FRUIT_TOTAL,grade,distanceToSegment,armSwipes,wristSwipes,dualHandPoses,DUAL_TRACK_GRACE_MS,fruitPosition,appendComet,COMET_MS,modePlayers,modeTotal,playerLayout,roundFruitIds,scoreSummary} from './fruit-motion.mjs?v=146';
+export {ROUND_SECONDS,FRUIT_SCHEDULE,FRUIT_TOTAL,grade,distanceToSegment} from './fruit-motion.mjs?v=146';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const PLAYER_COLORS=['#dcff9e','#72d9ff'];
 const PALETTE=[['#ff6e62','#bd263f','#ffb9a2','apple'],['#ffbd55','#ef7b30','#ffe8a3','orange'],['#c4f069','#69ae3b','#efffba','pear'],['#9bdd66','#389d75','#e7ffc1','melon'],['#e78cec','#923ebf','#ffd4f7','plum']];

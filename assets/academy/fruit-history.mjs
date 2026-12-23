@@ -1,9 +1,9 @@
 /* Local, account-scoped Fruit Ninja records. No backend requests, camera data,
  * shared-device identity inference, or change to Academy daily XP. */
-const MODES=['beginner','solo','team','duel'];
+const MODES=['beginner','advanced','pro','solo','team','duel'];
 const integer=n=>Math.min(Number.MAX_SAFE_INTEGER,Math.max(0,Math.floor(Number(n)||0)));
 const grade=(hits,total)=>{const p=total?hits/total:0;return p===1?'SSS':p>=.95?'SS':p>=.85?'S':p>=.7?'A':p>=.5?'B':'C'};
-const empty=()=>({version:1,totalPoints:0,rounds:0,best:{beginner:0,solo:0,team:0,duel:0},history:[]});
+const empty=()=>({version:1,totalPoints:0,rounds:0,best:{beginner:0,advanced:0,pro:0,solo:0,team:0,duel:0},history:[]});
 function legacy(storage,user,mode){try{return integer(storage.getItem(mode==='solo'?'hoopslot:fruit-ninja-motion:v141:'+user:'hoopslot:fruit-ninja-motion:v142:'+user+':'+mode))}catch{return 0}}
 export function createFruitHistory(user,storage=globalThis.localStorage,now=()=>new Date()){
  const key='hoopslot:fruit-history:v145:'+String(user||'demo');
@@ -11,7 +11,7 @@ export function createFruitHistory(user,storage=globalThis.localStorage,now=()=>
  try{const parsed=JSON.parse(storage.getItem(key)||'null');
  if(parsed?.version===1&&Array.isArray(parsed.history)){state={...empty(),totalPoints:integer(parsed.totalPoints),rounds:integer(parsed.rounds),best:Object.fromEntries(MODES.map(m=>[m,integer(parsed.best?.[m])])),history:parsed.history.filter(r=>MODES.includes(r?.mode)&&typeof r.when==='string'&&integer(r.total)>0).slice(0,1000).map(r=>({...r,score:integer(r.score),bestScore:integer(r.bestScore),hits:Math.min(integer(r.hits),integer(r.total)),total:integer(r.total),percent:Math.round(Math.min(integer(r.hits),integer(r.total))/integer(r.total)*100),rank:grade(Math.min(integer(r.hits),integer(r.total)),integer(r.total))}))}}
  }catch{saved=false}
- function best(mode){return Math.max(state.best[mode]||0,mode==='beginner'?0:legacy(storage,user,mode))}
+ function best(mode){return Math.max(state.best[mode]||0,['beginner','advanced','pro'].includes(mode)?0:legacy(storage,user,mode))}
  function summary(){return {totalPoints:state.totalPoints,rounds:state.rounds,best:Object.fromEntries(MODES.map(m=>[m,best(m)])),history:state.history.slice(),saved}}
  function recordRound(value){
   const mode=value.mode||value.level;if(!MODES.includes(mode))return {best:0,isRecord:false,totalPoints:state.totalPoints,saved};
