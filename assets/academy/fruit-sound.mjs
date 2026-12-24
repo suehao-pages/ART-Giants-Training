@@ -2,7 +2,7 @@
 export function createFruitSound(){
  let ctx=null,bus=null,noise=null,enabled=true,closed=false,decoded={},loading=null,lastSlice=-Infinity,lastFire=-Infinity;
  try{enabled=localStorage.getItem('hoopslot:fruit-ninja:sound')!=='0'}catch{}
- const files={stage:new URL('./audio/fruit-v157-stage.mp3?v=157',import.meta.url),slice:new URL('./audio/fruit-v153-slice.mp3?v=153',import.meta.url),fire:new URL('./audio/fruit-v149-fire.mp3?v=149',import.meta.url)};
+ const files={monster1:new URL('./audio/fruit-v158-apple.mp3?v=158',import.meta.url),monster2:new URL('./audio/fruit-v158-orange.mp3?v=158',import.meta.url),monster3:new URL('./audio/fruit-v158-melon.mp3?v=158',import.meta.url),stage:new URL('./audio/fruit-v157-stage.mp3?v=157',import.meta.url),slice:new URL('./audio/fruit-v153-slice.mp3?v=153',import.meta.url),fire:new URL('./audio/fruit-v149-fire.mp3?v=149',import.meta.url)};
  const bytes=Object.fromEntries(Object.entries(files).map(([k,u])=>[k,fetch(u).then(r=>{if(!r.ok)throw Error('audio load');return r.arrayBuffer()}).catch(()=>null)]));
  function preload(){if(!ctx||loading)return;const own=ctx;loading=Promise.all(Object.entries(bytes).map(async([k,p])=>{try{const data=await p;if(!data||closed||ctx!==own)return;const sample=await own.decodeAudioData(data.slice(0));if(!closed&&ctx===own)decoded[k]=sample}catch{}}))}
  function unlock(){if(!enabled||closed)return;try{const C=globalThis.AudioContext||globalThis.webkitAudioContext;if(!C)return;if(!ctx||ctx.state==='closed'){ctx=new C();bus=ctx.createDynamicsCompressor();bus.threshold.value=-12;bus.knee.value=12;bus.ratio.value=5;bus.attack.value=.003;bus.release.value=.12;bus.connect(ctx.destination);decoded={};loading=null;noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.12),ctx.sampleRate);const a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,2)}if(ctx.state!=='running')ctx.resume().catch(()=>{});preload()}catch{}}
@@ -10,9 +10,10 @@ export function createFruitSound(){
  function playSample(k,volume){if(!enabled||ctx?.state!=='running'||!decoded[k])return false;try{const src=ctx.createBufferSource(),gain=ctx.createGain();src.buffer=decoded[k];gain.gain.value=volume;src.connect(gain);gain.connect(bus||ctx.destination);src.onended=()=>{try{src.disconnect();gain.disconnect()}catch{}};src.start();return true}catch{return false}}
  function slice(){if(!enabled||ctx?.state!=='running')return;const t=ctx.currentTime;if(t-lastSlice<.075)return;lastSlice=t;if(playSample('slice',.76))return;/* retained V148 fallback until compressed sample is decoded */try{const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();src.buffer=noise;filter.type='bandpass';filter.frequency.setValueAtTime(1900,t);filter.frequency.exponentialRampToValueAtTime(450,t+.1);filter.Q.value=.7;gain.gain.value=.26;src.connect(filter);filter.connect(gain);gain.connect(bus||ctx.destination);src.start();note(410,.10,0,.10)}catch{}}
  function fire(){if(!enabled||ctx?.state!=='running')return;const t=ctx.currentTime;if(t-lastFire<.4)return;lastFire=t;playSample('fire',.46)}
- function stage(){if(!playSample('stage',.76))reward()}
+ function stage(n){if(!playSample('monster'+n,.78)&&!playSample('stage',.76))reward()}
+ function dock(){playSample('stage',.56)}
  function reward(final=false){[523,659,784,...(final?[1047]:[])].forEach((n,i)=>note(n,final?.31:.18,i*.13,.13))}
  function set(v){enabled=v;try{localStorage.setItem('hoopslot:fruit-ninja:sound',v?'1':'0')}catch{}if(v)unlock()}
  function close(){closed=true;try{ctx?.close().catch(()=>{})}catch{}ctx=null;bus=null;noise=null;decoded={}}
- return {get enabled(){return enabled},unlock,slice,fire,stage,reward,set,close,tick:()=>note(660,.17,0,.21)}
+ return {get enabled(){return enabled},unlock,slice,fire,stage,dock,reward,set,close,tick:()=>note(660,.17,0,.21)}
 }

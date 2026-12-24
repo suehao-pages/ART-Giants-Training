@@ -12,11 +12,22 @@ export const SIZE_RULES=Object.freeze([
 ]);
 export function makeSchedule(count=DEFAULT_DENSITY){
  if(!DENSITIES.includes(count))throw new RangeError('Unsupported fruit density');
- if(count===DEFAULT_DENSITY)return FRUIT_SCHEDULE;
- return Array.from({length:count},(_,i)=>{
+ // Keep the density and original stage distribution, but remap each wave
+ // into its own 20-second active-time window. The final fruit finishes
+ // at least 0.65s before the next stage; no fruit is clipped or discarded.
+ const base=count===DEFAULT_DENSITY?FRUIT_SCHEDULE:Array.from({length:count},(_,i)=>{
   const p=i*(FRUIT_SCHEDULE.length-1)/(count-1),lo=Math.floor(p),hi=Math.min(lo+1,FRUIT_SCHEDULE.length-1);
   const t=FRUIT_SCHEDULE[lo].t+(FRUIT_SCHEDULE[hi].t-FRUIT_SCHEDULE[lo].t)*(p-lo);
   return {t,stage:t<20?1:t<40?2:3,fall:Math.min(5.4-2*t/60,ROUND_SECONDS-t)};
+ });
+ return [1,2,3].flatMap(stage=>{
+  const wave=base.filter(f=>f.stage===stage),start=(stage-1)*20+.65,end=stage*20-.65;
+  const first=wave[0].t,last=wave.at(-1).t,span=last-first;
+  const lastSpawn=end-wave.at(-1).fall;
+  return wave.map(f=>{
+   const t=start+(span?(f.t-first)/span:0)*(lastSpawn-start);
+   return Object.freeze({...f,t,fall:Math.min(f.fall,end-t)});
+  });
  });
 }
 export function fruitKind(index){return (index*5+Math.floor(index/6))%SIZE_RULES.length}

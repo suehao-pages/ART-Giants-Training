@@ -1,5 +1,5 @@
 import {createPlayerLock,createFruitPose} from './fruit-player-lock.mjs?v=156';
-import {createFruitSound as createSound} from './fruit-sound.mjs?v=157';
+import {createFruitSound as createSound} from './fruit-sound.mjs?v=158';
 /* V147 Fruit Ninja courses. All camera processing is on-device. */
 import {createCameraView} from './camera-view.mjs?v=139';
 import {createCameraPreview} from './camera-preview.mjs?v=139';
