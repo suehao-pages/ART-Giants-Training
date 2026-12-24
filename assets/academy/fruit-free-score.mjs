@@ -1,14 +1,14 @@
-/* V148 free-play only: round density, fruit sizes, streak scoring. */
-import {ROUND_SECONDS,FRUIT_SCHEDULE,grade,modePlayers} from './fruit-motion.mjs?v=146';
+/* V149 free-play only: round density, fruit sizes, streak scoring. */
+import {ROUND_SECONDS,FRUIT_SCHEDULE,grade,modePlayers,distanceToSegment} from './fruit-motion.mjs?v=146';
 export const DENSITIES=Object.freeze([28,42,56,84]);
 export const DEFAULT_DENSITY=28;
 export const SIZE_RULES=Object.freeze([
- Object.freeze({scale:1,points:100}),      // apple
- Object.freeze({scale:.88,points:125}),    // orange
- Object.freeze({scale:.90,points:120}),    // pear
- Object.freeze({scale:1.16,points:75}),    // watermelon
- Object.freeze({scale:.70,points:150}),    // plum
- Object.freeze({scale:1.05,points:90})     // peach
+ Object.freeze({scale:.95,points:100}),      // apple
+ Object.freeze({scale:.65,points:125}),    // orange
+ Object.freeze({scale:.76,points:120}),    // pear
+ Object.freeze({scale:1.50,points:75}),    // watermelon
+ Object.freeze({scale:.48,points:150}),    // plum
+ Object.freeze({scale:1.18,points:90})     // peach
 ]);
 export function makeSchedule(count=DEFAULT_DENSITY){
  if(!DENSITIES.includes(count))throw new RangeError('Unsupported fruit density');
@@ -33,4 +33,17 @@ export function freeSummary(mode,players,count){
  const individual=players.slice(0,modePlayers(mode)).map(p=>({...p,missed:count-p.hits,percent:Math.round(p.hits/count*100),rank:grade(p.hits,count)}));
  const sum=individual.reduce((s,p)=>s+p.hits,0),total=count*individual.length,points=individual.reduce((s,p)=>s+p.points,0);
  return {individual,sum,total,points,missed:total-sum,percent:Math.round(sum/total*100),rank:grade(sum,total),winner:mode==='duel'?(individual[0].points===individual[1].points?-1:individual[0].points>individual[1].points?0:1):null};
+}
+
+// The outer flame ring is the exact additional contact radius. Fire is earned
+// by consecutive hits, never by mere hand motion; normal points still apply.
+export const FIRE_COMBO=3;
+export const fireActive=p=>p?.combo>=FIRE_COMBO;
+export function markerRadius(height){return Math.max(10,Math.min(20,height*.034))}
+export function fireRadius(height,combo){return markerRadius(height)*(combo>=10?2.45:combo>=5?2.2:1.95)}
+export function fireTouches(fruit,point,radius,previous=null,maxSweep=0){
+ if(!fruit||!point||!Number.isFinite(radius)||radius<=0)return false;
+ const limit=fruit.r+radius+1e-6;
+ if(Math.hypot(fruit.x-point.x,fruit.y-point.y)<=limit)return true;
+ return !!previous&&maxSweep>0&&Math.hypot(point.x-previous.x,point.y-previous.y)<=maxSweep&&distanceToSegment(fruit,previous,point)<=limit;
 }
