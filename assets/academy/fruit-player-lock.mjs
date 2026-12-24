@@ -1,6 +1,7 @@
 /* V156: ephemeral pose continuity, not facial recognition or individual identification.
  * Initial calibration assigns stable slots. No image, landmark or signature is persisted. */
 export const REACQUIRE_MS=1200;
+export const RELOCK_HOLD_MS=750;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const good=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&(p.visibility??1)>=.48&&(p.presence??1)>=.48&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1;
 const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
@@ -34,14 +35,37 @@ export function createPlayerLock(){
   const delta=dist(expected,c.center,aspect);if(delta>radius)return Infinity;
   return delta/radius+.48*Math.abs(Math.log(c.span/t.anchor.span))+.35*Math.abs(Math.log(torsoRatio));
  }
- function match(raw,now){
+ function match(raw,now,eligible=null){
   if(!active())return {slots:[],complete:false,expired:false};
   const candidates=raw.map(p=>poseAnchor(p,aspect,mirror)).filter(Boolean);
   for(const t of tracks)if(now-t.at>REACQUIRE_MS)t.expired=true;
   const options=tracks.map(t=>candidates.map((c,i)=>({i,c,score:cost(t,c,now)})).filter(a=>Number.isFinite(a.score)).sort((a,b)=>a.score-b.score));
   const picks=options.map(o=>o[0]&&(!o[1]||o[1].score-o[0].score>=.20)?o[0]:null);
   if(picks.length===2&&picks[0]&&picks[1]&&picks[0].i===picks[1].i){picks[0]=picks[1]=null}
+  const assigned=new Set(picks.filter(Boolean).map(p=>p.i));
+  const relocked=[],previewSlots=[];
   const slots=tracks.map((t,i)=>{
+   // After genuine expiry, an empty slot can be occupied by the first
+   // eligible, continuously visible player in its own recognition lane.
+   // Do not change any still-tracked player or use a background candidate.
+   if(t.expired&&typeof eligible==='function'){
+    const available=candidates.map((c,j)=>({c,j})).filter(({c,j})=>!assigned.has(j)&&(t.lane===null||(t.lane===0?c.center.x<.5:c.center.x>=.5))&&eligible(c.raw,i));
+    const pending=t.pending;
+    let chosen=null;
+    if(pending&&now-pending.at<=350){
+     const close=available.filter(({c})=>dist(c.center,pending.anchor.center,aspect)<=Math.max(.09,pending.anchor.span*.70)&&c.span/pending.anchor.span>=.65&&c.span/pending.anchor.span<=1.5).sort((a,b)=>dist(a.c.center,pending.anchor.center,aspect)-dist(b.c.center,pending.anchor.center,aspect));
+     chosen=close[0]||null;
+    }
+    const continuing=!!chosen;
+    chosen=chosen||available[0]||null;
+    if(!chosen){t.pending=null;return null}
+    assigned.add(chosen.j);
+    const c=chosen.c,started=continuing?pending.started:now;
+    t.pending={anchor:c,started,at:now};previewSlots[i]=c.raw;
+    if(now-started<RELOCK_HOLD_MS)return null;
+    Object.assign(t,{anchor:c,reference:c.span,referenceTorso:c.torso,velocity:{x:0,y:0},at:now,missed:false,recover:0,expired:false,pending:null});
+    relocked.push(i);return c.raw;
+   }
    const p=picks[i];if(!p){t.missed=true;t.recover=0;t.velocity={x:0,y:0};return null}
    const c=p.c,sec=Math.max(.07,(now-t.at)/1000);
    const v={x:clamp((c.center.x-t.anchor.center.x)/sec,-.6,.6),y:clamp((c.center.y-t.anchor.center.y)/sec,-.6,.6)};
@@ -51,9 +75,10 @@ export function createPlayerLock(){
    if(t.missed){if(++t.recover<2)return null;t.missed=false;t.recover=0}
    return c.raw;
   });
-  return {slots,complete:slots.every(Boolean),expired:tracks.some(t=>t.expired)};
+  return {slots,complete:slots.every(Boolean),expired:tracks.some(t=>t.expired),relocked,previewSlots:slots.map((p,i)=>p||previewSlots[i]||null),progress:Math.min(1,...tracks.filter(t=>t.expired).map(t=>t.pending?(now-t.pending.started)/RELOCK_HOLD_MS:0))};
  }
- return {begin,match,clear,active};
+ function geometry(w,h,mirrored=false){const next=w/Math.max(1,h);if(mirror!==mirrored||Math.abs(aspect-next)>.05){aspect=next;mirror=mirrored;for(const t of tracks){t.expired=true;t.pending=null}}}
+ return {begin,match,clear,active,geometry};
 }
 // Keep the existing shared model configuration for other Academy features unchanged;
 // Fruit Ninja detects one extra candidate for background filtering.

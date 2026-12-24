@@ -1,4 +1,4 @@
-import {createPlayerLock,createFruitPose} from './fruit-player-lock.mjs?v=156';
+import {createPlayerLock,createFruitPose} from './fruit-player-lock.mjs?v=159';
 import {createFruitSound as createSound} from './fruit-sound.mjs?v=158';
 /* V147 Fruit Ninja courses. All camera processing is on-device. */
 import {createCameraView} from './camera-view.mjs?v=139';
@@ -87,7 +87,7 @@ const STYLE=`
 .fb-course .fb-score b{display:block;color:#e4ffb4;font-size:clamp(18px,4vw,25px);font-variant-numeric:tabular-nums}.fb-course .fb-score small{font-size:11px;color:#d4e4ed}
 .fb-course .fb-center{position:absolute;inset:0;z-index:5;pointer-events:none;display:grid;place-items:center}
 .fb-course .fb-count{font-size:clamp(62px,22vw,140px);font-weight:950;color:#efffca;text-shadow:0 6px 24px #000b}
-.fb-course .fb-check{width:min(27vw,24vh,140px);aspect-ratio:1;border:8px solid #dbffa2;background:#318f3bce;box-shadow:0 0 35px #b8ff6a90;border-radius:50%;display:grid;place-items:center;font-size:clamp(40px,11vw,90px);font-weight:950;color:white}
+.fb-course .fb-check{--check-size:min(27vw,24vh,140px);width:var(--check-size);height:var(--check-size);min-width:var(--check-size);min-height:var(--check-size);max-width:var(--check-size);max-height:var(--check-size);box-sizing:border-box;aspect-ratio:1;flex:none;justify-self:center;align-self:center;border:8px solid #dbffa2;background:#318f3bce;box-shadow:0 0 35px #b8ff6a90;border-radius:50%;display:grid;place-items:center;font-size:clamp(40px,11vw,90px);font-weight:950;color:white}
 .fb-course .fb-message{position:absolute;top:12%;left:50%;transform:translateX(-50%);z-index:4;border-radius:13px;border:1px solid #c7f7a280;background:#0c1a28e8;color:#e8ffca;font-size:clamp(15px,3.8vw,25px);font-weight:900;text-align:center;padding:8px 14px;max-width:85%;pointer-events:none}
 .fb-course .ac-prompt-stack{display:none!important}
 .fb-course .fb-result{position:absolute;inset:0;z-index:9;background:radial-gradient(ellipse at center,#203d49,#0b1522 80%);display:grid;place-items:center;padding:12px;overflow:auto;color:white}
@@ -120,7 +120,7 @@ export function mountFruitBeginner({language='de',back=()=>{},authorized=async()
  const tutorialInstructions=tr('Mit einer Hand dribbeln, mit der anderen Früchte schneiden.','Dribble with one hand and slice fruit with the other.');
  const calibrationText=tr('Mittig im Rahmen stehen · Oberkörper sichtbar · Arme seitlich ausstrecken und halten.','Stand in the centre of the frame · upper body visible · extend both arms and hold.');
  const regionLabel=tr('Erkennungsbereich','Recognition area');
- const showCalibration=(progress=0)=>{q('#fbMessage').hidden=true;ready.show(playerLost?tr('Spieler verloren · Stoppen und erneut starten','Player lost · stop and start again'):calibrationText,clamp(progress,0,1));ready.setRegion(true,progress>=1,course.width,regionLabel)};
+ const showCalibration=(progress=0)=>{q('#fbMessage').hidden=true;ready.show(playerLost?tr('Spieler verloren · zurück in den Rahmen · automatische Erkennung','Player lost · return to the frame · automatic recognition'):calibrationText,clamp(progress,0,1));ready.setRegion(true,progress>=1,course.width,regionLabel)};
  const isMirroredReady=s=>s==='preview'||s==='loading';
  const msg=v=>{feedbackText=v;if(feedback.textContent!==v)feedback.textContent=v;if(isMirroredReady(phase))ready.show(v)};
  const state=s=>{phase=s;screen.dataset.fbPhase=s;q('#fbLive').hidden=s!=='playing';if(s!=='playing')reveal(true,false);ready.setRegion(['calibrating','confirmed','countdown'].includes(s),s!=='calibrating',course.width,regionLabel);ready.mirror(isMirroredReady(s));if(s==='calibrating')showCalibration(0);else if(!isMirroredReady(s))ready.hide();else if(feedback.textContent)ready.show(feedback.textContent)};
@@ -161,9 +161,13 @@ export function mountFruitBeginner({language='de',back=()=>{},authorized=async()
  function sample(now){
   if(!model||video.readyState<2||video.currentTime===lastVideo||now-lastPoseTime<70)return;
   const frame=camera.capture();if(!frame)return;const prevAt=lastPoseTime;lastPoseTime=now;lastVideo=video.currentTime;
-  if(camera.revision!==lastRevision){lastRevision=camera.revision;prev=null;calStart=0;calPrev=null;comets=[[],[]];zone=null;lastValid=-Infinity;if(['confirmed','countdown'].includes(phase)){state('calibrating');center.hidden=true}if(phase==='calibrating')showCalibration(0)}
-  const detected=model.detectForVideo(frame,now).landmarks||[];camera.present();const match=playerLock.active()?playerLock.match(detected,now):null;playerLost=!!match?.expired;const all=match?(match.complete?match.slots:[]):detected;pose=all.length===1?beginnerPose(all[0],W,H,camera.facing==='user'):null;
-  ready.setHands([pose?.palms],W,H,camera.facing==='user');
+  if(camera.revision!==lastRevision){lastRevision=camera.revision;if(playerLock.active())playerLock.geometry?.(W,H,camera.facing==='user');prev=null;calStart=0;calPrev=null;comets=[[],[]];zone=null;lastValid=-Infinity;if(['confirmed','countdown'].includes(phase)){state('calibrating');center.hidden=true}if(phase==='calibrating')showCalibration(0)}
+  const detected=model.detectForVideo(frame,now).landmarks||[];camera.present();const wasLost=playerLost,mirror=camera.facing==='user';
+  const replacement=raw=>{const p=beginnerPose(raw,W,H,mirror),r=recognitionRegions(1,course.width)[0];return !!p&&insideRecognition(p.center,r,W,H)&&Math.abs(p.center.x/W-.5)<course.width*.35&&p.wrists.every(w=>insideRecognition(w,r,W,H))};
+  const match=playerLock.active()?playerLock.match(detected,now,replacement):null;playerLost=!!match?.expired;
+  if(phase==='playing'&&wasLost!==playerLost)ready.setRegion(playerLost,false,course.width,regionLabel);
+  if(match?.relocked?.length){prev=null;comets=[[],[]];zone=null;ready.hide();}const all=match?(match.complete?match.slots:[]):detected;pose=all.length===1?beginnerPose(all[0],W,H,camera.facing==='user'):null;
+  ready.setHands([playerLost&&match?.previewSlots?.[0]?beginnerPose(match.previewSlots[0],W,H,mirror)?.palms:pose?.palms],W,H,mirror);
   for(let i=0;i<2;i++)comets[i]=appendComet(comets[i],pose?.palms[i],now,H);
   const freeWrist=pose?.palms[beginnerFreeHand(activeHand)==='left'?0:1];
   if(match&&!match.complete)lastValid=-Infinity;if(freeWrist){lastValid=now;if(!zone&&phase==='playing')zone=beginnerZone(W,H,layoutSide())}if(['confirmed','countdown'].includes(phase)&&(!pose||pose.wrists.some(w=>!insideRecognition(w,recognitionRegions(1,course.width)[0],W,H)))){zone=null;calStart=0;calPrev=null;state('calibrating');center.hidden=true;showCalibration(0);prev=null;return}
@@ -197,12 +201,12 @@ export function mountFruitBeginner({language='de',back=()=>{},authorized=async()
   }
   if(phase==='playing'){
    const tracked=!!zone&&now-lastValid<=750;
-   if(tracked){elapsed=Math.min(course.seconds,elapsed+dt);
+   if(tracked){ready.hide();elapsed=Math.min(course.seconds,elapsed+dt);
     const wave=Math.min(course.waves-1,Math.floor(elapsed/course.waveSeconds));
     if(wave!==activeWave){activeWave=wave;activeHand=courseDribbleHand(hand,course,elapsed);zone=beginnerZone(W,H,layoutSide());prev=null;comets=[[],[]];lastValid=-Infinity;audio.reward();showMessage(tr('Handwechsel! ','Switch hands! ')+instructions(),2.4);msg(instructions())}
     while(idx<course.fruits.length&&course.fruits[idx].t<=elapsed)fruits.push(course.fruits[idx++]);
     const expired=fruits.some(f=>elapsed>=f.t+f.fall);if(expired)combo=0;fruits=fruits.filter(f=>elapsed<f.t+f.fall);if(elapsed>=bannerUntil)q('#fbMessage').hidden=true;
-   }else{prev=null;showMessage(playerLost?tr('Spieler verloren · Stoppen und erneut starten','Player lost · stop and start again'):tr('Warte auf den bestätigten Spieler · Zeit pausiert','Waiting for confirmed player · time paused'),.1)}
+   }else{prev=null;if(playerLost)ready.show(tr('Zurück in den Rahmen · automatische Erkennung','Return to the frame · automatic recognition'));showMessage(playerLost?tr('Spieler verloren · zurück in den Rahmen · automatische Erkennung','Player lost · return to the frame · automatic recognition'):tr('Warte auf den bestätigten Spieler · Zeit pausiert','Waiting for confirmed player · time paused'),.1)}
    for(const p of pieces){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=380*dt;p.rot+=p.spin*dt;p.life-=dt}pieces=pieces.filter(p=>p.life>0);for(const p of sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=220*dt;p.life-=dt}sparks=sparks.filter(p=>p.life>0);hud();if(elapsed>=course.seconds){result();return}
   }
   draw();raf=requestAnimationFrame(t=>tick(t,token))
