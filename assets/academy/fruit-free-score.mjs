@@ -1,4 +1,4 @@
-/* V149 free-play only: round density, fruit sizes, streak scoring. */
+/* V150 free-play only: round density, fruit sizes, streak scoring. */
 import {ROUND_SECONDS,FRUIT_SCHEDULE,grade,modePlayers,distanceToSegment} from './fruit-motion.mjs?v=146';
 export const DENSITIES=Object.freeze([28,42,56,84]);
 export const DEFAULT_DENSITY=28;
@@ -35,15 +35,19 @@ export function freeSummary(mode,players,count){
  return {individual,sum,total,points,missed:total-sum,percent:Math.round(sum/total*100),rank:grade(sum,total),winner:mode==='duel'?(individual[0].points===individual[1].points?-1:individual[0].points>individual[1].points?0:1):null};
 }
 
-// The outer flame ring is the exact additional contact radius. Fire is earned
+// The flame has an enlarged base and a tapered upward contact lobe. Fire is earned
 // by consecutive hits, never by mere hand motion; normal points still apply.
 export const FIRE_COMBO=3;
 export const fireActive=p=>p?.combo>=FIRE_COMBO;
 export function markerRadius(height){return Math.max(10,Math.min(20,height*.034))}
-export function fireRadius(height,combo){return markerRadius(height)*(combo>=10?2.45:combo>=5?2.2:1.95)}
+export function fireRadius(height,combo){return markerRadius(height)*(combo>=10?2.78:combo>=5?2.53:2.24)}
 export function fireTouches(fruit,point,radius,previous=null,maxSweep=0){
  if(!fruit||!point||!Number.isFinite(radius)||radius<=0)return false;
- const limit=fruit.r+radius+1e-6;
- if(Math.hypot(fruit.x-point.x,fruit.y-point.y)<=limit)return true;
- return !!previous&&maxSweep>0&&Math.hypot(point.x-previous.x,point.y-previous.y)<=maxSweep&&distanceToSegment(fruit,previous,point)<=limit;
+ const sweep=!!previous&&maxSweep>0&&Math.hypot(point.x-previous.x,point.y-previous.y)<=maxSweep;
+ // Two overlapping lobes approximate the stable visible flame, independent of flicker.
+ return [[0,radius*.91],[-radius*.75,radius*.54]].some(([dy,r])=>{
+  const center={x:point.x,y:point.y+dy},limit=fruit.r+r+1e-6;
+  if(Math.hypot(fruit.x-center.x,fruit.y-center.y)<=limit)return true;
+  return sweep&&distanceToSegment(fruit,{x:previous.x,y:previous.y+dy},center)<=limit;
+ });
 }
