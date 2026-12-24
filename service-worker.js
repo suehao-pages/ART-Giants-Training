@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoopslot-pwa-v150-rising-flame';
+const CACHE_NAME = 'hoopslot-pwa-v151-stage-monsters';
 const PUSH_DEVICE_CACHE = 'hoopslot-push-device-v1';
 const DESIGN_FILES = [
   "./assets/coaches/mia.webp",
