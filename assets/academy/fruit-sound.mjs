@@ -2,7 +2,7 @@
 export function createFruitSound(){
  let ctx=null,bus=null,noise=null,enabled=true,closed=false,decoded={},loading=null,lastSlice=-Infinity,lastFire=-Infinity;
  try{enabled=localStorage.getItem('hoopslot:fruit-ninja:sound')!=='0'}catch{}
- const files={slice:new URL('./audio/fruit-v150-slice.mp3?v=150',import.meta.url),fire:new URL('./audio/fruit-v149-fire.mp3?v=149',import.meta.url)};
+ const files={slice:new URL('./audio/fruit-v153-slice.mp3?v=153',import.meta.url),fire:new URL('./audio/fruit-v149-fire.mp3?v=149',import.meta.url)};
  const bytes=Object.fromEntries(Object.entries(files).map(([k,u])=>[k,fetch(u).then(r=>{if(!r.ok)throw Error('audio load');return r.arrayBuffer()}).catch(()=>null)]));
  function preload(){if(!ctx||loading)return;const own=ctx;loading=Promise.all(Object.entries(bytes).map(async([k,p])=>{try{const data=await p;if(!data||closed||ctx!==own)return;const sample=await own.decodeAudioData(data.slice(0));if(!closed&&ctx===own)decoded[k]=sample}catch{}}))}
  function unlock(){if(!enabled||closed)return;try{const C=globalThis.AudioContext||globalThis.webkitAudioContext;if(!C)return;if(!ctx||ctx.state==='closed'){ctx=new C();bus=ctx.createDynamicsCompressor();bus.threshold.value=-12;bus.knee.value=12;bus.ratio.value=5;bus.attack.value=.003;bus.release.value=.12;bus.connect(ctx.destination);decoded={};loading=null;noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.12),ctx.sampleRate);const a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,2)}if(ctx.state!=='running')ctx.resume().catch(()=>{});preload()}catch{}}

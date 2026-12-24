@@ -40,7 +40,7 @@ export function freeSummary(mode,players,count){
 export const FIRE_COMBO=3;
 export const fireActive=p=>p?.combo>=FIRE_COMBO;
 export function markerRadius(height){return Math.max(10,Math.min(20,height*.034))}
-export function fireRadius(height,combo){return markerRadius(height)*(combo>=10?2.78:combo>=5?2.53:2.24)}
+export function fireRadius(height,combo){return markerRadius(height)*2.24*(1+.5*Math.min(1,Math.max(0,(combo-FIRE_COMBO)/12)))}
 export function fireTouches(fruit,point,radius,previous=null,maxSweep=0){
  if(!fruit||!point||!Number.isFinite(radius)||radius<=0)return false;
  const sweep=!!previous&&maxSweep>0&&Math.hypot(point.x-previous.x,point.y-previous.y)<=maxSweep;

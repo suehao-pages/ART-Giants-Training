@@ -1,4 +1,4 @@
-import {createFruitSound as createSound} from './fruit-sound.mjs?v=152';
+import {createFruitSound as createSound} from './fruit-sound.mjs?v=153';
 /* V147 Fruit Ninja courses. All camera processing is on-device. */
 import {createCameraView} from './camera-view.mjs?v=139';
 import {createCameraPreview} from './camera-preview.mjs?v=139';
@@ -100,7 +100,7 @@ const STYLE=`
 @media (orientation:landscape) and (max-height:500px){.fb-course .fb-card{padding:9px}.fb-course .fb-card h3{font-size:18px}.fb-course .fb-card .fb-rank{font-size:38px}.fb-course .fb-totals>div{padding:4px}.fb-course .fb-totals{margin:5px 0}.fb-course .fb-buttons button{padding:7px}.fb-course .fb-tut-copy{font-size:14px;bottom:60px;left:12px;right:12px;text-align:center}}
 `;
 function addStyle(){if(document.getElementById('fb-course-style'))return;const el=document.createElement('style');el.id='fb-course-style';el.textContent=STYLE;document.head.append(el)}
-export function mountFruitBeginner({language='de',back=()=>{},authorized=async()=>true,user='demo',hand='right',level='beginner',onResult=()=>null,onNext=()=>{}}={}){
+export function mountFruitBeginner({language='de',back=()=>{},authorized=async()=>true,user='demo',hand='right',level='beginner',tutorialOnly=false,onResult=()=>null,onNext=()=>{}}={}){
  hand=hand==='left'?'left':'right';const course=FRUIT_COURSES[level]||FRUIT_COURSES.beginner;level=course.level;addStyle();const tr=(de,en)=>language==='en'?en:de,handLabel=h=>h==='left'?tr('linken','left'):tr('rechten','right'),freeLabel=handLabel(beginnerFreeHand(hand)),dribbleLabel=handLabel(hand);
  const shell=createTrainingScreen({tr,title:'Fruit Ninja · '+course.title,back:exit,badge:`<div class="ac-xp">${course.number} / 3</div>`,
   metrics:`<div class="fb-score"><div><b id="fbTime">${course.seconds===60?'01:00':'00:'+course.seconds}</b><small>${tr('Zeit','Time')}</small></div><div><b id="fbScore">0</b><small>${tr('Punkte','Points')}</small></div><div><b id="fbHits">0/${course.total}</b><small>${tr('Treffer','Hits')}</small></div></div>`,
@@ -111,7 +111,7 @@ export function mountFruitBeginner({language='de',back=()=>{},authorized=async()
  const tutorial=q('#fbTutorialVideo'),layer=q('#fbTutorial'),center=q('#fbCenter'),feedback=q('#acFeedback'),ready=createFruitReady(stage,feedback);
  let closed=false,phase='tutorial',model=null,raf=0,epoch=0,preview=null,elapsed=0,idx=0,hits=0,score=0,combo=0,fruits=[],pieces=[],sparks=[],W=0,H=0,dpr=1,zone=null,prev=null,pose=null,lastPoseTime=0,lastVideo=-1,lastRevision=-1,lastFrame=0,lastValid=-Infinity,calStart=0,calPrev=null,confirmedAt=0,countdownAt=0,countdownDigit=0,comets=[[],[]],hideTimer=0,autostart=false,portraitAsked=false,recorded=false, bannerUntil=0,feedbackText='',activeHand=hand,activeWave=0;
  const instructions=()=>tr('Dribble mit der ','Dribble with your ')+handLabel(activeHand)+tr(' Hand. Schneide mit der ',' hand. Slice with your ')+handLabel(beginnerFreeHand(activeHand))+tr(' Hand.',' hand.');
- const pref=stage=>{try{return localStorage.getItem(courseTutorialKey(user,stage))==='1'}catch{return false}};
+ const pref=stage=>{if(tutorialOnly)return false;try{return localStorage.getItem(courseTutorialKey(user,stage))==='1'}catch{return false}};
  const stagePref=()=>phase==='demo'?'calibration':'play';
  const calibrationText=tr('Beide Arme seitlich ausstrecken und kurz halten','Extend both arms sideways and hold briefly');
  const showCalibration=(progress=0)=>{q('#fbMessage').hidden=true;ready.show(calibrationText,clamp(progress,0,1))};
@@ -212,15 +212,16 @@ export function mountFruitBeginner({language='de',back=()=>{},authorized=async()
   try{if(!await authorized()){if(token===epoch&&!closed)exit();return}if(closed||token!==epoch)return;const made=await createPose();if(closed||token!==epoch){made.close();return}model=made;clearMotion();lastFrame=0;state('calibrating');msg(tr('Mittig stehen. Beide Arme seitlich ausstrecken.','Stand in the middle. Extend both arms sideways.'));showCalibration(0);raf=requestAnimationFrame(t=>tick(t,token))}catch{if(!closed&&token===epoch){pause(true);msg(tr('KI konnte nicht gestartet werden. Erneut Starten.','AI could not start. Tap Start again.'))}}
  }
  function enterCamera(){if(closed)return;audio.unlock();layer.hidden=true;stopClip();state('preview');autostart=true;preview.request('user')}
- function showDemo(){if(closed)return;state('demo');q('#fbTutCopy').textContent=tr('Mittig stehen · Arme nach links und rechts ausstrecken.','Stand in the centre · extend your arms left and right.');q('#fbSkip').textContent=tr('Weiter ›','Continue ›');q('#fbNever').checked=pref('calibration');tutorial.style.transform='none';replayClip('fruit-tutorial-v152-calibrate.mp4');q('#fbSkip').focus({preventScroll:true})}
+ function showDemo(){if(closed)return;state('demo');q('#fbTutCopy').textContent=tr('Mittig stehen · Arme nach links und rechts ausstrecken.','Stand in the centre · extend your arms left and right.');q('#fbSkip').textContent=tutorialOnly?tr('Fertig ✓','Done ✓'):tr('Weiter ›','Continue ›');q('#fbNever').checked=pref('calibration');tutorial.style.transform='none';replayClip('fruit-tutorial-v152-calibrate.mp4');q('#fbSkip').focus({preventScroll:true})}
  function beginDemo(){if(closed||phase!=='tutorial')return;if(pref('calibration'))enterCamera();else showDemo()}
- function closeDemo(){if(closed||phase!=='demo')return;enterCamera()}
+ function closeDemo(){if(closed||phase!=='demo')return;if(tutorialOnly)exit();else enterCamera()}
  preview=createCameraPreview({shell,camera,tr,language,authorized,onReady:()=>{if(closed||phase==='demo')return;state('preview');if(autostart)start()},onDenied:exit,onError:()=>{if(closed)return;autostart=false;stopAnalysis();if(phase!=='demo')state('preview')}});
  function visibility(e){if(document.hidden||e?.type==='pagehide'){if(phase==='tutorial'||phase==='demo'){tutorial.pause()}else if(phase!=='result')pause(false)}else if(phase==='tutorial'||phase==='demo')tryClip()}
  document.addEventListener('visibilitychange',visibility);window.addEventListener('pagehide',visibility);
  function dispose(){if(closed)return;closed=true;stopClip();stopAnalysis();preview?.dispose();clearTimeout(hideTimer);observer.disconnect();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',visibility);audio.close();ready.dispose();shell.destroy()}
  function exit(){dispose();back()}
- tutorial.onplaying=()=>{q('#fbPlay').hidden=true};tutorial.onerror=()=>{if(!closed&&!layer.hidden)q('#fbPlay').hidden=false};q('#fbPlay').onclick=tryClip;layer.addEventListener('click',e=>{if(!e.target.closest('button'))tryClip()});q('#fbTutBack').onclick=exit;q('#fbSkip').onclick=()=>phase==='tutorial'?beginDemo():closeDemo();q('#fbNever').onchange=e=>{if(!['tutorial','demo'].includes(phase))return;try{const key=courseTutorialKey(user,stagePref());if(e.target.checked)localStorage.setItem(key,'1');else localStorage.removeItem(key)}catch{}};
+ tutorial.onplaying=()=>{q('#fbPlay').hidden=true};tutorial.onerror=()=>{if(!closed&&!layer.hidden)q('#fbPlay').hidden=false};q('#fbPlay').onclick=tryClip;layer.addEventListener('click',e=>{if(!e.target.closest('button'))tryClip()});q('#fbTutBack').onclick=exit;q('#fbSkip').onclick=()=>phase==='tutorial'?beginDemo():closeDemo();q('#fbNever').onchange=e=>{if(tutorialOnly||!['tutorial','demo'].includes(phase))return;try{const key=courseTutorialKey(user,stagePref());if(e.target.checked)localStorage.setItem(key,'1');else localStorage.removeItem(key)}catch{}};
  q('#fbSound').onclick=()=>{audio.set(!audio.enabled);soundLabel()};q('#acStart').onclick=start;q('#acStop').onclick=()=>pause(true);q('#acRetryCamera').onclick=()=>{autostart=true;preview.request(camera.facing||'user')};q('#acZoom').oninput=e=>{if(phase!=='preview')pause(true);camera.setZoom(e.target.value);syncCameraControls(screen,camera,tr)};q('#acFlip').onclick=()=>{if(!preview.live)return;pause(true);autostart=true;preview.request(camera.facing==='user'?'environment':'user')};
+ if(tutorialOnly){q('#fbNever').closest('label').style.display='none';q('#fbSkip').textContent=tr('Weiter ›','Continue ›');screen.querySelector('.fb-tut-head').textContent='Fruit Ninja · Tutorial'}
  soundLabel();hud();redraw();if(pref('play')){if(pref('calibration'))enterCamera();else showDemo()}else{state('tutorial');q('#fbNever').checked=false;q('#fbTutCopy').textContent=instructions();tutorial.style.transform=hand==='right'?'scaleX(-1)':'none';replayClip('fruit-tutorial-v152-play.mp4');q('#fbSkip').focus({preventScroll:true})}return dispose
 }
