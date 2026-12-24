@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoopslot-pwa-v160-motion-coach';
+const CACHE_NAME = 'hoopslot-pwa-v161-easy-recognition';
 const PUSH_DEVICE_CACHE = 'hoopslot-push-device-v1';
 const DESIGN_FILES = [
   "./assets/coaches/mia.webp",
@@ -157,7 +157,7 @@ if(designURLs.has(url.href)){
     return
   }
 
-  if(/\/assets\/academy\/(?:fruit-tutorial-(?:v(?:152|157|160)-)?(?:play|calibrate)\.mp4|fruit-intro(?:-v152)?\.mp3)$/.test(url.pathname)){
+  if(/\/assets\/academy\/(?:fruit-tutorial-(?:v(?:152|157|160|161)-)?(?:play|calibrate)\.mp4|fruit-intro(?:-v152)?\.mp3)$/.test(url.pathname)){
     event.respondWith(tutorialResponse(request,url).catch(()=>fetch(request)));return;
   }
 
