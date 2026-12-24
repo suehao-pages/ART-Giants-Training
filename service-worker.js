@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoopslot-pwa-v158-separated-waves';
+const CACHE_NAME = 'hoopslot-pwa-v159-auto-relock-round-check';
 const PUSH_DEVICE_CACHE = 'hoopslot-push-device-v1';
 const DESIGN_FILES = [
   "./assets/coaches/mia.webp",
