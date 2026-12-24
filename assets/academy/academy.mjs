@@ -1,4 +1,4 @@
-import {mountFruitNinja} from './fruit-ninja.mjs?v=150';
+import {mountFruitNinja} from './fruit-ninja.mjs?v=151';
 import {mountFruitBeginner} from './fruit-beginner.mjs?v=147';
 import {createFruitHistory} from './fruit-history.mjs?v=149';
 import {createCameraView} from './camera-view.mjs?v=139';
