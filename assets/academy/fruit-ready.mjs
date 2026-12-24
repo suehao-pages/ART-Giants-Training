@@ -20,7 +20,8 @@ export function insideRecognition(point,region,w,h){
 }
 // Camera points are anatomical left/right; mirror maps their positions to the guide's screen sides.
 export function recognitionHandFlags(hands,region,w,h,mirror){
- const a=insideRecognition(hands?.[0],region,w,h),b=insideRecognition(hands?.[1],region,w,h);
+ const expanded={left:Math.max(.005,region.left-.065),right:Math.min(.995,region.right+.065),top:.01,bottom:.96};
+ const a=insideRecognition(hands?.[0],expanded,w,h),b=insideRecognition(hands?.[1],expanded,w,h);
  return mirror?[a,b]:[b,a];
 }
 const CSS=`

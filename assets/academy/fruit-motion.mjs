@@ -11,7 +11,16 @@ const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const mid=(a,b,k=.5)=>({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k});
 export function distanceToSegment(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,z=dx*dx+dy*dy;const u=z?clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/z,0,1):0;return Math.hypot(p.x-a.x-u*dx,p.y-a.y-u*dy)}
 const ok=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&(p.visibility??1)>=.56&&(p.presence??1)>=.52&&p.x>.015&&p.x<.985&&p.y>.015&&p.y<.985;
-export function displayPose(raw,w,h,mirror=false){if(!raw||!(w>0&&h>0)||![11,12,23,24].every(i=>ok(raw[i])))return null;const p=raw.map(x=>ok(x)?{x:(mirror?1-x.x:x.x)*w,y:x.y*h}:null),should=mid(p[11],p[12]),hips=mid(p[23],p[24]),scale=d(should,hips);if(scale<h*.12||hips.y-should.y<h*.08||d(p[11],p[12])<w*.035)return null;const arms=[0,1].map(i=>p[13+i]&&p[15+i]?{shoulder:p[11+i],elbow:p[13+i],wrist:palmPoint(raw,i?'right':'left',w,h,mirror)??p[15+i],hand:i?'right':'left'}:null);if(!arms.some(Boolean))return null;return {p,should,hips,scale,arms,w,h};}
+export function displayPose(raw,w,h,mirror=false){if(!raw||!(w>0&&h>0))return null;
+ const p=raw.map(x=>handOK(x)?{x:(mirror?1-x.x:x.x)*w,y:x.y*h}:null);
+ if(!p[11]||!p[12])return null;const should=mid(p[11],p[12]),span=d(p[11],p[12]);if(span<h*.035)return null;
+ // Upper body is sufficient. Missing hips/elbow may affect reach geometry,
+ // but only observed wrists can generate a cut.
+ const measured=p[23]&&p[24]?mid(p[23],p[24]):null;
+ const hips=measured&&measured.y-should.y>=h*.06?measured:{x:should.x,y:should.y+Math.max(h*.13,span*1.35)};
+ const scale=d(should,hips);
+ const arms=[0,1].map(i=>p[15+i]?{shoulder:p[11+i],elbow:p[13+i]??mid(p[11+i],p[15+i]),wrist:palmPoint(raw,i?'right':'left',w,h,mirror)??p[15+i],hand:i?'right':'left'}:null);
+ if(!arms.some(Boolean))return null;return {p,should,hips,scale,arms,w,h};}
 export function reachZone(p){const {w,h,should,hips,scale,arms}=p,r=clamp(h*.085,23,46);const lengths=arms.filter(Boolean).map(a=>d(a.shoulder,a.elbow)+d(a.elbow,a.wrist));const arm=clamp(Math.max(...lengths,scale*.95),scale*.8,scale*1.35);const rx=clamp(d(p.p[11],p.p[12])*.5+arm*.78,scale*.7,w*.43);const minX=clamp(should.x-rx,r+6,w-r-6),maxX=clamp(should.x+rx,r+6,w-r-6);if(maxX-minX<r*1.5)return null;return {minX,maxX,top:-r-4,bottom:h+r*1.25+5,r};}
 /* Reject low mostly vertical dribbling, stationary or whole-body translation, lost
  * landmarks, implausible tracking jumps. Either hand can make a real high swipe.

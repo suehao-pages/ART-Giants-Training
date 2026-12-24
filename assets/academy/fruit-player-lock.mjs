@@ -84,5 +84,43 @@ export function createPlayerLock(){
 // Fruit Ninja detects one extra candidate for background filtering.
 export async function createFruitPose(visionRuntime,players){
  const {runtime,files}=await visionRuntime();
- return runtime.PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:new URL('./pose_landmarker_lite.task',import.meta.url).href,delegate:'CPU'},runningMode:'VIDEO',numPoses:players===2?3:2,minPoseDetectionConfidence:.6,minPosePresenceConfidence:.6,minTrackingConfidence:.55});
+ return runtime.PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:new URL('./pose_landmarker_lite.task',import.meta.url).href,delegate:'CPU'},runningMode:'VIDEO',numPoses:players===2?3:2,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});
+}
+
+// Initial selection is separate from the round lock. A bystander never makes
+// the number of detected poses itself a calibration failure.
+export const INITIAL_HOLD_MS=1100, INITIAL_GRACE_MS=650, COUNTDOWN_GRACE_MS=1250;
+export function recognitionCandidate(raw,w,h,mirror,players=1,lane=0){
+ const a=poseAnchor(raw,w/Math.max(1,h),mirror);if(!a)return null;
+ const n=players===2?2:1, left=lane/n,right=(lane+1)/n;
+ if(a.center.x<left+.06/n||a.center.x>right-.06/n||a.center.y<.03||a.center.y>.86)return null;
+ const wrists=[15,16].map(i=>good(raw[i])?{x:mirror?1-raw[i].x:raw[i].x,y:raw[i].y}:null);
+ // Slightly allow hands over the central border; shoulder position owns the lane.
+ const valid=wrists.every(p=>p&&p.x>=Math.max(.005,left-.04)&&p.x<=Math.min(.995,right+.04)&&p.y>=.01&&p.y<=.96);
+ return {...a,wrists,valid,score:a.span/(1+Math.abs(a.center.x-(left+right)/2)*3)};
+}
+export function createInitialRecognition(){
+ let slots=[],last=-Infinity,held=0,lastSample=-Infinity,wasValid=false;
+ function clear(){slots=[];last=-Infinity;held=0;lastSample=-Infinity;wasValid=false}
+ function update(raw,now,w,h,mirror,n=1){
+  const gap=now-lastSample;if(now-last>INITIAL_GRACE_MS){slots=[];held=0}
+  const previous=slots.slice();let changed=false;
+  const selected=Array.from({length:n},(_,i)=>{
+   const candidates=raw.map(p=>recognitionCandidate(p,w,h,mirror,n,i)).filter(Boolean);
+   const old=previous[i],near=old?candidates.filter(c=>dist(c.center,old.center,w/h)<Math.max(.09,old.span*.8)&&c.span/old.span>=.60&&c.span/old.span<=1.60).sort((a,b)=>dist(a.center,old.center,w/h)-dist(b.center,old.center,w/h)): [];
+   // Prefer the same person even if one of their hands momentarily disappears.
+   const pick=near[0]??candidates.filter(c=>c.valid).sort((a,b)=>b.score-a.score)[0]??candidates.sort((a,b)=>b.score-a.score)[0]??null;
+   if(pick&&old&&!near.length)changed=true;
+   return pick;
+  });
+  if(changed)held=0;
+  const valid=selected.every(c=>c?.valid);
+  // Only real valid observations accumulate. A short missed frame freezes progress.
+  if(valid){if(wasValid&&previous.length===n&&!changed&&gap<=INITIAL_GRACE_MS)held+=Math.min(gap,500);last=now;}
+  slots=selected.map((c,i)=>c??(now-last<=INITIAL_GRACE_MS?previous[i]:null));
+  // Do not mistake a retained pose for a fresh observation.
+  if(now-last>INITIAL_GRACE_MS){held=0;slots=selected}
+  lastSample=now;wasValid=valid;return {raw:selected.map(c=>c?.raw??null),progress:Math.min(1,held/INITIAL_HOLD_MS),ready:valid&&held>=INITIAL_HOLD_MS,valid};
+ }
+ return {clear,update};
 }
