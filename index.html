@@ -1774,7 +1774,7 @@ async function acRefresh(entry=false){
 async function acOpen(){
  if(acOpening||!acAllowed||APP_STATE.currentScreen!=='training')return;acOpening=true;const original=APP_STATE.userId,epoch=++acOpenEpoch;
  try{
-  acModule=await import('./assets/academy/academy.mjs?v=152');
+  acModule=await import('./assets/academy/academy.mjs?v=153');
   if(original!==APP_STATE.userId||epoch!==acOpenEpoch||APP_STATE.currentScreen!=='training')return;
   // Exactly one fresh server entitlement query per entry. After that all course checks are local.
   if(!await acRefresh(true)||original!==APP_STATE.userId||epoch!==acOpenEpoch||APP_STATE.currentScreen!=='training')return;

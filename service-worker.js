@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoopslot-pwa-v152-motion-guide';
+const CACHE_NAME = 'hoopslot-pwa-v153-tutorial-monster-fire';
 const PUSH_DEVICE_CACHE = 'hoopslot-push-device-v1';
 const DESIGN_FILES = [
   "./assets/coaches/mia.webp",
