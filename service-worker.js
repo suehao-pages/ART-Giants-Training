@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoopslot-pwa-v151-stage-monsters';
+const CACHE_NAME = 'hoopslot-pwa-v152-motion-guide';
 const PUSH_DEVICE_CACHE = 'hoopslot-push-device-v1';
 const DESIGN_FILES = [
   "./assets/coaches/mia.webp",
@@ -157,7 +157,7 @@ if(designURLs.has(url.href)){
     return
   }
 
-  if(/\/assets\/academy\/(?:fruit-tutorial-(?:play|calibrate)\.mp4|fruit-intro\.mp3)$/.test(url.pathname)){
+  if(/\/assets\/academy\/(?:fruit-tutorial-(?:v152-)?(?:play|calibrate)\.mp4|fruit-intro(?:-v152)?\.mp3)$/.test(url.pathname)){
     event.respondWith(tutorialResponse(request,url).catch(()=>fetch(request)));return;
   }
 

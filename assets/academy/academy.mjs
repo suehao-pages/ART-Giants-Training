@@ -1,5 +1,5 @@
-import {mountFruitNinja} from './fruit-ninja.mjs?v=151';
-import {mountFruitBeginner} from './fruit-beginner.mjs?v=147';
+import {mountFruitNinja} from './fruit-ninja.mjs?v=152';
+import {mountFruitBeginner} from './fruit-beginner.mjs?v=152';
 import {createFruitHistory} from './fruit-history.mjs?v=149';
 import {createCameraView} from './camera-view.mjs?v=139';
 import {createCameraPreview} from './camera-preview.mjs?v=139';
@@ -53,7 +53,7 @@ export function mountAcademy({root,user,language,hand,back,authorized}){
  const audio=createTrainingAudio(lang);let coach=null;
  const fruitHistory=createFruitHistory(user);const fruitHand=['Links','left'].includes(hand)?'left':'right';let fruitHistoryLimit=20,intro=null,introPlayed=false;
  function stopIntro(){if(intro){try{intro.pause();intro.currentTime=0}catch{}intro=null}}
- function playIntro(){if(introPlayed)return;introPlayed=true;try{if(localStorage.getItem('hoopslot:fruit-ninja:sound')==='0')return;intro=new Audio(asset('fruit-intro.mp3'));intro.preload='auto';intro.volume=.9;intro.loop=false;const own=intro;own.addEventListener('ended',()=>{if(intro===own)intro=null},{once:true});own.play()?.catch(()=>{if(intro===own)intro=null})}catch{}}
+ function playIntro(){if(introPlayed)return;introPlayed=true;try{if(localStorage.getItem('hoopslot:fruit-ninja:sound')==='0')return;intro=new Audio(asset('fruit-intro-v152.mp3'));intro.preload='auto';intro.volume=.85;intro.loop=false;const own=intro;own.addEventListener('ended',()=>{if(intro===own)intro=null},{once:true});own.play()?.catch(()=>{if(intro===own)intro=null})}catch{}}
  let data=safeJSON(key),run=0,view=null,pose=null,detector=null,raf=0,disposed=false,current=null,session=null,activeDay=dailyDay(),selectedHand='right',freePractice=false;
  let capture=null,trainingScreen=null,shotCleanup=null,shotOpening=false,fruitCleanup=null,preview=null,analyzing=false,bounceAudio=null;
  const isBounce=id=>id==='bounceR'||id==='bounceL';
