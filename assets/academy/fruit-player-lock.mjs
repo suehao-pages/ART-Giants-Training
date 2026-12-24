@@ -99,7 +99,7 @@ export function recognitionCandidate(raw,w,h,mirror,players=1,lane=0){
  const valid=wrists.every(p=>p&&p.x>=Math.max(.005,left-.04)&&p.x<=Math.min(.995,right+.04)&&p.y>=.01&&p.y<=.96);
  return {...a,wrists,valid,score:a.span/(1+Math.abs(a.center.x-(left+right)/2)*3)};
 }
-export function createInitialRecognition(){
+export function createInitialRecognition(holdMs=INITIAL_HOLD_MS){
  let slots=[],last=-Infinity,held=0,lastSample=-Infinity,wasValid=false;
  function clear(){slots=[];last=-Infinity;held=0;lastSample=-Infinity;wasValid=false}
  function update(raw,now,w,h,mirror,n=1){
@@ -120,7 +120,7 @@ export function createInitialRecognition(){
   slots=selected.map((c,i)=>c??(now-last<=INITIAL_GRACE_MS?previous[i]:null));
   // Do not mistake a retained pose for a fresh observation.
   if(now-last>INITIAL_GRACE_MS){held=0;slots=selected}
-  lastSample=now;wasValid=valid;return {raw:selected.map(c=>c?.raw??null),progress:Math.min(1,held/INITIAL_HOLD_MS),ready:valid&&held>=INITIAL_HOLD_MS,valid};
+  lastSample=now;wasValid=valid;return {raw:selected.map(c=>c?.raw??null),progress:Math.min(1,held/holdMs),ready:valid&&held>=holdMs,valid};
  }
  return {clear,update};
 }
