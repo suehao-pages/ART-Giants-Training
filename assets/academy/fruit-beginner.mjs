@@ -1,10 +1,11 @@
+import {createFruitSound as createSound} from './fruit-sound.mjs?v=152';
 /* V147 Fruit Ninja courses. All camera processing is on-device. */
 import {createCameraView} from './camera-view.mjs?v=139';
 import {createCameraPreview} from './camera-preview.mjs?v=139';
 import {createTrainingScreen,createPose,syncCameraControls} from './training-screen.mjs?v=147';
 import {distanceToSegment,fruitPosition,appendComet,COMET_MS,grade} from './fruit-motion.mjs?v=144';
 import {palmPoint} from './fruit-palm.mjs?v=146';
-import {createFruitReady,READY_HOLD_MS} from './fruit-ready.mjs?v=147';
+import {createFruitReady,READY_HOLD_MS} from './fruit-ready.mjs?v=152';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export const BEGINNER_SECONDS=30;
@@ -20,7 +21,7 @@ function makeWaveFruits(waves,waveSeconds,totalPerWave,spacing,fall){
  return Object.freeze(Array.from({length:waves*totalPerWave},(_,id)=>{const wave=Math.floor(id/totalPerWave),slot=id%totalPerWave;return Object.freeze({id,t:wave*waveSeconds+.65+slot*spacing,fall,lane:[.49,.28,.68,.36,.78,.20,.57,.72,.32,.61,.24,.49][id%12],kind:id%5,rot:(id%2?1:-1)*.14,wave})}))
 }
 export function courseDribbleHand(initial,course,elapsed){const wave=Math.min(course.waves-1,Math.floor(Math.max(0,elapsed)/course.waveSeconds));return wave%2?beginnerFreeHand(initial):initial;}
-export function courseTutorialKey(user,stage){return 'hoopslot:fruit-tutorial:v146:'+encodeURIComponent(String(user??'demo'))+':'+stage;}
+export function courseTutorialKey(user,stage){return 'hoopslot:fruit-tutorial:v152:'+encodeURIComponent(String(user??'demo'))+':'+stage;}
 export const beginnerFreeHand=hand=>hand==='left'?'right':'left';
 export const beginnerSide=(hand,mirror)=>((beginnerFreeHand(hand)==='left')===mirror?'left':'right');
 const pointOK=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&(p.visibility??1)>=.52&&(p.presence??1)>=.48&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1;
@@ -62,11 +63,14 @@ function fruitShape(ctx,x,y,r,kind,rotation=0){const [light,dark,shine,type]=PAL
  if(type!=='melon'){ctx.strokeStyle='#775742';ctx.lineWidth=Math.max(2,r*.11);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,-r*.65);ctx.lineTo(r*.11,-r*1.10);ctx.stroke();ctx.fillStyle='#a5e76a';ctx.beginPath();ctx.moveTo(r*.08,-r*.83);ctx.quadraticCurveTo(r*.67,-r*1.43,r*.70,-r*.85);ctx.quadraticCurveTo(r*.34,-r*.66,r*.08,-r*.83);ctx.fill()}
  ctx.restore()}
 function halfShape(ctx,p){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.globalAlpha=clamp(p.life/.46,0,1);const [light,dark,shine]=PALETTE[p.kind%PALETTE.length];ctx.fillStyle=dark;ctx.beginPath();ctx.arc(0,0,p.r,Math.PI/2,Math.PI*1.5,p.side>0);ctx.closePath();ctx.fill();ctx.fillStyle=shine;ctx.beginPath();ctx.arc(0,0,p.r*.83,Math.PI/2,Math.PI*1.5,p.side>0);ctx.closePath();ctx.fill();ctx.strokeStyle=light;ctx.lineWidth=2;ctx.stroke();ctx.restore()}
-function createSound(){let ctx=null,noise=null,enabled=true;try{enabled=localStorage.getItem('hoopslot:fruit-ninja:sound')!=='0'}catch{}function unlock(){if(!enabled)return;try{const C=globalThis.AudioContext||globalThis.webkitAudioContext;if(!C)return;if(!ctx||ctx.state==='closed'){ctx=new C();noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.12),ctx.sampleRate);const a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,2)}if(ctx.state!=='running')ctx.resume().catch(()=>{})}catch{}}function note(hz,duration=.16,delay=0,volume=.07){if(!enabled||ctx?.state!=='running')return;try{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+delay;o.type='sine';o.frequency.setValueAtTime(hz,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.014);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+duration+.01)}catch{}}function slice(){if(!enabled||ctx?.state!=='running')return;try{const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain(),t=ctx.currentTime;src.buffer=noise;filter.type='bandpass';filter.frequency.setValueAtTime(1900,t);filter.frequency.exponentialRampToValueAtTime(450,t+.1);filter.Q.value=.7;gain.gain.value=.18;src.connect(filter);filter.connect(gain);gain.connect(ctx.destination);src.start();note(410,.10,0,.07)}catch{}}function reward(final=false){[523,659,784,...(final?[1047]:[])].forEach((n,i)=>note(n,final?.31:.18,i*.13,.09))}function set(v){enabled=v;try{localStorage.setItem('hoopslot:fruit-ninja:sound',v?'1':'0')}catch{}if(v)unlock()}function close(){try{ctx?.close().catch(()=>{})}catch{}ctx=null;noise=null}return {get enabled(){return enabled},unlock,slice,reward,set,close,tick:()=>note(660,.1)}}
 const STYLE=`
+@keyframes fruit152-count-enter{0%{opacity:.45;transform:scale(.75)}24%{opacity:1;transform:scale(1.09)}48%,100%{opacity:1;transform:scale(1)}}
+.fb-course .fb-count{animation:fruit152-count-enter .7s ease-out both}
+@media(prefers-reduced-motion:reduce){.fb-course .fb-count{animation:none}}
+
 .fb-course .ac-stage{background:#101a24}
 .fb-course #fbField{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;background:transparent}
-.fb-course .fb-tutorial{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(ellipse,#344451,#111a27);color:white;overflow:hidden}
+.fb-course .fb-tutorial{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(ellipse at 50% 50%,#263d46,#091722);color:white;overflow:hidden}
 .fb-course .fb-tutorial[hidden],.fb-course .fb-result[hidden],.fb-course .fb-center[hidden],.fb-course .fb-message[hidden]{display:none!important}
 .fb-course .fb-tutorial video{position:absolute!important;inset:0;width:100%;height:100%;object-fit:contain!important;pointer-events:none}
 .fb-course .fb-tut-head{position:absolute;top:calc(12px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));padding:8px 13px;background:#0a1724db;border:1px solid #fff3;border-radius:12px;font-weight:900;font-size:clamp(16px,4vw,25px)}
@@ -109,7 +113,7 @@ export function mountFruitBeginner({language='de',back=()=>{},authorized=async()
  const instructions=()=>tr('Dribble mit der ','Dribble with your ')+handLabel(activeHand)+tr(' Hand. Schneide mit der ',' hand. Slice with your ')+handLabel(beginnerFreeHand(activeHand))+tr(' Hand.',' hand.');
  const pref=stage=>{try{return localStorage.getItem(courseTutorialKey(user,stage))==='1'}catch{return false}};
  const stagePref=()=>phase==='demo'?'calibration':'play';
- const calibrationText=tr('Beide Handpunkte im Rahmen halten','Keep both hand markers inside the frame');
+ const calibrationText=tr('Beide Arme seitlich ausstrecken und kurz halten','Extend both arms sideways and hold briefly');
  const showCalibration=(progress=0)=>{q('#fbMessage').hidden=true;ready.show(calibrationText,clamp(progress,0,1))};
  const isMirroredReady=s=>s==='preview'||s==='loading';
  const msg=v=>{feedbackText=v;if(feedback.textContent!==v)feedback.textContent=v;if(isMirroredReady(phase))ready.show(v)};
@@ -160,7 +164,7 @@ export function mountFruitBeginner({language='de',back=()=>{},authorized=async()
   const all=model.detectForVideo(frame,now).landmarks||[];camera.present();pose=all.length===1?beginnerPose(all[0],W,H,camera.facing==='user'):null;
   for(let i=0;i<2;i++)comets[i]=appendComet(comets[i],pose?.palms[i],now,H);
   const freeWrist=pose?.palms[beginnerFreeHand(activeHand)==='left'?0:1];
-  if(freeWrist){lastValid=now;if(!zone&&phase==='playing')zone=beginnerZone(W,H,layoutSide())}
+  if(freeWrist){lastValid=now;if(!zone&&phase==='playing')zone=beginnerZone(W,H,layoutSide())}if(['confirmed','countdown'].includes(phase)&&(!pose||pose.wrists.some(w=>!w))){zone=null;calStart=0;calPrev=null;state('calibrating');center.hidden=true;showCalibration(0);prev=null;return}
   if(phase==='calibrating'){
    const calibrated=beginnerCalibration(pose,camera.facing==='user',course.width);
    const stable=calibrated&&(!calPrev||calPrev.wrists.every((w,i)=>w&&dist(w,pose.wrists[i])<=H*.045));
@@ -183,7 +187,8 @@ export function mountFruitBeginner({language='de',back=()=>{},authorized=async()
  function tick(now,token){if(closed||token!==epoch||document.hidden||!model)return;try{
   const dt=lastFrame?Math.max(0,Math.min(.25,(now-lastFrame)/1000)):0;lastFrame=now;sample(now);
   if(now-lastPoseTime>400){pose=null;prev=null;comets=[[],[]];if(phase==='calibrating'){calStart=0;calPrev=null;showCalibration(0)}}
-  if(phase==='confirmed'&&now-confirmedAt>=950){q('#fbMessage').hidden=true;state('countdown');countdownAt=now;countdownDigit=0}
+  if(['confirmed','countdown'].includes(phase)&&now-lastPoseTime>400){zone=null;calStart=0;calPrev=null;state('calibrating');center.hidden=true;showCalibration(0)}
+  if(phase==='confirmed'&&now-confirmedAt>=1100){q('#fbMessage').hidden=true;state('countdown');countdownAt=now;countdownDigit=0}
   if(phase==='countdown'){
    if(!zone){state('calibrating');center.hidden=true;showCalibration(0);calStart=0}
    else{const n=Math.max(0,3-Math.floor((now-countdownAt)/1000));if(n!==countdownDigit){countdownDigit=n;center.innerHTML=`<div class="fb-count">${n||tr('LOS!','GO!')}</div>`;audio.tick()}center.hidden=false;if(n===0){center.hidden=true;state('playing');shell.setPhase('training');reveal(false);prev=null;showMessage(instructions(),1.7);audio.reward()}}
@@ -207,7 +212,7 @@ export function mountFruitBeginner({language='de',back=()=>{},authorized=async()
   try{if(!await authorized()){if(token===epoch&&!closed)exit();return}if(closed||token!==epoch)return;const made=await createPose();if(closed||token!==epoch){made.close();return}model=made;clearMotion();lastFrame=0;state('calibrating');msg(tr('Mittig stehen. Beide Arme seitlich ausstrecken.','Stand in the middle. Extend both arms sideways.'));showCalibration(0);raf=requestAnimationFrame(t=>tick(t,token))}catch{if(!closed&&token===epoch){pause(true);msg(tr('KI konnte nicht gestartet werden. Erneut Starten.','AI could not start. Tap Start again.'))}}
  }
  function enterCamera(){if(closed)return;audio.unlock();layer.hidden=true;stopClip();state('preview');autostart=true;preview.request('user')}
- function showDemo(){if(closed)return;state('demo');q('#fbTutCopy').textContent=tr('Mittig stehen · Arme nach links und rechts ausstrecken.','Stand in the centre · extend your arms left and right.');q('#fbSkip').textContent=tr('Weiter ›','Continue ›');q('#fbNever').checked=pref('calibration');tutorial.style.transform='none';replayClip('fruit-tutorial-calibrate.mp4');q('#fbSkip').focus({preventScroll:true})}
+ function showDemo(){if(closed)return;state('demo');q('#fbTutCopy').textContent=tr('Mittig stehen · Arme nach links und rechts ausstrecken.','Stand in the centre · extend your arms left and right.');q('#fbSkip').textContent=tr('Weiter ›','Continue ›');q('#fbNever').checked=pref('calibration');tutorial.style.transform='none';replayClip('fruit-tutorial-v152-calibrate.mp4');q('#fbSkip').focus({preventScroll:true})}
  function beginDemo(){if(closed||phase!=='tutorial')return;if(pref('calibration'))enterCamera();else showDemo()}
  function closeDemo(){if(closed||phase!=='demo')return;enterCamera()}
  preview=createCameraPreview({shell,camera,tr,language,authorized,onReady:()=>{if(closed||phase==='demo')return;state('preview');if(autostart)start()},onDenied:exit,onError:()=>{if(closed)return;autostart=false;stopAnalysis();if(phase!=='demo')state('preview')}});
@@ -217,5 +222,5 @@ export function mountFruitBeginner({language='de',back=()=>{},authorized=async()
  function exit(){dispose();back()}
  tutorial.onplaying=()=>{q('#fbPlay').hidden=true};tutorial.onerror=()=>{if(!closed&&!layer.hidden)q('#fbPlay').hidden=false};q('#fbPlay').onclick=tryClip;layer.addEventListener('click',e=>{if(!e.target.closest('button'))tryClip()});q('#fbTutBack').onclick=exit;q('#fbSkip').onclick=()=>phase==='tutorial'?beginDemo():closeDemo();q('#fbNever').onchange=e=>{if(!['tutorial','demo'].includes(phase))return;try{const key=courseTutorialKey(user,stagePref());if(e.target.checked)localStorage.setItem(key,'1');else localStorage.removeItem(key)}catch{}};
  q('#fbSound').onclick=()=>{audio.set(!audio.enabled);soundLabel()};q('#acStart').onclick=start;q('#acStop').onclick=()=>pause(true);q('#acRetryCamera').onclick=()=>{autostart=true;preview.request(camera.facing||'user')};q('#acZoom').oninput=e=>{if(phase!=='preview')pause(true);camera.setZoom(e.target.value);syncCameraControls(screen,camera,tr)};q('#acFlip').onclick=()=>{if(!preview.live)return;pause(true);autostart=true;preview.request(camera.facing==='user'?'environment':'user')};
- soundLabel();hud();redraw();if(pref('play')){if(pref('calibration'))enterCamera();else showDemo()}else{state('tutorial');q('#fbNever').checked=false;q('#fbTutCopy').textContent=instructions();tutorial.style.transform=hand==='right'?'scaleX(-1)':'none';replayClip('fruit-tutorial-play.mp4');q('#fbSkip').focus({preventScroll:true})}return dispose
+ soundLabel();hud();redraw();if(pref('play')){if(pref('calibration'))enterCamera();else showDemo()}else{state('tutorial');q('#fbNever').checked=false;q('#fbTutCopy').textContent=instructions();tutorial.style.transform=hand==='right'?'scaleX(-1)':'none';replayClip('fruit-tutorial-v152-play.mp4');q('#fbSkip').focus({preventScroll:true})}return dispose
 }
