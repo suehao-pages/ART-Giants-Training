@@ -20,7 +20,7 @@ export function createTutorialGuide(canvas,video,language='de'){
   const a=[x(.27),y(.15)],c=[x(.17),y(.26)],b=[x(.21),y(.45)];
   ctx.strokeStyle=green;ctx.lineWidth=6;ctx.setLineDash([14,9]);ctx.beginPath();ctx.moveTo(...a);ctx.quadraticCurveTo(...c,...b);ctx.stroke();ctx.setLineDash([]);arrowHead(c,b,green);label(tr('Schneiden','Slice'),x(.20),y(.53),green);
   const u=[x(.70),y(.34)],d=[x(.70),y(.70)];ctx.strokeStyle=blue;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(...u);ctx.lineTo(...d);ctx.stroke();arrowHead(d,u,blue);arrowHead(u,d,blue);label(tr('Dribbeln','Dribble'),x(.78),y(.52),blue);
-  dot(cut,green);dot(ball,blue);
+  // V160 hand markers are rendered into the continuous 3D coach footage.
  }else{
   const c='#d8ff99',left=252,top=22,r=456,bottom=374;
   ctx.fillStyle='#06152155';ctx.fillRect(0,0,W,top);ctx.fillRect(0,bottom,W,H-bottom);ctx.fillRect(0,top,left,bottom-top);ctx.fillRect(left+r,top,W-left-r,bottom-top);
