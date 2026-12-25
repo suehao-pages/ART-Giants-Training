@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoopslot-pwa-v174-clean-ninja-menu';
+const CACHE_NAME = 'hoopslot-pwa-v175-intro-audio';
 const PUSH_DEVICE_CACHE = 'hoopslot-push-device-v1';
 const DESIGN_FILES = [
   "./assets/coaches/mia.webp",
