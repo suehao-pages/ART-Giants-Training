@@ -1,3 +1,4 @@
+import {createNinjaBackground} from './ninja-background.mjs?v=168';
 /* V167: low-poly, textured, GPU-skinned Meshy avatars. Tracking stays local.
    Input is the already selected/locked MediaPipe pose; no second detector. */
 const names=['Hoppy','Foxy','Rocky'],clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -10,7 +11,7 @@ const translated=(m,a,p)=>{const copy=new Float32Array(m),d=sub(p,point(m,a));fo
 const good=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&(p.visibility??1)>=.38&&(p.presence??1)>=.38&&p.x>-.28&&p.x<1.28&&p.y>-.35&&p.y<1.65;
 export function trackedPoints(raw,w,h,mirror){
  if(!raw?.length||!(w>0&&h>0))return null;
- const at=i=>good(raw[i])?V((mirror?1-raw[i].x:raw[i].x)*w,(1-raw[i].y)*h,clamp(-(raw[i].z||0)*w,-h*.6,h*.6)):null;
+ const at=i=>good(raw[i])?V((mirror?1-raw[i].x:raw[i].x)*w,(1-raw[i].y)*h,clamp(-(raw[i].z||0)*w*.36,-h*.25,h*.25)):null;
  // In selfie mode the visible avatar is reflected anatomically, not its texture.
  const a=mirror?12:11,b=mirror?11:12;
  const ls=at(a),rs=at(b);if(!ls||!rs||Math.hypot(ls[0]-rs[0],ls[1]-rs[1])<h*.025)return null;
@@ -27,6 +28,20 @@ export function trackedPoints(raw,w,h,mirror){
   p[k+'f']=get(left,31)||add(p[k+'a'],V(0,-span*.15,span*.18));
  }
  return p;
+}
+/* Hysteresis/deadband: keep the previous stable target until movement exceeds
+   a size-relative threshold. Fast intentional sweeps get a much quicker response. */
+export function filterPose(previous,measured,h,dt=70){
+ if(!previous)return measured;const q={};
+ for(const k of Object.keys(measured)){const a=previous[k],b=measured[k];if(!b){q[k]=a||null;continue}if(!a){q[k]=b;continue}
+  const hand=k.endsWith('w')||k.endsWith('p'),arm=k.endsWith('e'),legs=/^[lr][kaf]$/.test(k);
+  const dead=h*(hand?.006:arm?.008:legs?.012:.011);const d=sub(b,a),distance=Math.hypot(d[0],d[1],d[2]*.55);
+  if(distance<=dead){q[k]=a;continue}
+  const speed=(distance-dead)/Math.max(20,dt)*1000/h,fast=clamp(speed/1.35,0,1);
+  const base=hand?.45:arm?.35:legs?.22:.20,alpha=base+(1-base)*fast*.91;
+  const effective=(distance-dead*.45)/distance;q[k]=mix(a,b,clamp(alpha*effective,0,1));
+ }
+ return q;
 }
 export function skinMatrices(bones,p,w,h){
  const index=new Map(bones.map((b,i)=>[b.name,i])),rest=n=>bones[index.get(n)]?.pivot,output=new Array(bones.length);
@@ -80,9 +95,9 @@ function gpuAsset(gl,p,a){const vao=gl.createVertexArray();gl.bindVertexArray(va
 export function createNinjaAvatar({stage,video,cameraCanvas,character='Foxy',language='de'}){
  const id=names.includes(character)?character:'Foxy',ac=new AbortController(),en=language==='en',canvas=document.createElement('canvas'),status=document.createElement('div'),slots=[];let gl=null,p=null,gpu=null,dead=false,lastDraw=0,w=0,h=0,display=true,failed=false;
  canvas.className='ninja-live-avatar';canvas.setAttribute('aria-hidden','true');canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#263d55 0%,#142436 56%,#0b1421 100%);object-fit:fill';
- canvas.style.setProperty('background','radial-gradient(ellipse at 50% 45%,#263d55 0%,#142436 56%,#0b1421 100%)','important');status.setAttribute('role','status');status.style.cssText='position:absolute;top:8%;left:50%;transform:translateX(-50%);z-index:2;max-width:85%;color:#eaf3ff;background:#172b3de8;border:1px solid #7691a9;border-radius:12px;padding:7px 12px;font-size:12px;text-align:center;pointer-events:none';status.hidden=true;
+ canvas.style.setProperty('background','transparent','important');status.setAttribute('role','status');status.style.cssText='position:absolute;top:8%;left:50%;transform:translateX(-50%);z-index:2;max-width:85%;color:#eaf3ff;background:#172b3de8;border:1px solid #7691a9;border-radius:12px;padding:7px 12px;font-size:12px;text-align:center;pointer-events:none';status.hidden=true;
  // Visibility, not display:none: the camera element still decodes frames for pose inference.
- video.style.setProperty('opacity','0','important');cameraCanvas?.style.setProperty('opacity','0','important');stage.insertBefore(canvas,cameraCanvas?.nextSibling||null);stage.append(status);const placeholder=stage.querySelector('.ac-camera-placeholder');if(placeholder)placeholder.style.zIndex='2';
+ video.style.setProperty('opacity','0','important');cameraCanvas?.style.setProperty('opacity','0','important');stage.insertBefore(canvas,cameraCanvas?.nextSibling||null);stage.append(status);const background=createNinjaBackground(stage,canvas);const placeholder=stage.querySelector('.ac-camera-placeholder');if(placeholder)placeholder.style.zIndex='2';
  const say=s=>{status.textContent=s;status.hidden=!s||!display};
  function fail(){failed=true;say(en?'3D unavailable · hand tracking remains active':'3D nicht verfügbar · Handerkennung bleibt aktiv')}
  try{gl=canvas.getContext('webgl2',{alpha:true,antialias:false,preserveDrawingBuffer:false,powerPreference:'low-power'});if(!gl)throw Error('WebGL2');p=program(gl);gl.useProgram(p);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.uniform1i(gl.getUniformLocation(p,'uTexture'),0);gl.uniform1i(gl.getUniformLocation(p,'uBones'),1);
@@ -90,13 +105,13 @@ export function createNinjaAvatar({stage,video,cameraCanvas,character='Foxy',lan
  loadAsset(id,ac.signal).then(a=>{if(dead){a.bitmap.close?.();return}gpu=gpuAsset(gl,p,a);say('');draw(performance.now(),w,h,true)}).catch(()=>{if(!dead)fail()});
  }catch{fail()}
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!dead){gpu=null;fail()}});
- function update(raw,w0,h0,mirror,now){if(dead)return;w=w0;h=h0;for(let i=0;i<Math.max(raw?.length||0,slots.length);i++){const pt=trackedPoints(raw?.[i],w,h,mirror);if(pt){const old=slots[i];slots[i]={target:pt,current:old&&now-old.at<400&&old.target?old.current:pt,at:now}}else if(slots[i])slots[i].target=null}}
+ function update(raw,w0,h0,mirror,now){if(dead)return;w=w0;h=h0;for(let i=0;i<Math.max(raw?.length||0,slots.length);i++){const pt=trackedPoints(raw?.[i],w,h,mirror);if(pt){const old=slots[i];const fresh=old&&now-old.at<400&&old.target;const target=filterPose(fresh?old.target:null,pt,h,fresh?now-old.at:70);slots[i]={target,current:fresh?old.current:target,at:now}}else if(slots[i]&&now-slots[i].at>240)slots[i].target=null}}
  function clear(){slots.length=0;lastDraw=0;if(gl&&!gl.isContextLost()){gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}}
  function render(now,w0=w,h0=h,force=false){if(dead||!gl||!gpu||!display||!w0||!h0||(!force&&now-lastDraw<30))return;const dt=Math.min(100,Math.max(1,now-(lastDraw||now-33)));lastDraw=now;w=w0;h=h0;const ratio=Math.min(1.35,globalThis.devicePixelRatio||1,900/Math.max(w,h)),ww=Math.max(1,Math.round(w*ratio)),hh=Math.max(1,Math.round(h*ratio));if(canvas.width!==ww||canvas.height!==hh){canvas.width=ww;canvas.height=hh}gl.viewport(0,0,ww,hh);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(p);gl.uniform2f(gl.getUniformLocation(p,'uSize'),w,h);gl.bindVertexArray(gpu.vao);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,gpu.tex);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,gpu.bt);
- for(const s of slots){if(!s||!s.target||now-s.at>350)continue;const q={};for(const k in s.target){const t=s.target[k],c=s.current[k];q[k]=t&&c?mix(c,t,1-Math.exp(-dt/(k.endsWith('w')||k.endsWith('p')?17:34))):t}s.current=q;const mats=skinMatrices(gpu.bones,q,w,h);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,4,gpu.bones.length,gl.RGBA,gl.FLOAT,mats);gl.drawElements(gl.TRIANGLES,gpu.count,gl.UNSIGNED_SHORT,0)}
+ for(const s of slots){if(!s||!s.target||now-s.at>350)continue;const q={};for(const k in s.target){const t=s.target[k],c=s.current[k];q[k]=t&&c?mix(c,t,1-Math.exp(-dt/(k.endsWith('w')||k.endsWith('p')?27:k.endsWith('e')?45:85))):t}s.current=q;const mats=skinMatrices(gpu.bones,q,w,h);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,4,gpu.bones.length,gl.RGBA,gl.FLOAT,mats);gl.drawElements(gl.TRIANGLES,gpu.count,gl.UNSIGNED_SHORT,0)}
  }
  function draw(...args){if(failed)return;try{render(...args)}catch{fail()}}
- function setPhase(phase){display=!['tutorial','demo','result'].includes(phase);canvas.style.visibility=display?'visible':'hidden';status.hidden=!display||(!failed&&!!gpu);if(!display)clear()}
- function dispose(){if(dead)return;dead=true;ac.abort();clear();if(gl&&gpu){gl.deleteVertexArray(gpu.vao);gpu.buffers.forEach(b=>gl.deleteBuffer(b));gl.deleteTexture(gpu.tex);gl.deleteTexture(gpu.bt)}if(gl&&p)gl.deleteProgram(p);canvas.remove();status.remove()}
- return {update,draw,clear,setPhase,dispose};
+ function setPhase(phase){background.setPhase(phase);display=!['tutorial','demo','result'].includes(phase);canvas.style.visibility=display?'visible':'hidden';status.hidden=!display||(!failed&&!!gpu);if(!display)clear()}
+ function dispose(){if(dead)return;dead=true;background.dispose();ac.abort();clear();if(gl&&gpu){gl.deleteVertexArray(gpu.vao);gpu.buffers.forEach(b=>gl.deleteBuffer(b));gl.deleteTexture(gpu.tex);gl.deleteTexture(gpu.bt)}if(gl&&p)gl.deleteProgram(p);canvas.remove();status.remove()}
+ return {update,draw,clear,setPhase,dispose,composite:(frame,result,selected,mirror,revision,now)=>background.update(frame,result,selected,mirror,revision,now)};
 }

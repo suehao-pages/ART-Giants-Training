@@ -1,7 +1,7 @@
-import {createNinjaAvatar} from './ninja-avatar.mjs?v=167';
+import {createNinjaAvatar} from './ninja-avatar.mjs?v=168';
 import {createCourseEnergy,createDribbleCycle,COURSE_CHARGE_COUNT,COURSE_FIRE_SECONDS} from './fruit-course-energy.mjs?v=162';
 import {fireTouches} from './fruit-free-score.mjs?v=158';
-import {createPlayerLock,createFruitPose,createInitialRecognition,recognitionCandidate,COUNTDOWN_GRACE_MS} from './fruit-player-lock.mjs?v=162';
+import {createPlayerLock,createFruitPose,createInitialRecognition,recognitionCandidate,COUNTDOWN_GRACE_MS} from './fruit-player-lock.mjs?v=168';
 import {createFruitSound as createSound} from './fruit-sound.mjs?v=158';
 /* V147 Fruit Ninja courses. All camera processing is on-device. */
 import {createCameraView} from './camera-view.mjs?v=139';
@@ -209,9 +209,9 @@ export function mountFruitBeginner({language='de',back=()=>{},authorized=async()
   if(!model||video.readyState<2||video.currentTime===lastVideo||now-lastPoseTime<70)return;
   const frame=camera.capture();if(!frame)return;const prevAt=lastPoseTime;lastPoseTime=now;lastVideo=video.currentTime;
   if(camera.revision!==lastRevision){lastRevision=camera.revision;dribble.reset();calFullAt=null;if(phase==='calibrating')initial.clear();if(playerLock.active())playerLock.geometry?.(W,H,camera.facing==='user');prev=null;calStart=0;calPrev=null;comets=[[],[]];zone=null;lastValid=-Infinity;if(['confirmed','countdown'].includes(phase)){state('calibrating');center.hidden=true}if(phase==='calibrating')showCalibration(0)}
-  const detected=model.detectForVideo(frame,now).landmarks||[];camera.present();const wasLost=playerLost,mirror=camera.facing==='user';
+  const result=model.detectForVideo(frame,now),detected=result.landmarks||[];camera.present();const composite=selected=>{try{avatar.composite(frame,result,selected,camera.facing==='user',camera.revision,now)}finally{for(const mask of result.segmentationMasks||[])try{mask.close()}catch{}}};const wasLost=playerLost,mirror=camera.facing==='user';
   if(phase==='calibrating'){
-   const pick=initial.update(detected,now,W,H,mirror,1),raw=pick.raw[0];avatar.update(pick.raw,W,H,mirror,now);pose=raw?beginnerPose(raw,W,H,mirror):null;
+   const pick=initial.update(detected,now,W,H,mirror,1),raw=pick.raw[0];avatar.update(pick.raw,W,H,mirror,now);composite(pick.raw);pose=raw?beginnerPose(raw,W,H,mirror):null;
    ready.setHands([raw?[palmPoint(raw,'left',W,H,mirror),palmPoint(raw,'right',W,H,mirror)]:null],W,H,mirror);
    showCalibration(pick.progress);
    if(!pick.ready)calFullAt=null;else if(calFullAt===null)calFullAt=now;
@@ -219,10 +219,10 @@ export function mountFruitBeginner({language='de',back=()=>{},authorized=async()
    return;
   }
   const replacement=raw=>!!recognitionCandidate(raw,W,H,mirror,1,0)?.valid;
-  const match=playerLock.active()?playerLock.match(detected,now,replacement):null;playerLost=!!match?.expired;avatar.update(match?match.slots:[],W,H,mirror,now);
+  const match=playerLock.active()?playerLock.match(detected,now,replacement):null;playerLost=!!match?.expired;avatar.update(match?match.slots:[],W,H,mirror,now);composite(match?match.slots:[]);
   if(['confirmed','countdown'].includes(phase)){if(match?.complete)lastLockedAt=now;return}
   if(phase==='playing'&&wasLost!==playerLost)ready.setRegion(playerLost,false,.90,regionLabel);
-  if(match?.relocked?.length){dribble.reset();prev=null;comets=[[],[]];zone=null;ready.hide();}const all=match?(match.complete?match.slots:[]):detected;pose=all.length===1?beginnerPose(all[0],W,H,camera.facing==='user'):null;
+  if(match?.relocked?.length){avatar.clear();avatar.update(match.slots,W,H,mirror,now);dribble.reset();prev=null;comets=[[],[]];zone=null;ready.hide();}const all=match?(match.complete?match.slots:[]):detected;pose=all.length===1?beginnerPose(all[0],W,H,camera.facing==='user'):null;
   ready.setHands([playerLost&&match?.previewSlots?.[0]?beginnerPose(match.previewSlots[0],W,H,mirror)?.palms:pose?.palms],W,H,mirror);
   for(let i=0;i<2;i++)comets[i]=appendComet(comets[i],pose?.palms[i],now,H);
   const freeWrist=pose?.palms[beginnerFreeHand(activeHand)==='left'?0:1];

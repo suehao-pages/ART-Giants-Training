@@ -84,7 +84,8 @@ export function createPlayerLock(){
 // Fruit Ninja detects one extra candidate for background filtering.
 export async function createFruitPose(visionRuntime,players){
  const {runtime,files}=await visionRuntime();
- return runtime.PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:new URL('./pose_landmarker_lite.task',import.meta.url).href,delegate:'CPU'},runningMode:'VIDEO',numPoses:players===2?3:2,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});
+ const options={baseOptions:{modelAssetPath:new URL('./pose_landmarker_lite.task',import.meta.url).href,delegate:'CPU'},runningMode:'VIDEO',numPoses:players===2?3:2,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5};
+ try{return await runtime.PoseLandmarker.createFromOptions(files,{...options,outputSegmentationMasks:true})}catch{return runtime.PoseLandmarker.createFromOptions(files,options)}
 }
 
 // Initial selection is separate from the round lock. A bystander never makes

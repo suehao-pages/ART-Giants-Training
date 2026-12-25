@@ -1,5 +1,5 @@
-import {createNinjaAvatar} from './ninja-avatar.mjs?v=167';
-import {createPlayerLock,createFruitPose,createInitialRecognition,recognitionCandidate,COUNTDOWN_GRACE_MS} from './fruit-player-lock.mjs?v=161';
+import {createNinjaAvatar} from './ninja-avatar.mjs?v=168';
+import {createPlayerLock,createFruitPose,createInitialRecognition,recognitionCandidate,COUNTDOWN_GRACE_MS} from './fruit-player-lock.mjs?v=168';
 import {createFruitSound as createSound} from './fruit-sound.mjs?v=158';
 /* V141 camera-motion Fruit Ninja. Uses shared on-device vision & native camera. */
 import {palmPoint} from './fruit-palm.mjs?v=146';
@@ -191,12 +191,12 @@ export function mountFruitNinja({language='de',back=()=>{},authorized=async()=>t
   if(sliced.size){fruits=fruits.filter(f=>!sliced.has(f.id));hud()}
  }
  function sample(now){if(!model||video.readyState<2||video.currentTime===lastVideo||now-lastPoseTime<70)return;const frame=camera.capture();if(!frame)return;const prevAt=lastPoseTime;lastPoseTime=now;lastVideo=video.currentTime;if(camera.revision!==lastRevision){lastRevision=camera.revision;if(phase==='calibrating')initial.clear();if(playerLock.active())playerLock.geometry?.(W,H,camera.facing==='user');previous=null;body=null;handMarkers=[];comets=[[],[]];zone=null;divider=null;bodyStable=0;readySince=null;lastValidAt=-Infinity;trail=[];if(['confirmed','countdown'].includes(phase)){state('calibrating');q('#fnCenter').hidden=true}}
-  const detected=model.detectForVideo(frame,now).landmarks||[];camera.present();
+  const result=model.detectForVideo(frame,now),detected=result.landmarks||[];camera.present();const composite=selected=>{try{avatar.composite(frame,result,selected,camera.facing==='user',camera.revision,now)}finally{for(const mask of result.segmentationMasks||[])try{mask.close()}catch{}}};
   const wasLost=playerLost;
   const mirror=camera.facing==='user';
   const replacement=(raw,i)=>!!recognitionCandidate(raw,W,H,mirror,players(),i)?.valid;
   if(phase==='calibrating'){
-   const pick=initial.update(detected,now,W,H,mirror,players());avatar.update(pick.raw,W,H,mirror,now);
+   const pick=initial.update(detected,now,W,H,mirror,players());avatar.update(pick.raw,W,H,mirror,now);composite(pick.raw);
    handMarkers=pick.raw.map(raw=>raw?{wrists:[palmPoint(raw,'left',W,H,mirror),palmPoint(raw,'right',W,H,mirror)]}:null);
    ready.setHands(handMarkers.map(p=>p?.wrists),W,H,mirror);ready.show(calibrationPrompt(),pick.progress);
    if(pick.ready){
@@ -205,10 +205,10 @@ export function mountFruitNinja({language='de',back=()=>{},authorized=async()=>t
    }
    return;
   }
-  const match=playerLock.active()?playerLock.match(detected,now,replacement):null;playerLost=!!match?.expired;avatar.update(match?match.slots:[],W,H,mirror,now);
+  const match=playerLock.active()?playerLock.match(detected,now,replacement):null;playerLost=!!match?.expired;avatar.update(match?match.slots:[],W,H,mirror,now);composite(match?match.slots:[]);
   if(['confirmed','countdown'].includes(phase)){if(match?.complete)lastLockedAt=now;return}
   if(phase==='playing'&&playerLost!==wasLost)ready.setRegion(playerLost,false,.90,tr('Erkennungsbereich','Recognition area'));
-  if(match?.relocked?.length){previous=null;bodyStable=0;comets=[[],[]];trail=[];if(phase==='playing'&&match.complete){ready.setRegion(false);zone=null;}}
+  if(match?.relocked?.length){avatar.clear();avatar.update(match.slots,W,H,mirror,now);previous=null;bodyStable=0;comets=[[],[]];trail=[];if(phase==='playing'&&match.complete){ready.setRegion(false);zone=null;}}
   const all=match?(match.complete?match.slots:match.slots.filter(Boolean)):detected;
   if(players()===2)handMarkers=match?match.slots.map((p,i)=>p?dualHandPoses([p],W,H,camera.facing==='user',divider??W/2)[i]:null):dualHandPoses(all,W,H,camera.facing==='user',divider??W/2);
   const layout=match&&!match.complete?null:playerLayout(all,W,H,camera.facing==='user',players(),divider);
