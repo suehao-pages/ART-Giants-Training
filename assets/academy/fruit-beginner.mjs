@@ -9,7 +9,7 @@ import {createTrainingScreen,visionRuntime,syncCameraControls} from './training-
 import {distanceToSegment,fruitPosition,appendComet,COMET_MS,grade} from './fruit-motion.mjs?v=144';
 import {palmPoint} from './fruit-palm.mjs?v=146';
 import {createFruitReady,READY_HOLD_MS,recognitionRegions,insideRecognition} from './fruit-ready.mjs?v=161';
-import {createTutorialGuide} from './fruit-tutorial-guide.mjs?v=163';
+import {createTutorialGuide} from './fruit-tutorial-guide.mjs?v=164';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export const BEGINNER_SECONDS=30;
@@ -161,7 +161,7 @@ export function mountFruitBeginner({language='de',back=()=>{},authorized=async()
  const instructions=()=>tr('Dribble mit der ','Dribble with your ')+handLabel(activeHand)+tr(' Hand. Schneide mit der ',' hand. Slice with your ')+handLabel(beginnerFreeHand(activeHand))+tr(' Hand.',' hand.');
  const pref=stage=>{if(tutorialOnly)return false;try{return localStorage.getItem(courseTutorialKey(user,stage))==='1'}catch{return false}};
  const stagePref=()=>phase==='demo'?'calibration':'play';
- const tutorialInstructions=tr('Blaue Hand: dribbeln. Grüne Hand: schneiden. 12 Dribblings = 6 Sekunden Feuer.','Blue hand: dribble. Green hand: slice. 12 dribbles = 6 seconds of fire.');
+ const tutorialInstructions=tr('Breit stehen, Knie beugen. Blaue Hand: dribbeln. Grüne Hand: schneiden. 12 Dribblings = 6 Sekunden Feuer.','Feet wide, knees bent. Blue hand: dribble. Green hand: slice. 12 dribbles = 6 seconds of fire.');
  const calibrationText=tr('Mittig im Rahmen stehen · Oberkörper sichtbar · Arme seitlich ausstrecken und halten.','Stand in the centre of the frame · upper body visible · extend both arms and hold.');
  const regionLabel=tr('Erkennungsbereich','Recognition area');
  const showCalibration=(progress=0)=>{q('#fbMessage').hidden=true;const p=clamp(progress,0,1);ready.setRegion(true,p>=1,.90,regionLabel);ready.show((playerLost?tr('Spieler verloren · zurück in den Rahmen · automatische Erkennung','Player lost · return to the frame · automatic recognition'):p>0?tr('Beide Hände erkannt · halten','Both hands detected · hold'):calibrationText)+'\n'+(p*COURSE_READY_MS/1000).toFixed(1)+' / 2.0 s',p)};
@@ -278,5 +278,5 @@ export function mountFruitBeginner({language='de',back=()=>{},authorized=async()
  tutorial.onplaying=()=>{q('#fbPlay').hidden=true};tutorial.onerror=()=>{if(!closed&&!layer.hidden)q('#fbPlay').hidden=false};q('#fbPlay').onclick=tryClip;layer.addEventListener('click',e=>{if(!e.target.closest('button'))tryClip()});q('#fbTutBack').onclick=exit;q('#fbSkip').onclick=()=>phase==='tutorial'?beginDemo():closeDemo();q('#fbNever').onchange=e=>{if(tutorialOnly||!['tutorial','demo'].includes(phase))return;try{const key=courseTutorialKey(user,stagePref());if(e.target.checked)localStorage.setItem(key,'1');else localStorage.removeItem(key)}catch{}};
  q('#fbSound').onclick=()=>{audio.set(!audio.enabled);soundLabel()};q('#acStart').onclick=start;q('#acStop').onclick=()=>pause(true);q('#acRetryCamera').onclick=()=>{autostart=true;preview.request(camera.facing||'user')};q('#acZoom').oninput=e=>{if(phase!=='preview')pause(true);camera.setZoom(e.target.value);syncCameraControls(screen,camera,tr)};q('#acFlip').onclick=()=>{if(!preview.live)return;pause(true);autostart=true;preview.request(camera.facing==='user'?'environment':'user')};
  if(tutorialOnly){q('#fbNever').closest('label').style.display='none';q('#fbSkip').textContent=tr('Weiter ›','Continue ›');screen.querySelector('.fb-tut-head').textContent='Fruit Ninja · Tutorial'}
- soundLabel();hud();redraw();if(pref('play')){if(pref('calibration'))enterCamera();else showDemo()}else{state('tutorial');q('#fbNever').checked=false;q('#fbTutCopy').textContent=tutorialInstructions;tutorial.style.transform=hand==='left'?'scaleX(-1)':'none';replayClip('fruit-tutorial-v163-play.mp4');q('#fbSkip').focus({preventScroll:true})}return dispose
+ soundLabel();hud();redraw();if(pref('play')){if(pref('calibration'))enterCamera();else showDemo()}else{state('tutorial');q('#fbNever').checked=false;q('#fbTutCopy').textContent=tutorialInstructions;tutorial.style.transform=hand==='left'?'scaleX(-1)':'none';replayClip('fruit-tutorial-v164-play.mp4');q('#fbSkip').focus({preventScroll:true})}return dispose
 }
