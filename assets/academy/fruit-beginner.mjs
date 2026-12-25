@@ -1,7 +1,7 @@
-import {createNinjaAvatar} from './ninja-avatar.mjs?v=168';
+import {createNinjaAvatar} from './ninja-avatar.mjs?v=169';
 import {createCourseEnergy,createDribbleCycle,COURSE_CHARGE_COUNT,COURSE_FIRE_SECONDS} from './fruit-course-energy.mjs?v=162';
 import {fireTouches} from './fruit-free-score.mjs?v=158';
-import {createPlayerLock,createFruitPose,createInitialRecognition,recognitionCandidate,COUNTDOWN_GRACE_MS} from './fruit-player-lock.mjs?v=168';
+import {createPlayerLock,createFruitPose,createInitialRecognition,recognitionCandidate,COUNTDOWN_GRACE_MS} from './fruit-player-lock.mjs?v=169';
 import {createFruitSound as createSound} from './fruit-sound.mjs?v=158';
 /* V147 Fruit Ninja courses. All camera processing is on-device. */
 import {createCameraView} from './camera-view.mjs?v=139';
@@ -209,7 +209,7 @@ export function mountFruitBeginner({language='de',back=()=>{},authorized=async()
   if(!model||video.readyState<2||video.currentTime===lastVideo||now-lastPoseTime<70)return;
   const frame=camera.capture();if(!frame)return;const prevAt=lastPoseTime;lastPoseTime=now;lastVideo=video.currentTime;
   if(camera.revision!==lastRevision){lastRevision=camera.revision;dribble.reset();calFullAt=null;if(phase==='calibrating')initial.clear();if(playerLock.active())playerLock.geometry?.(W,H,camera.facing==='user');prev=null;calStart=0;calPrev=null;comets=[[],[]];zone=null;lastValid=-Infinity;if(['confirmed','countdown'].includes(phase)){state('calibrating');center.hidden=true}if(phase==='calibrating')showCalibration(0)}
-  const result=model.detectForVideo(frame,now),detected=result.landmarks||[];camera.present();const composite=selected=>{try{avatar.composite(frame,result,selected,camera.facing==='user',camera.revision,now)}finally{for(const mask of result.segmentationMasks||[])try{mask.close()}catch{}}};const wasLost=playerLost,mirror=camera.facing==='user';
+  const result=model.detectForVideo(frame,now),detected=result.landmarks||[];camera.present();const composite=()=>{for(const mask of result.segmentationMasks||[])try{mask.close()}catch{}};const wasLost=playerLost,mirror=camera.facing==='user';
   if(phase==='calibrating'){
    const pick=initial.update(detected,now,W,H,mirror,1),raw=pick.raw[0];avatar.update(pick.raw,W,H,mirror,now);composite(pick.raw);pose=raw?beginnerPose(raw,W,H,mirror):null;
    ready.setHands([raw?[palmPoint(raw,'left',W,H,mirror),palmPoint(raw,'right',W,H,mirror)]:null],W,H,mirror);

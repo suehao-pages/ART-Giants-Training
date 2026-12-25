@@ -1,5 +1,5 @@
-import {createNinjaAvatar} from './ninja-avatar.mjs?v=168';
-import {createPlayerLock,createFruitPose,createInitialRecognition,recognitionCandidate,COUNTDOWN_GRACE_MS} from './fruit-player-lock.mjs?v=168';
+import {createNinjaAvatar} from './ninja-avatar.mjs?v=169';
+import {createPlayerLock,createFruitPose,createInitialRecognition,recognitionCandidate,COUNTDOWN_GRACE_MS} from './fruit-player-lock.mjs?v=169';
 import {createFruitSound as createSound} from './fruit-sound.mjs?v=158';
 /* V141 camera-motion Fruit Ninja. Uses shared on-device vision & native camera. */
 import {palmPoint} from './fruit-palm.mjs?v=146';
@@ -159,10 +159,10 @@ export function mountFruitNinja({language='de',back=()=>{},authorized=async()=>t
   for(const p of trail){ctx.save();ctx.globalAlpha=clamp(p.life/.20,0,1)*.52;ctx.strokeStyle=PLAYER_COLORS[p.player];ctx.shadowColor=PLAYER_COLORS[p.player];ctx.shadowBlur=10;ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();const k=Math.min(1,H*.20/Math.max(1,Math.hypot(p.b.x-p.a.x,p.b.y-p.a.y)));ctx.moveTo(p.b.x+(p.a.x-p.b.x)*k,p.b.y+(p.a.y-p.b.y)*k);ctx.lineTo(p.b.x,p.b.y);ctx.stroke();ctx.restore()}}
   if(['calibrating','confirmed','countdown','playing'].includes(phase)){
    for(let i=0;i<handMarkers.length;i++)for(let j=0;j<(handMarkers[i]?.wrists||[]).length;j++){
-    const wrist=handMarkers[i].wrists[j];if(!wrist)continue;const r=markerRadius(H),burning=phase==='playing'&&fireActive(playerStats[i])&&lastFrame-lastValidAt<=340,points=(comets[i]?.[j]||[]).filter(p=>lastFrame-p.t<=COMET_MS);
-    ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowColor=PLAYER_COLORS[i];ctx.shadowBlur=12;ctx.strokeStyle=PLAYER_COLORS[i];
+    const color=j===0?'#b6f66c':'#66d9ff',wrist=handMarkers[i].wrists[j];if(!wrist)continue;const r=markerRadius(H),burning=phase==='playing'&&fireActive(playerStats[i])&&lastFrame-lastValidAt<=340,points=(comets[i]?.[j]||[]).filter(p=>lastFrame-p.t<=COMET_MS);
+    ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowColor=color;ctx.shadowBlur=12;ctx.strokeStyle=color;
     for(let k=1;k<points.length;k++){const a=points[k-1],b=points[k],f=clamp(1-(lastFrame-b.t)/COMET_MS,0,1);ctx.globalAlpha=f*.82*(k/points.length);ctx.lineWidth=Math.max(2,r*.76*k/points.length);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
-    ctx.globalAlpha=1;if(burning)flameShape(ctx,wrist.x,wrist.y,fireRadius(H,playerStats[i].combo),lastFrame,playerStats[i].combo);ctx.translate(wrist.x,wrist.y);ctx.shadowBlur=18;ctx.fillStyle=PLAYER_COLORS[i];ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,r*.57,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle=PLAYER_COLORS[i];ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke();ctx.restore()
+    ctx.globalAlpha=1;if(burning)flameShape(ctx,wrist.x,wrist.y,fireRadius(H,playerStats[i].combo),lastFrame,playerStats[i].combo);ctx.translate(wrist.x,wrist.y);ctx.shadowBlur=18;ctx.fillStyle=color;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,r*.57,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke();ctx.restore()
    }
   }
  }
@@ -191,7 +191,7 @@ export function mountFruitNinja({language='de',back=()=>{},authorized=async()=>t
   if(sliced.size){fruits=fruits.filter(f=>!sliced.has(f.id));hud()}
  }
  function sample(now){if(!model||video.readyState<2||video.currentTime===lastVideo||now-lastPoseTime<70)return;const frame=camera.capture();if(!frame)return;const prevAt=lastPoseTime;lastPoseTime=now;lastVideo=video.currentTime;if(camera.revision!==lastRevision){lastRevision=camera.revision;if(phase==='calibrating')initial.clear();if(playerLock.active())playerLock.geometry?.(W,H,camera.facing==='user');previous=null;body=null;handMarkers=[];comets=[[],[]];zone=null;divider=null;bodyStable=0;readySince=null;lastValidAt=-Infinity;trail=[];if(['confirmed','countdown'].includes(phase)){state('calibrating');q('#fnCenter').hidden=true}}
-  const result=model.detectForVideo(frame,now),detected=result.landmarks||[];camera.present();const composite=selected=>{try{avatar.composite(frame,result,selected,camera.facing==='user',camera.revision,now)}finally{for(const mask of result.segmentationMasks||[])try{mask.close()}catch{}}};
+  const result=model.detectForVideo(frame,now),detected=result.landmarks||[];camera.present();const composite=()=>{for(const mask of result.segmentationMasks||[])try{mask.close()}catch{}};
   const wasLost=playerLost;
   const mirror=camera.facing==='user';
   const replacement=(raw,i)=>!!recognitionCandidate(raw,W,H,mirror,players(),i)?.valid;

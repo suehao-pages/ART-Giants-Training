@@ -85,7 +85,7 @@ export function createPlayerLock(){
 export async function createFruitPose(visionRuntime,players){
  const {runtime,files}=await visionRuntime();
  const options={baseOptions:{modelAssetPath:new URL('./pose_landmarker_lite.task',import.meta.url).href,delegate:'CPU'},runningMode:'VIDEO',numPoses:players===2?3:2,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5};
- try{return await runtime.PoseLandmarker.createFromOptions(files,{...options,outputSegmentationMasks:true})}catch{return runtime.PoseLandmarker.createFromOptions(files,options)}
+ return runtime.PoseLandmarker.createFromOptions(files,options)
 }
 
 // Initial selection is separate from the round lock. A bystander never makes
