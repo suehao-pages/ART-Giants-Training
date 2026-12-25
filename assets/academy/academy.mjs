@@ -1,6 +1,6 @@
 import {mountNinjaEntry,NINJAS} from './fruit-ninja-entry.mjs?v=166';
-import {mountFruitNinja} from './fruit-ninja.mjs?v=161';
-import {mountFruitBeginner} from './fruit-beginner.mjs?v=165';
+import {mountFruitNinja} from './fruit-ninja.mjs?v=167';
+import {mountFruitBeginner} from './fruit-beginner.mjs?v=167';
 import {createFruitHistory} from './fruit-history.mjs?v=149';
 import {createCameraView} from './camera-view.mjs?v=139';
 import {createCameraPreview} from './camera-preview.mjs?v=139';
@@ -116,7 +116,7 @@ export function mountAcademy({root,user,language,hand,back,authorized}){
   const ninja=NINJAS.find(n=>n.id===chosenNinja);if(ninja){const btn=document.createElement('button');btn.type='button';btn.className='ac-fh-level';btn.id='fnChooseNinja';btn.style.borderColor=ninja.color;btn.innerHTML='<img alt="" src="'+ninja.image+'" style="width:52px;height:62px;object-fit:contain"><span>'+ninja.id+'<small style="display:block;color:var(--muted);font-size:11px">'+tr('Ninja wechseln','Change ninja')+'</small></span><i>›</i>';root.querySelector('.ac-fruit-heading')?.after(btn);btn.onclick=()=>chooseNinja(false)}
   on('.ac-back',map);on('#fnTutorial',()=>launchFruit('beginner',true));on('#fnBeginner',()=>launchFruit('beginner'));on('#fnAdvanced',()=>launchFruit('advanced'));on('#fnPro',()=>launchFruit('pro'));on('#fnFreePlay',()=>launchFruit('free'));on('#fnMore',()=>{fruitHistoryLimit+=20;fruitHub()});
  }
- function launchFruit(kind,tutorialOnly=false){if(disposed||fruitCleanup||shotCleanup||shotOpening)return;stopIntro();try{const mount=kind==='free'?mountFruitNinja:mountFruitBeginner;fruitCleanup=mount({level:kind,tutorialOnly,language:lang,user,hand:fruitHand,back:fruitHub,authorized:check,onResult:value=>fruitHistory.recordRound(value),onNext:next=>{leaveFruit();if(!disposed)launchFruit(next)}})}catch{if(!disposed)fruitHub()}}
+ function launchFruit(kind,tutorialOnly=false){if(disposed||fruitCleanup||shotCleanup||shotOpening)return;stopIntro();try{const mount=kind==='free'?mountFruitNinja:mountFruitBeginner;fruitCleanup=mount({level:kind,tutorialOnly,language:lang,user,hand:fruitHand,character:chosenNinja||'Foxy',back:fruitHub,authorized:check,onResult:value=>fruitHistory.recordRound(value),onNext:next=>{leaveFruit();if(!disposed)launchFruit(next)}})}catch{if(!disposed)fruitHub()}}
  function openShot(){
   if(disposed||shotOpening||shotCleanup||fruitCleanup)return;shotOpening=true;const button=q('#acShotTracker');if(button)button.disabled=true;
   try{
