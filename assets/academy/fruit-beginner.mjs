@@ -9,7 +9,7 @@ import {createCameraPreview} from './camera-preview.mjs?v=139';
 import {createTrainingScreen,visionRuntime,syncCameraControls} from './training-screen.mjs?v=147';
 import {distanceToSegment,fruitPosition,appendComet,COMET_MS,grade} from './fruit-motion.mjs?v=144';
 import {palmPoint} from './fruit-palm.mjs?v=146';
-import {createFruitReady,READY_HOLD_MS,recognitionRegions,insideRecognition} from './fruit-ready.mjs?v=177';
+import {createFruitReady,READY_HOLD_MS,recognitionRegions,insideRecognition} from './fruit-ready.mjs?v=178';
 import {createTutorialGuide} from './fruit-tutorial-guide.mjs?v=165';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
