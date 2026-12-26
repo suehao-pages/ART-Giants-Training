@@ -1,19 +1,34 @@
-/* V170: character-specific free-play skills; times are ACTIVE game seconds. */
-export const ICE_COMBO=10, ICE_SECONDS=3, ELECTRIC_COMBO=3, FIRE_COMBO=6;
+/* V179: character-specific free-play skills; times are ACTIVE game seconds. */
+export const MILESTONES=Object.freeze([6,12,20]), FIRE_COMBO=MILESTONES[0], ICE_COMBO=6, ELECTRIC_COMBO=6, ICE_SECONDS=3;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const ninjaSkill=character=>character==='Hoppy'?'ice':character==='Rocky'?'lightning':'fire';
-export const chainLevel=combo=>Math.min(3,Math.max(0,Math.floor(combo/ELECTRIC_COMBO)));
-export const fireLevel=combo=>Math.min(3,Math.max(0,Math.floor(combo/FIRE_COMBO)));
-export const iceLevel=combo=>Math.min(3,Math.max(0,Math.floor(combo/ICE_COMBO)));
+export const skillLevel=combo=>MILESTONES.filter(n=>combo>=n).length;
+export const chainLevel=skillLevel,fireLevel=skillLevel,iceLevel=skillLevel;
+export const iceNext=combo=>(MILESTONES.find(n=>n>combo)??(20+6*(1+Math.floor((combo-20)/6))))-combo;
 export const skillScale=level=>[1,1,1.25,1.5][clamp(level,0,3)];
 export const flameLimit=level=>[0,2,4,8][clamp(level,0,3)];
-export const chainLimit=level=>[0,1,2,4][clamp(level,0,3)];
+export const chainLimit=level=>[0,2,3,4][clamp(level,0,3)];
 export const makeSkillState=()=>({until:0,pending:false,level:0,pendingLevel:0,freezeAt:0,flames:[]});
-export function liveFlames(state,now){state.flames=state.flames.filter(f=>f.until>now);return state.flames}
-export function leaveFlame(state,now,level,p,w,h,r){
- if(!level||!p||w<=0||h<=0)return;
- const flames=liveFlames(state,now);
- flames.push({x:p.x/w,y:p.y/h,r:r/h,until:now+1});
+export const roundDone=(index,total,remaining)=>total>0&&index>=total&&remaining===0;
+export function liveFlames(state,now){
+ state.flames=state.flames.filter(f=>{
+  while(now>=f.until){
+   if(!f.steps)return false;
+   if(f.x+f.dir*f.stride<f.lo||f.x+f.dir*f.stride>f.hi)f.dir*=-1;
+   f.x=clamp(f.x+f.dir*f.stride,f.lo,f.hi);
+   f.steps--;f.until+=1;
+  }
+  return true;
+ });
+ return state.flames;
+}
+export function leaveFlame(state,now,level,p,w,h,r,left=0,right=w){
+ if(!level||!p||w<=0||h<=0||right<=left)return;
+ const flames=liveFlames(state,now),span=right-left;
+ const radius=Math.min(r,span*.12),lo=(left+radius)/w,hi=(right-radius)/w;
+ const stride=Math.min(radius*1.65/w,(hi-lo)/3),x=clamp(p.x/w,lo,hi);
+ const dir=x-lo<=stride?1:hi-x<=stride?-1:Math.random()<.5?-1:1;
+ flames.push({x,y:p.y/h,r:radius/h,until:now+1,steps:[0,1,3,4][level],dir,lo,hi,stride});
  state.flames=flames.slice(-flameLimit(level));
 }
 export function flameHit(fruit,flames,w,h){
@@ -21,7 +36,7 @@ export function flameHit(fruit,flames,w,h){
 }
 export const iceActive=(state,now)=>state.until>now;
 export const iceLeft=(state,now)=>Math.max(0,state.until-now);
-export const iceMilestone=combo=>combo>0&&combo%ICE_COMBO===0;
+export const iceMilestone=combo=>MILESTONES.includes(combo)||(combo>20&&(combo-20)%6===0);
 // Leave a minimum 0.75s to drop the unfrozen fruit before the stage boundary.
 // If too close to the wave boundary, carry activation into the next wave.
 export function activateIce(state,now,stage,tier){

@@ -1,5 +1,5 @@
 import {mountNinjaEntry} from './fruit-ninja-entry.mjs?v=175';
-import {mountFruitNinja} from './fruit-ninja.mjs?v=178';
+import {mountFruitNinja} from './fruit-ninja.mjs?v=179';
 import {mountFruitBeginner} from './fruit-beginner.mjs?v=178';
 import {createFruitHistory} from './fruit-history.mjs?v=149';
 import {createCameraView} from './camera-view.mjs?v=139';
