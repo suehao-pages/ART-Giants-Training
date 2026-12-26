@@ -1288,7 +1288,7 @@ html.hs-auth-visible #toast{top:max(12px,var(--safe-top));bottom:auto}
   .ac-capture.fb-course .fb-tut-copy {bottom:calc(60px + env(safe-area-inset-bottom,0px));padding:var(--hs-space-2)}
 }
 </style>
-<style id="hoopslot-ninja-layout-v177">
+<style id="hoopslot-ninja-layout-v178">
 /* 9:16 safe-area fitting; never stretch the square illustrated icons. */
 .fn169 .fn172-config .fn172-grid {grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
 .fn169 .fn172-config .fn172-choice {min-width:0;min-height:0;display:grid;grid-template-rows:auto auto;align-content:center;justify-items:center;gap:8px;padding:12px 4px;box-sizing:border-box}
@@ -1298,32 +1298,33 @@ html.hs-auth-visible #toast{top:max(12px,var(--safe-top));bottom:auto}
 .fn169 .fn172-config .fn172-choice>span:last-child {width:100%;min-width:0;text-align:center}
 .fn169 .fn172-config .fn172-choice strong {overflow-wrap:anywhere}
 .fn169 .fn172-config .fn172-next {flex-shrink:0}
-/* Names are independent of pose image, legible at all screen ratios. */
-.fn169 .fn169-select .fn169-roster {gap:12px;flex:0 1 50dvh;height:50dvh;max-height:480px}
-.fn169 .fn169-select .fn169-card {display:grid;grid-template-rows:minmax(0,1fr) auto;align-items:stretch;justify-items:center;padding:0 4px 20px;gap:8px}
-.fn169 .fn169-select .fn169-card strong {position:relative;inset:auto;z-index:3;align-self:end;color:var(--element);opacity:1;font-size:clamp(18px,5vw,36px);margin:0;line-height:1.15;transform:skewX(-9deg) rotate(-5deg);text-align:center;white-space:nowrap;pointer-events:none}
-.fn169 .fn169-select .fn169-figure {width:100%;height:100%;min-height:0;transform-origin:50% 95%;transform:none}
-.fn169 .fn169-select .fn169-figure img {object-position:center bottom}
-.fn169 .fn169-select .fn169-card[aria-pressed=true] .fn169-figure {transform:scale(1.06);transform-origin:50% 95%}
-.fn169 .fn169-select .fn169-card .fn169-check {bottom:8px;right:8px}
+/* Explicit card geometry: no implicit grid items or intrinsic sizing inside buttons. */
+.fn169 .fn169-select .fn169-roster {gap:12px;flex:0 1 54dvh;height:54dvh;max-height:480px;min-height:180px}
+.fn169 .fn169-select .fn169-card {position:relative;display:block;width:100%;height:100%;min-width:0;min-height:0;padding:0;overflow:visible;--name-space:60px}
+.fn169 .fn169-select .fn169-card .fn169-figure {display:block;position:absolute;inset:4% 5px var(--name-space);width:auto;height:auto;min-width:0;min-height:0;transform-origin:50% 95%;transform:none}
+.fn169 .fn169-select .fn169-card .fn169-figure img {display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center bottom;margin:0}
+.fn169 .fn169-select .fn169-card[aria-pressed=true] .fn169-figure {transform:scale(1.075);transform-origin:50% 95%}
+.fn169 .fn169-select .fn169-card strong {display:block;position:absolute;left:0;right:0;top:auto;bottom:18px;width:auto;z-index:3;color:var(--element);opacity:1;font-size:clamp(18px,5vw,36px);margin:0;line-height:1.15;transform:skewX(-9deg) rotate(-5deg);text-align:center;white-space:nowrap;pointer-events:none}
+.fn169 .fn169-select .fn169-card .fn169-check {top:12%;bottom:auto;right:9%}
 .fn169 .fn169-select .fn169-confirm {margin-top:8px;flex:none}
 @media(min-aspect-ratio:1/1){
  .fn169 .fn172-config .fn172-choice .fn173-illustrated {--ninja-icon-size:48px}
  .fn169 .fn169-select .fn169-roster {gap:24px;flex-basis:56dvh;height:56dvh}
- .fn169 .fn169-select .fn169-card {padding-bottom:20px;gap:12px}
+ .fn169 .fn169-select .fn169-card {--name-space:68px}
 }
 @media(max-height:560px) and (orientation:landscape){
  .fn169 .fn172-config .fn172-choice {padding:8px 4px;gap:4px}
  .fn169 .fn172-config .fn172-choice .fn173-illustrated {--ninja-icon-size:40px}
- .fn169 .fn169-select .fn169-roster {gap:12px;flex-basis:48dvh;height:48dvh}
- .fn169 .fn169-select .fn169-card {padding-bottom:12px;gap:4px}
- .fn169 .fn169-select .fn169-card strong {font-size:clamp(17px,3vw,27px)}
+ .fn169 .fn169-select .fn169-roster {gap:12px;flex-basis:48dvh;height:48dvh;min-height:136px}
+ .fn169 .fn169-select .fn169-card {--name-space:44px}
+ .fn169 .fn169-select .fn169-card strong {bottom:12px;font-size:clamp(17px,3vw,27px)}
  .fn169 .fn169-select .fn169-confirm {margin-top:0}
 }
 @media(max-aspect-ratio:1/1) and (max-height:680px){
  .fn169 .fn172-config .fn172-choice {padding:8px 4px;gap:4px}
  .fn169 .fn169-select .fn169-roster {flex-basis:44dvh;height:44dvh;gap:8px}
- .fn169 .fn169-select .fn169-card {padding-bottom:16px;gap:4px}
+ .fn169 .fn169-select .fn169-card {--name-space:48px}
+ .fn169 .fn169-select .fn169-card strong {bottom:14px}
  .fn169 .fn169-select .fn169-confirm {margin-top:0}
 }
 </style>
@@ -1995,7 +1996,7 @@ async function acRefresh(entry=false){
 async function acOpen(){
  if(acOpening||!acAllowed||APP_STATE.currentScreen!=='training')return;acOpening=true;const original=APP_STATE.userId,epoch=++acOpenEpoch;
  try{
-  acModule=await import('./assets/academy/academy.mjs?v=177');
+  acModule=await import('./assets/academy/academy.mjs?v=178');
   if(original!==APP_STATE.userId||epoch!==acOpenEpoch||APP_STATE.currentScreen!=='training')return;
   // Exactly one fresh server entitlement query per entry. After that all course checks are local.
   if(!await acRefresh(true)||original!==APP_STATE.userId||epoch!==acOpenEpoch||APP_STATE.currentScreen!=='training')return;
