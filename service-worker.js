@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoopslot-pwa-v175-intro-audio';
+const CACHE_NAME = 'hoopslot-pwa-v176-spacing-system';
 const PUSH_DEVICE_CACHE = 'hoopslot-push-device-v1';
 const DESIGN_FILES = [
   "./assets/coaches/mia.webp",

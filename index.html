@@ -1106,6 +1106,188 @@ html.hs-auth-visible #toast{top:max(12px,var(--safe-top));bottom:auto}
 @media(max-height:700px) and (orientation:portrait){.training-camera-screen .ac-prompt-stack{height:84px;padding:4px 6px}.training-camera-screen .ac-prompt-stack :is(.ac-task-prompt,#acFeedback){font-size:14px}}
 @media(max-height:550px) and (orientation:landscape){.training-camera-screen .ac-prompt-stack{height:76px;height:clamp(70px,24dvh,82px);padding:4px 5px;gap:2px}.training-camera-screen .ac-prompt-stack :is(.ac-task-prompt,#acFeedback){font-size:12px;padding:1px 3px}.training-camera-screen .ac-prompt-stack #acFeedback{padding-top:3px}.training-camera-screen .ac-capture-meter .ac-progress{height:9px}.training-camera-screen .ac-capture-actions:has(>#acBounceAudio:not([hidden]))>button:not([hidden]){min-height:33px;padding:4px 3px;font-size:11px}}
 </style>
+<style id="hoopslot-spacing-v176">
+/* HoopSlot V176 — spacing contract. Geometry only; keep typography, colors,
+   control silhouettes, imagery, animation, safe-area and business logic intact.
+   Repeated siblings: 8/12; component insets: 12/16; section rhythm: 24/32. */
+:root {
+  --hs-space-1:4px; --hs-space-2:8px; --hs-space-3:12px; --hs-space-4:16px;
+  --hs-space-5:20px; --hs-space-6:24px; --hs-space-8:32px; --hs-space-12:48px;
+}
+/* Main app: small, predictable corrections without disturbing the existing
+   full-bleed headers, hall artwork, sticky mastheads or bottom navigation. */
+#app .section-head {margin-block:var(--hs-space-6) var(--hs-space-3);margin-inline:0}
+#app #screen-training .section-head {margin-block:var(--hs-space-6) var(--hs-space-4);margin-inline:0}
+#app #screen-training.has-academy-tabs .section-head {gap:var(--hs-space-3)}
+#app #screen-training > #batchEdit {margin:var(--hs-space-2) 0 0 auto}
+#app:is(.role-admin,.role-trainer) #screen-training > #batchEdit + .section-head {margin-top:var(--hs-space-2)}
+#app .datebar {gap:var(--hs-space-1);padding:var(--hs-space-2) var(--hs-space-2) var(--hs-space-8)}
+#app .datebar.month {padding-top:var(--hs-space-3);row-gap:var(--hs-space-1)}
+#app .month-head {gap:var(--hs-space-2)}
+#app .home-masthead {gap:var(--hs-space-3);margin-block-start:var(--hs-space-3)}
+#app .home-topline {gap:var(--hs-space-3)}
+#app .weather-main {gap:var(--hs-space-1)}
+#app .status-card {padding:var(--hs-space-4)}
+#app .status-actions {gap:var(--hs-space-2)}
+#app .meta-item,#app .address-line {gap:var(--hs-space-2)}
+#app #sessionList .session {margin-top:var(--hs-space-8);margin-bottom:var(--hs-space-4)}
+#app #sessionList .session .session-trainer {margin-block:var(--hs-space-3) var(--hs-space-2)}
+#app #sessionList .session .venue {margin-block:var(--hs-space-2) var(--hs-space-4)}
+#app #sessionList [data-hall]:not([data-hall=""]) .hall-body .venue {margin-bottom:0}
+#app #sessionList [data-hall]:not([data-hall=""]) .hall-body .week-actions {margin-top:var(--hs-space-4)}
+#app .break-list {gap:var(--hs-space-2);margin-block:var(--hs-space-3)}
+#app .break-card {gap:var(--hs-space-3)}
+#app :is(.games-tabs,.season-phase-tabs,.league-group-tabs,#acTabs) {gap:var(--hs-space-1)}
+#app .games-tabs {margin-block:var(--hs-space-2) var(--hs-space-4)}
+#app :is(.season-phase-tabs,.league-group-tabs) {margin-block:0 var(--hs-space-4)}
+#app :is(.match-card,.upcoming-compact-card,.game-stat-card,.performance-card,.game,.location) {margin-block:var(--hs-space-3)}
+#app :is(.match-top,.upcoming-compact-head,.compact-game-foot,.rsvp-options) {gap:var(--hs-space-2)}
+#app .match-card .match-teams {margin-block:var(--hs-space-1) var(--hs-space-2)}
+#app .sync-note {margin-block:var(--hs-space-4)}
+#app .standings-caption {padding-block:var(--hs-space-2) var(--hs-space-3)}
+#app .signup-hero h2 {margin-block:var(--hs-space-2)}
+#app :is(.choice,.signup-facts) {gap:var(--hs-space-2)}
+#app .signup-list {margin-top:var(--hs-space-3)}
+#app .person {gap:var(--hs-space-3);padding-block:var(--hs-space-3)}
+#app .stats-dashboard {margin-bottom:var(--hs-space-4);padding-bottom:var(--hs-space-6)}
+#app .ring-grid {gap:var(--hs-space-2);margin-top:var(--hs-space-5)}
+#app .ring-card {padding:var(--hs-space-3);gap:var(--hs-space-2)}
+#app .metric-grid {gap:var(--hs-space-2);margin-top:var(--hs-space-3)}
+#app .performance-sub {margin-block:var(--hs-space-1) var(--hs-space-3)}
+#app .stats-data-card .performance-row {margin-block:var(--hs-space-3)}
+#app .stats-data-divider {margin-block:var(--hs-space-4)}
+#app .stats-list-title {margin-bottom:var(--hs-space-3)}
+#app .stat-tabs {margin-block:var(--hs-space-3) var(--hs-space-4)}
+#app .compact-stat-row {padding-block:var(--hs-space-3)}
+#app .profile-card {padding-top:var(--hs-space-8)}
+#app .profile-card h2 {margin-block:var(--hs-space-2) var(--hs-space-1)}
+#app .stats {gap:var(--hs-space-2)}
+#app #screen-profile .settings {margin-top:var(--hs-space-4)}
+#app .setting {gap:var(--hs-space-3);padding-block:var(--hs-space-4)}
+/* Authentication, dialogs, management lists and form group rhythm. */
+.loginbox {padding:var(--hs-space-6)}
+.login-org {margin-block:var(--hs-space-5) var(--hs-space-4)}
+.modal {padding:var(--hs-space-5)}
+.modal h2 {margin-bottom:var(--hs-space-1)}
+.modal p {margin-bottom:var(--hs-space-4)}
+.modal :is(.formgrid,.modal-actions,.management-grid,.player-data-grid,.calendar-options,.detail-primary-actions,.game-pick-grid,.stat-clicker,.account-list,.meeting-picker) {gap:var(--hs-space-3)}
+.modal .field {margin-block:var(--hs-space-3)}
+.modal .field-head {gap:var(--hs-space-2)}
+.modal :is(.detail-list,.account-list) {margin-block:var(--hs-space-4);gap:var(--hs-space-3)}
+.modal :is(.warning-box,.confirm-game-card,.meeting-confirm-field) {margin-block:var(--hs-space-4)}
+.modal :is(.detail-row,.account-line,.push-toggle,.push-reminder-head) {gap:var(--hs-space-3)}
+.modal :is(.account-card,.management-option) {padding:var(--hs-space-4)}
+.modal .stat-actions {gap:var(--hs-space-2)}
+.modal .push-divider {margin-block:var(--hs-space-4)}
+#hsBook .hsLine {padding-block:var(--hs-space-4)}
+.hsTabs {margin-block:var(--hs-space-4) var(--hs-space-2)}
+.hsBalance {margin-block:var(--hs-space-4)}
+/* Academy: same hierarchy, with slightly more distinction among groups. */
+#screen-academy #acRoot {gap:var(--hs-space-4)}
+#acRoot .ac-top {gap:var(--hs-space-3);margin-bottom:var(--hs-space-1)}
+#acRoot :is(.ac-hero,.ac-card,.ac-win) {padding:var(--hs-space-4)}
+#acRoot .ac-path {gap:var(--hs-space-3);padding-bottom:var(--hs-space-2)}
+#acRoot .ac-node {gap:var(--hs-space-3);padding:var(--hs-space-3)}
+#acRoot :is(.ac-hero p,.ac-note) {margin-block:var(--hs-space-3)}
+#acRoot .ac-progress {margin-block:var(--hs-space-3)}
+/* Ninja shell: explicit grouping, aligned outside edges and reserved safe area.
+   Class specificity intentionally exceeds the component's injected stylesheet. */
+.fn169 .fn172-page {
+  padding:calc(64px + env(safe-area-inset-top,0px)) max(var(--hs-space-5),env(safe-area-inset-right,0px)) calc(var(--hs-space-6) + env(safe-area-inset-bottom,0px)) max(var(--hs-space-5),env(safe-area-inset-left,0px));
+  gap:var(--hs-space-6);
+}
+.fn169 :is(.fn169-back,.fn169-replay) {top:calc(var(--hs-space-3) + env(safe-area-inset-top,0px))}
+.fn169 .fn169-back {left:max(var(--hs-space-4),env(safe-area-inset-left,0px))}
+.fn169 .fn169-replay {right:max(var(--hs-space-4),env(safe-area-inset-right,0px))}
+.fn169 .fn172-menu .fn172-logo {margin-block:0}
+.fn169 .fn172-menulinks {gap:var(--hs-space-4);grid-auto-rows:76px;margin-block:0}
+.fn169 .fn172-menulinks .fn172-tile {padding:var(--hs-space-3) var(--hs-space-4);gap:var(--hs-space-3)}
+.fn169 .fn172-config {justify-content:safe center;gap:var(--hs-space-6)}
+.fn169 .fn172-title {margin:0;flex:none}
+.fn169 .fn172-section {gap:var(--hs-space-2);min-width:0;flex:none}
+.fn169 .fn172-section h3 {margin:0}
+.fn169 .fn172-grid {gap:var(--hs-space-3)}
+.fn169 .fn172-choice {gap:var(--hs-space-2);padding:var(--hs-space-3) var(--hs-space-1)}
+.fn169 .fn172-config .fn172-next {margin-top:var(--hs-space-2)}
+.fn169 .fn172-course {justify-content:safe center}
+.fn169 .fn172-course .fn172-section {gap:var(--hs-space-3)}
+.fn169 .fn172-course .fn172-tile {padding:var(--hs-space-3) var(--hs-space-4)}
+.fn169 .fn169-select {
+  padding:calc(64px + env(safe-area-inset-top,0px)) max(var(--hs-space-4),env(safe-area-inset-right,0px)) calc(var(--hs-space-6) + env(safe-area-inset-bottom,0px)) max(var(--hs-space-4),env(safe-area-inset-left,0px));
+  gap:var(--hs-space-4);justify-content:safe center;overflow-y:auto;overflow-x:hidden;
+}
+.fn169 .fn169-select .fn172-title {margin:0}
+.fn169 .fn172-playerbar {gap:var(--hs-space-3);flex:none}
+.fn169 .fn172-player {gap:var(--hs-space-2);padding:var(--hs-space-2) var(--hs-space-3)}
+.fn169 .fn169-select .fn169-roster {gap:var(--hs-space-3);flex:0 1 52dvh;height:52dvh;max-height:480px;min-height:0;margin:0 auto}
+.fn169 .fn169-card {padding-bottom:var(--hs-space-2)}
+.fn169 .fn169-card strong {margin:var(--hs-space-1) 0 0}
+.fn169 .fn169-select .fn169-confirm {margin-top:var(--hs-space-2);flex:none}
+.fn169 :is(.fn172-next,.fn169-confirm) {padding:var(--hs-space-3) var(--hs-space-4)}
+/* On desktop two configuration groups share a row; on phones they remain stacked. */
+@media(min-aspect-ratio:1/1){
+  .fn169 .fn172-page {padding-top:calc(56px + env(safe-area-inset-top,0px));gap:var(--hs-space-6)}
+  .fn169 .fn172-menu {padding-right:max(var(--hs-space-8),env(safe-area-inset-right,0px))}
+  .fn169 .fn172-menulinks {grid-auto-rows:68px}
+  .fn169 .fn172-config {grid-template-columns:repeat(2,minmax(0,480px));justify-content:center;column-gap:var(--hs-space-8);row-gap:var(--hs-space-6)}
+  .fn169 .fn172-config .fn172-next {margin-top:0}
+  .fn169 .fn169-select {padding-top:calc(56px + env(safe-area-inset-top,0px));gap:var(--hs-space-4)}
+  .fn169 .fn169-select .fn169-roster {gap:var(--hs-space-6);flex-basis:54dvh;height:54dvh}
+  .fn169 .fn169-card strong {margin:0}
+  .fn169 :is(.fn172-next,.fn169-confirm) {padding:var(--hs-space-2) var(--hs-space-4)}
+}
+@media(max-height:560px) and (orientation:landscape){
+  .fn169 .fn172-page,.fn169 .fn169-select {padding-top:calc(48px + env(safe-area-inset-top,0px));padding-bottom:calc(var(--hs-space-3) + env(safe-area-inset-bottom,0px));gap:var(--hs-space-2)}
+  .fn169 .fn172-config {column-gap:var(--hs-space-6);row-gap:var(--hs-space-2)}
+  .fn169 .fn172-grid {gap:var(--hs-space-2)}
+  .fn169 .fn172-choice {padding:var(--hs-space-2) var(--hs-space-1);gap:var(--hs-space-1)}
+  .fn169 .fn172-menulinks {gap:var(--hs-space-3)}
+  .fn169 .fn169-select .fn169-roster {gap:var(--hs-space-3);flex-basis:50dvh;height:50dvh}
+  .fn169 .fn169-select .fn169-confirm {margin-top:0}
+  .fn169 .fn172-player {padding:var(--hs-space-1) var(--hs-space-2)}
+}
+@media(max-aspect-ratio:1/1) and (max-height:680px){
+  .fn169 .fn172-page,.fn169 .fn169-select {padding-top:calc(56px + env(safe-area-inset-top,0px));padding-bottom:calc(var(--hs-space-4) + env(safe-area-inset-bottom,0px));gap:var(--hs-space-3)}
+  .fn169 .fn172-config {gap:var(--hs-space-4)}
+  .fn169 .fn172-choice {padding:var(--hs-space-2) var(--hs-space-1)}
+  .fn169 .fn169-select .fn169-roster {flex-basis:44dvh;height:44dvh;gap:var(--hs-space-2)}
+  .fn169 .fn169-select .fn169-confirm {margin-top:0}
+}
+@media(max-width:360px) and (orientation:portrait){
+  .fn169 .fn172-page,.fn169 .fn169-select {padding-inline:max(var(--hs-space-3),env(safe-area-inset-left,0px)) max(var(--hs-space-3),env(safe-area-inset-right,0px))}
+  .fn169 .fn172-grid {gap:var(--hs-space-2)}
+}
+/* Camera overlays: keep camera/recognition geometry unchanged; only space HUD,
+   controls, tutorials and result panels. Compact landscape keeps the playfield clear. */
+.ac-capture:is(.fn-motion,.fb-course) :is(.ac-capture-top,.ac-capture-bottom) {gap:var(--hs-space-2);padding-inline:max(var(--hs-space-4),env(safe-area-inset-left,0px)) max(var(--hs-space-4),env(safe-area-inset-right,0px))}
+.ac-capture:is(.fn-motion,.fb-course) .ac-capture-top {padding-top:max(var(--hs-space-3),env(safe-area-inset-top,0px));padding-bottom:var(--hs-space-2)}
+.ac-capture:is(.fn-motion,.fb-course) .ac-capture-bottom {padding-top:var(--hs-space-2);padding-bottom:max(var(--hs-space-4),env(safe-area-inset-bottom,0px))}
+.ac-capture:is(.fn-motion,.fb-course) .ac-top {gap:var(--hs-space-2);padding:var(--hs-space-2)}
+.ac-capture:is(.fn-motion,.fb-course) .ac-capture-actions {gap:var(--hs-space-2);padding:var(--hs-space-2)}
+.ac-capture.fn-motion :is(.fn-scoreboard,.fn172-game-config,.fn-characters,.fn-modes,.fn-density,.fn-players) {gap:var(--hs-space-2);padding:var(--hs-space-2)}
+.ac-capture.fn-motion .fn172-game-config>div {gap:var(--hs-space-3)}
+.ac-capture.fn-motion .fn-combo-dock {gap:var(--hs-space-3);bottom:max(var(--hs-space-2),env(safe-area-inset-bottom,0px))}
+.ac-capture.fn-motion .fn-combo-card {gap:var(--hs-space-2);padding:var(--hs-space-1) var(--hs-space-3)}
+.ac-capture:is(.fn-motion,.fb-course) :is(.fn-result,.fb-result) {padding:var(--hs-space-4)}
+.ac-capture:is(.fn-motion,.fb-course) :is(.fn-result-card,.fb-card) {padding:var(--hs-space-6)}
+.ac-capture:is(.fn-motion,.fb-course) :is(.fn-results,.fn-duel-results,.fb-totals) {gap:var(--hs-space-2);margin-block:var(--hs-space-4)}
+.ac-capture:is(.fn-motion,.fb-course) :is(.fn-result-buttons,.fb-buttons) {gap:var(--hs-space-3);margin-top:var(--hs-space-4)}
+.ac-capture.fb-course .fb-score {gap:var(--hs-space-2);padding:var(--hs-space-2)}
+.ac-capture.fb-course .fb-tut-head {padding:var(--hs-space-2) var(--hs-space-3)}
+.ac-capture.fb-course .fb-tut-copy {padding:var(--hs-space-3);bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+.ac-capture.fb-course .fb-tut-pref {gap:var(--hs-space-2);padding:var(--hs-space-2) var(--hs-space-3)}
+.ac-capture.fb-course .fb-tut-actions {gap:var(--hs-space-2)}
+@media(max-height:500px) and (orientation:landscape){
+  .ac-capture:is(.fn-motion,.fb-course) :is(.ac-capture-top,.ac-capture-bottom) {gap:var(--hs-space-1);padding-block:var(--hs-space-1)}
+  .ac-capture:is(.fn-motion,.fb-course) .ac-capture-top {padding-top:max(var(--hs-space-1),env(safe-area-inset-top,0px))}
+  .ac-capture:is(.fn-motion,.fb-course) .ac-capture-bottom {padding-bottom:max(var(--hs-space-1),env(safe-area-inset-bottom,0px))}
+  .ac-capture:is(.fn-motion,.fb-course) :is(.ac-top,.ac-capture-actions,.fn-scoreboard,.fn172-game-config,.fn-characters,.fn-modes,.fn-density,.fn-players,.fb-score) {gap:var(--hs-space-1);padding:var(--hs-space-1)}
+  .ac-capture:is(.fn-motion,.fb-course) :is(.fn-result-card,.fb-card) {padding:var(--hs-space-3)}
+  .ac-capture:is(.fn-motion,.fb-course) :is(.fn-results,.fn-duel-results,.fb-totals) {gap:var(--hs-space-1);margin-block:var(--hs-space-2)}
+  .ac-capture:is(.fn-motion,.fb-course) :is(.fn-result-buttons,.fb-buttons) {gap:var(--hs-space-2);margin-top:var(--hs-space-2)}
+  .ac-capture.fb-course .fb-tut-copy {bottom:calc(60px + env(safe-area-inset-bottom,0px));padding:var(--hs-space-2)}
+}
+</style>
 </head>
 <body>
   <div class="app role-parent" id="app">
