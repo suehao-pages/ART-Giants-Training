@@ -3,17 +3,31 @@
 const names=['Hoppy','Foxy','Rocky'],clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const good=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&(p.visibility??1)>=.38&&(p.presence??1)>=.38;
 export function shoulderHead(raw,w,h,mirror=false){
- if(!raw?.length||!(w>0&&h>0)||!good(raw[11])||!good(raw[12]))return null;
- const pos=p=>({x:(mirror?1-p.x:p.x)*w,y:p.y*h});
- let a=pos(raw[11]),b=pos(raw[12]);if(a.x>b.x)[a,b]=[b,a];
- const dx=b.x-a.x,dy=b.y-a.y,span=Math.hypot(dx,dy);
- if(span<Math.max(14,h*.045)||span>w*.93)return null;
- const angle=clamp(Math.atan2(dy,dx),-.13,.13);
- // Normal to the shoulder line, upward, with restrained tilt.
- const shoulderX=(a.x+b.x)/2,shoulderY=(a.y+b.y)/2;
- const x=shoulderX+Math.sin(angle)*span*.46;
- const chin=shoulderY-Math.cos(angle)*span*.11;
- return {x,chin,width:span*.80,angle};
+ if(!raw?.length||!(w>0&&h>0))return null;
+ const pos=i=>good(raw[i])?{x:(mirror?1-raw[i].x:raw[i].x)*w,y:raw[i].y*h}:null;
+ let a=pos(11),b=pos(12),ear1=pos(7),ear2=pos(8),nose=pos(0);
+ const earSpan=ear1&&ear2?Math.hypot(ear1.x-ear2.x,ear1.y-ear2.y):0;
+ const face=earSpan>8?{x:(ear1.x+ear2.x)/2,y:(ear1.y+ear2.y)/2}:nose;
+ if(a&&b&&a.x>b.x)[a,b]=[b,a];
+ const span=a&&b?Math.hypot(b.x-a.x,b.y-a.y):0;
+ if(span>=Math.max(14,h*.04)&&span<w*2.2){
+  const angle=clamp(Math.atan2(b.y-a.y,b.x-a.x),-.13,.13),sx=(a.x+b.x)/2,sy=(a.y+b.y)/2;
+  const anchor=sx+Math.sin(angle)*span*.46;
+  const x=face?anchor+clamp(face.x-anchor,-span*.32,span*.32)*.65:anchor;
+  const chin=Math.max(sy-Math.cos(angle)*span*.035,nose?nose.y+span*.24:-Infinity,face&&earSpan>8?face.y+earSpan*.83:-Infinity);
+  return {x,chin,width:Math.min(w*1.9,Math.max(span*1.12,earSpan*2.15)),angle};
+ }
+ // Close-up fallback: when shoulders are cropped, use visible facial landmarks
+ // solely as local geometric anchors (no facial identification).
+ if(face&&earSpan>8)return {x:face.x,chin:Math.max(face.y+earSpan*.88,nose?nose.y+earSpan*.70:-Infinity),width:Math.min(w*1.9,earSpan*2.20),angle:0};
+ return null;
+}
+export function previewHeadSlots(raw,w,h,mirror,n=1){
+ const candidates=(raw||[]).map(p=>({p,head:shoulderHead(p,w,h,mirror)})).filter(c=>c.head);
+ return Array.from({length:n},(_,i)=>{
+ const l=i*w/n,r=(i+1)*w/n,mid=(l+r)/2;
+ return candidates.filter(c=>c.head.x>=l&&c.head.x<r).sort((a,b)=>(b.head.width/(1+Math.abs(b.head.x-mid)/w*3))-(a.head.width/(1+Math.abs(a.head.x-mid)/w*3)))[0]?.p??null;
+ });
 }
 export function steadyHead(old,next,dt=70){
  if(!old)return next;
@@ -21,7 +35,7 @@ export function steadyHead(old,next,dt=70){
  const fast=clamp((move-dead)/Math.max(size*.24,1),0,1);
  const alpha=clamp((1-Math.exp(-dt/120))+.42*fast,.15,.84);
  return {x:move>dead?old.x+(next.x-old.x)*alpha:old.x,chin:move>dead?old.chin+(next.chin-old.chin)*alpha:old.chin,
- width:Math.abs(next.width-old.width)>size*.045?old.width+(next.width-old.width)*.22:old.width,
+ width:Math.abs(next.width-old.width)>size*.045?old.width+(next.width-old.width)*(next.width>old.width?.60:.30):old.width,
  angle:Math.abs(next.angle-old.angle)>.025?old.angle+(next.angle-old.angle)*.22:old.angle};
 }
 export function createNinjaAvatar({stage,video,cameraCanvas,character='Foxy'}){
@@ -60,7 +74,7 @@ export function createNinjaAvatar({stage,video,cameraCanvas,character='Foxy'}){
    ctx.save();ctx.translate(c.x,c.chin);ctx.rotate(c.angle*.6);ctx.drawImage(image,-width/2,-height,width,height);ctx.restore();
   }
  }
- function setPhase(phase){display=['calibrating','confirmed','countdown','playing'].includes(phase);canvas.style.visibility=display?'visible':'hidden';if(!display)clear()}
+ function setPhase(phase){display=['preview','loading','calibrating','confirmed','countdown','playing'].includes(phase);canvas.style.visibility=display?'visible':'hidden';if(!display)clear()}
  function dispose(){if(dead)return;dead=true;clear();canvas.remove()}
  return {update,draw,clear,setPhase,setCharacters,dispose,composite(){}};
 }

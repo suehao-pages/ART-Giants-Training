@@ -1,15 +1,15 @@
 /* Shared pre-round hand guides: real recognition drives progress; animated guides never count as detections. */
 export const READY_HOLD_MS=1800;
-// Original athletic T-pose outline, not the artwork of another game.
-// Unfilled shape plus subtle leg outline keeps the live camera visible.
+// Original relaxed ready stance. Targets are illustrative, never a fixed wrist pose.
 const figure=()=>`<svg class="fruit-position-figure" viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
- <g class="fruit-figure-body" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
- <path d="M142 58 C132 54 128 46 128 35 C128 21 137 11 150 11 C163 11 172 21 172 35 C172 46 168 54 158 58 L160 66 C176 67 185 70 197 79 L234 84 L267 81 L273 74 Q276 71 278 75 L277 80 L286 76 Q290 75 290 79 L284 84 L292 82 Q296 82 295 86 L286 91 L291 91 Q295 93 291 96 L276 101 Q271 103 265 98 L233 100 L193 96 L179 95 C177 112 173 127 171 142 L163 155 L137 155 L129 142 C127 127 123 112 121 95 L107 96 L67 100 L35 98 Q29 103 24 101 L9 96 Q5 93 9 91 L14 91 L5 86 Q4 82 8 82 L16 84 L10 79 Q10 75 14 76 L23 80 L22 75 Q24 71 27 74 L33 81 L66 84 L103 79 C115 70 124 67 140 66 Z"/>
- <path class="fruit-figure-legs" d="M129 142 Q124 160 126 176 L129 206 L124 243 L119 268 L108 277 Q104 282 112 284 L132 284 Q139 283 139 276 L140 248 L149 192 L150 180 L151 192 L160 248 L161 276 Q161 283 168 284 L188 284 Q196 282 192 277 L181 268 L176 243 L171 206 L174 176 Q176 160 171 142"/>
- <path class="fruit-figure-detail" d="M141 66 Q150 71 159 66 M121 95 Q125 86 122 79 M179 95 Q175 86 178 79 M137 155 Q150 162 163 155"/>
+ <g class="fruit-figure-body" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+ <circle cx="150" cy="49" r="24"/>
+ <path d="M150 76 L150 159 M111 94 Q150 79 189 94 M111 94 L91 139 L62 120 M189 94 L209 139 L238 120"/>
+ <path class="fruit-figure-legs" d="M150 159 L119 213 L112 259 L89 259 M150 159 L181 213 L188 259 L211 259"/>
  </g>
- <g class="fruit-hand-target" data-side="left" transform="translate(24 88)"><circle r="11"/><circle class="fruit-hand-core" r="4"/><path class="fruit-hand-check" d="m-5 0 3 4 7-8"/></g>
- <g class="fruit-hand-target" data-side="right" transform="translate(276 88)"><circle r="11"/><circle class="fruit-hand-core" r="4"/><path class="fruit-hand-check" d="m-5 0 3 4 7-8"/></g>
+ <g fill="currentColor" opacity=".8"><circle cx="111" cy="94" r="4"/><circle cx="189" cy="94" r="4"/><circle cx="91" cy="139" r="4"/><circle cx="209" cy="139" r="4"/><circle cx="150" cy="159" r="4"/></g>
+ <g class="fruit-hand-target" data-side="left" transform="translate(62 120)"><circle r="13"/><circle class="fruit-hand-core" r="5"/><path class="fruit-hand-check" d="m-5 0 3 4 7-8"/></g>
+ <g class="fruit-hand-target" data-side="right" transform="translate(238 120)"><circle r="13"/><circle class="fruit-hand-core" r="5"/><path class="fruit-hand-check" d="m-5 0 3 4 7-8"/></g>
  </svg>`;
 export function recognitionRegions(players=1,width=.90){
  const n=players===2?2:1,margin=n===2?.025:(1-width)/2;
@@ -27,14 +27,14 @@ export function recognitionHandFlags(hands,region,w,h,mirror){
 const CSS=`
 .fruit-recognition{position:absolute;inset:0;z-index:3;pointer-events:none}
 .fruit-recognition[hidden]{display:none!important}
-.fruit-recognition-box{position:absolute;border:2px dashed #dfffae;border-radius:20px;box-shadow:0 0 0 1px #122c36,0 0 15px #8cd99b33;color:#efffd9;transition:border-color .15s,background .15s}
-.fruit-position-figure{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:88%;height:88%;overflow:visible;color:#e8ffca;filter:drop-shadow(0 0 4px #071820);opacity:.84}
-.fruit-figure-body{stroke-opacity:.8}.fruit-figure-legs{opacity:.37}.fruit-figure-detail{opacity:.38}.fruit-recognition-box:nth-child(2) .fruit-position-figure{color:#8fddff}
+.fruit-recognition-box{position:absolute;border:1px solid #dfffae55;border-radius:20px;box-shadow:inset 0 0 24px #8cd99b15;color:#efffd9;transition:border-color .15s,background .15s}
+.fruit-position-figure{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:78%;height:78%;overflow:visible;color:#e8ffca;filter:drop-shadow(0 0 4px #071820);opacity:.78}
+.fruit-figure-body{stroke-opacity:.8}.fruit-figure-legs{opacity:.62}.fruit-figure-detail{opacity:.38}.fruit-recognition-box:nth-child(2) .fruit-position-figure{color:#8fddff}
 .fruit-hand-target{color:#d9ffad;stroke:currentColor;fill:#0b1a25b3;stroke-width:2.5;transition:opacity .15s}.fruit-hand-target .fruit-hand-core{fill:currentColor;opacity:.72}.fruit-hand-check{opacity:0;stroke:#0c3120;stroke-width:2.8}
 .fruit-hand-target[data-locked="true"]{color:#9cff9d;fill:#9cff9d;filter:drop-shadow(0 0 6px #9cff9d)}.fruit-hand-target[data-locked="true"] .fruit-hand-core{opacity:0}.fruit-hand-target[data-locked="true"] .fruit-hand-check{opacity:1}
 .fruit-recognition-box:not([data-hands="2"]) .fruit-hand-target:not([data-locked="true"]){animation:fruit-hand-search 1.25s ease-in-out infinite alternate}
 @keyframes fruit-hand-search{from{opacity:.48}to{opacity:1}}
-.fruit-recognition-box .fruit-hand-count{position:absolute;top:auto;bottom:5px;font-variant-numeric:tabular-nums;color:#e8ffca}
+.fruit-recognition-box .fruit-hand-count{position:absolute;top:auto;bottom:8px;font-variant-numeric:tabular-nums;color:#e8ffca}
 .fruit-recognition-box[data-hands="2"] .fruit-hand-count{color:#a1ff9d}
 .fruit-ready[data-region="true"]{top:auto;bottom:2.5%;transform:translateX(-50%);width:min(86%,680px);min-width:0}
 .fruit-ready[data-region="true"] .fruit-ready-copy{font-size:clamp(12px,2.4vw,16px);padding:6px 10px;background:#10242ae8}
