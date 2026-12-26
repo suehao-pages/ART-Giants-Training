@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hoopslot-pwa-v178-ninja-skills';
+const CACHE_NAME = 'hoopslot-pwa-v179-rocky';
 const PUSH_DEVICE_CACHE = 'hoopslot-push-device-v1';
 const DESIGN_FILES = [
   "./assets/coaches/mia.webp",
