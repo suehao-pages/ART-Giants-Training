@@ -4,7 +4,7 @@ import {mountFruitBeginner} from './fruit-beginner.mjs?v=178';
 import {createFruitHistory} from './fruit-history.mjs?v=149';
 import {createCameraView} from './camera-view.mjs?v=139';
 import {createCameraPreview} from './camera-preview.mjs?v=139';
-import {mountShotTracker} from './shot-tracker.mjs?v=144';
+import {mountShotTracker} from './shot-tracker.mjs?v=180';
 import {createTrainingAudio,createTrainingCoach} from './training-coach.mjs?v=139';
 import {createTrainingScreen,visionRuntime,createPose,readPose,drawSkeleton,syncCameraControls} from './training-screen.mjs?v=147';
 import {LESSONS,DAY_BONUS,dailyDay,dayState,dayXP,record,fresh,features,update,clamp} from './logic.mjs?v=139';
@@ -103,7 +103,7 @@ export function mountAcademy({root,user,language,hand,back,authorized}){
  function openShot(){
   if(disposed||shotOpening||shotCleanup||fruitCleanup)return;shotOpening=true;const button=q('#acShotTracker');if(button)button.disabled=true;
   try{
-   const createDetector=async(options)=>{const m=await import('./hybrid-detector.mjs?v=134');return m.createDetector(options)};
+   const createDetector=async(options)=>{const m=await import('./hybrid-detector.mjs?v=180');return m.createDetector(options)};
    // Tracker is statically available; open directly in the card click gesture.
    shotCleanup=mountShotTracker({language,back:map,authorized:check,detectorFactory:createDetector});
   }catch(e){if(!disposed&&button?.isConnected){button.disabled=false;const label=button.querySelector('b');if(label)label.textContent=tr('MODELL NICHT VERFÜGBAR · ERNEUT VERSUCHEN','MODEL UNAVAILABLE · RETRY')}}
